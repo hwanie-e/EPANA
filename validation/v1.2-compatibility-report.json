@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-07",
+  "engineVersion": "1.2.0",
+  "passed": true,
+  "records": [
+    {
+      "sample": 1,
+      "miniCount": 252,
+      "ejpCount": 30,
+      "baseline": -70.35,
+      "savedEventsPreserved": true,
+      "legacyReanalysisIdentical": true
+    },
+    {
+      "sample": 2,
+      "miniCount": 231,
+      "ejpCount": 30,
+      "baseline": -66.17,
+      "savedEventsPreserved": true,
+      "legacyReanalysisIdentical": true
+    },
+    {
+      "sample": 4,
+      "miniCount": 227,
+      "ejpCount": 30,
+      "baseline": -71.67,
+      "savedEventsPreserved": true,
+      "legacyReanalysisIdentical": true
+    },
+    {
+      "sample": 5,
+      "miniCount": 296,
+      "ejpCount": 30,
+      "baseline": -76.82,
+      "savedEventsPreserved": true,
+      "legacyReanalysisIdentical": true
+    },
+    {
+      "sample": 6,
+      "miniCount": 148,
+      "ejpCount": 30,
+      "baseline": -72.79,
+      "savedEventsPreserved": true,
+      "legacyReanalysisIdentical": true
+    },
+    {
+      "sample": 7,
+      "miniCount": 367,
+      "ejpCount": 30,
+      "baseline": -68.27,
+      "savedEventsPreserved": true,
+      "legacyReanalysisIdentical": true
+    }
+  ]
+}

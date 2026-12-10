@@ -1,0 +1,291 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-07T03:13:51.155Z",
+  "mode": "real headless Microsoft Edge; rendered UI only",
+  "html": {
+    "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\ephys-review\\Ephys-Review.html",
+    "sha256": "f2a458550cb0a87ba9224419829402f3bd4af19d5ae77d989093c49b9d185261"
+  },
+  "inputs": [
+    {
+      "id": "0min_1",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\comparison-2026-12-07-0min\\inputs\\261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix.txt",
+      "sha256": "07d0493b1c6c50745e96c4990660eb7417bec5b0f44452430c9287b92b2b7b5a"
+    },
+    {
+      "id": "0min_2",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\comparison-2026-12-07-0min\\inputs\\261121 PlexBKG_KG 0.4mMCa PhTx_0min_2.txt",
+      "sha256": "0df58d1dc6cb0c786c4a12c2b5c8a6bcccb8736e10cf243e5121ec6633a99645"
+    },
+    {
+      "id": "0min_4",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\comparison-2026-12-07-0min\\inputs\\261121 PlexBKG_KG 0.4mMCa PhTx_0min_4.txt",
+      "sha256": "5c3428c804556bcfc876808d6fc780a3f02d5612c46628fbd1297e71fbf98563"
+    },
+    {
+      "id": "0min_5",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\comparison-2026-12-07-0min\\inputs\\261121 PlexBKG_KG 0.4mMCa PhTx_0min_5.txt",
+      "sha256": "4771eb44004d6babcf6c80d041c130c9e1086c4b0f4b0251c1817da8bd5d2749"
+    },
+    {
+      "id": "0min_6",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\comparison-2026-12-07-0min\\inputs\\261121 PlexBKG_KG 0.4mMCa PhTx_0min_6.txt",
+      "sha256": "4d92eb2a860352ebdadab376fc430a085eadf67bf7ba67915d2ab47e56fa042e"
+    },
+    {
+      "id": "0min_7",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\comparison-2026-12-07-0min\\inputs\\261121 PlexBKG_KG 0.4mMCa PhTx_0min_7.txt",
+      "sha256": "ddb65fed5f821b580fbd4a229f45d2756168fc546d62dbdb5c467289bde00783"
+    }
+  ],
+  "checks": [
+    {
+      "name": "six actual TXT files imported by a single multi-file action",
+      "passed": true,
+      "count": 6,
+      "firstInput": "continuous prefix before the known 175 ms gap"
+    },
+    {
+      "name": "all six baselines independently equal the previously verified per-recording values",
+      "passed": true,
+      "values": [
+        -70.35,
+        -66.17,
+        -71.67,
+        -76.82,
+        -72.79,
+        -68.27
+      ]
+    },
+    {
+      "name": "manual event exclusion and undo update the waveform review and restore the count",
+      "passed": true,
+      "eventTime": "3.4005 s"
+    },
+    {
+      "name": "manual baseline override survives reanalysis and recording switches",
+      "passed": true,
+      "manualBaseline": -69.85,
+      "manualEJP": "24.7732"
+    },
+    {
+      "name": "visible EJP search range restricts the train to 30 events and stays specific to its recording",
+      "passed": true
+    },
+    {
+      "name": "legacy and improved detection are selectable and improved candidate count is reproducible",
+      "passed": true,
+      "legacyCount": "252개 채택 · 0개 제외",
+      "improvedCount": "171개 채택 · 0개 제외"
+    },
+    {
+      "name": "one real browser download contains all six raw ABFs plus manifest and README",
+      "passed": true,
+      "files": 6,
+      "entries": 8,
+      "independentCRC": "passed",
+      "sourceVoltageRoundTrip": "within half an int16 quantization step"
+    },
+    {
+      "name": "ZIP download preserves the current manual exclusion, baseline, range and displayed metrics",
+      "passed": true
+    },
+    {
+      "name": "a new import independently resets its baseline/range and retains the previously edited recording",
+      "passed": true
+    },
+    {
+      "name": "standalone file works offline without console errors, page errors, or remote requests",
+      "passed": true
+    }
+  ],
+  "records": [
+    {
+      "id": "0min_1",
+      "baseline": -70.35,
+      "ejpCount": "30 / 30개 채택",
+      "miniCount": "171개 채택 · 0개 제외",
+      "ejp": "25.2732",
+      "mini": "1.1795",
+      "frequency": "2.8500"
+    },
+    {
+      "id": "0min_2",
+      "baseline": -66.17,
+      "ejpCount": "31 / 30개 채택 · 개수 확인",
+      "miniCount": "137개 채택 · 0개 제외",
+      "ejp": "33.1918",
+      "mini": "1.3798",
+      "frequency": "2.2833"
+    },
+    {
+      "id": "0min_4",
+      "baseline": -71.67,
+      "ejpCount": "30 / 30개 채택",
+      "miniCount": "167개 채택 · 0개 제외",
+      "ejp": "24.0292",
+      "mini": "0.7428",
+      "frequency": "2.7833"
+    },
+    {
+      "id": "0min_5",
+      "baseline": -76.82,
+      "ejpCount": "30 / 30개 채택",
+      "miniCount": "232개 채택 · 0개 제외",
+      "ejp": "31.3584",
+      "mini": "1.1460",
+      "frequency": "3.8667"
+    },
+    {
+      "id": "0min_6",
+      "baseline": -72.79,
+      "ejpCount": "30 / 30개 채택",
+      "miniCount": "115개 채택 · 0개 제외",
+      "ejp": "24.3501",
+      "mini": "0.7904",
+      "frequency": "1.9167"
+    },
+    {
+      "id": "0min_7",
+      "baseline": -68.27,
+      "ejpCount": "30 / 30개 채택",
+      "miniCount": "309개 채택 · 0개 제외",
+      "ejp": "33.3600",
+      "mini": "0.9821",
+      "frequency": "5.1500"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "unexpectedNetwork": [],
+  "dialogs": [
+    {
+      "type": "confirm",
+      "message": "저장하지 않은 이벤트 검토 변경이 있습니다. 변경을 초기화하고 계속할까요? 세션 저장으로 현재 상태를 보관할 수 있습니다."
+    }
+  ],
+  "screenshots": [
+    "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v12-browser\\review-and-file-baseline.png",
+    "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v12-browser\\new-file-independent-baseline.png"
+  ],
+  "browserVersion": "158.0.4370.45",
+  "engineVersion": "1.2.0",
+  "abfFiles": [
+    {
+      "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix.abf",
+      "sha256": "b658375fddb69db072392e5bc4f88f8d845feff9f11b6747460878949e8b5e6c",
+      "samples": 276350,
+      "sampleRate": 2000,
+      "maximumRawVoltageError_mV": 0.0019517500000034715,
+      "halfQuantizationStep_mV": 0.001953125
+    },
+    {
+      "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_2.abf",
+      "sha256": "2472a517fc2369a5c34c7ec90afab268f99147455c011abf7c8d77881b0caa33",
+      "samples": 405750,
+      "sampleRate": 2000,
+      "maximumRawVoltageError_mV": 0.0019519999999992876,
+      "halfQuantizationStep_mV": 0.001953125
+    },
+    {
+      "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_4.abf",
+      "sha256": "da839d6ab35b12f80ef3d649c930527457da527a4179f5421ad8f80d57f6eaf4",
+      "samples": 275100,
+      "sampleRate": 2000,
+      "maximumRawVoltageError_mV": 0.0019522499999986564,
+      "halfQuantizationStep_mV": 0.001953125
+    },
+    {
+      "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_5.abf",
+      "sha256": "6622c5e172c38888aa002212e252d786848eae3810fb3bedfbc2f4cc08c4d1d1",
+      "samples": 319650,
+      "sampleRate": 2000,
+      "maximumRawVoltageError_mV": 0.0019522499999986564,
+      "halfQuantizationStep_mV": 0.001953125
+    },
+    {
+      "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_6.abf",
+      "sha256": "9e5ec06c8c8ae7c74e20a576cf0e87f3bf336c5bc620097f8a2e07c8801e57aa",
+      "samples": 277750,
+      "sampleRate": 2000,
+      "maximumRawVoltageError_mV": 0.0019517500000034715,
+      "halfQuantizationStep_mV": 0.001953125
+    },
+    {
+      "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_7.abf",
+      "sha256": "7bfb359d7a104ded4f7e38271751366e51ca472a0def9fd2ffa0f4ea34e55f05",
+      "samples": 291000,
+      "sampleRate": 2000,
+      "maximumRawVoltageError_mV": 0.0019522499999986564,
+      "halfQuantizationStep_mV": 0.001953125
+    }
+  ],
+  "archive": {
+    "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v12-browser\\Ephys-ABF-all.zip",
+    "sha256": "de721c7d1623ee82e4d7e6cc0a3459a30d344483d494018de926f67edfba4753",
+    "bytes": 3731227,
+    "independent": {
+      "status": "passed",
+      "validator": "Python zipfile.testzip CRC and independent extraction",
+      "entries": [
+        {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix.abf",
+          "CRC32": "0xdd413493",
+          "sha256": "b658375fddb69db072392e5bc4f88f8d845feff9f11b6747460878949e8b5e6c",
+          "size": 559104,
+          "utf8": true
+        },
+        {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_2.abf",
+          "CRC32": "0x17a3f2a0",
+          "sha256": "2472a517fc2369a5c34c7ec90afab268f99147455c011abf7c8d77881b0caa33",
+          "size": 817664,
+          "utf8": true
+        },
+        {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_4.abf",
+          "CRC32": "0x8967ddbf",
+          "sha256": "da839d6ab35b12f80ef3d649c930527457da527a4179f5421ad8f80d57f6eaf4",
+          "size": 556544,
+          "utf8": true
+        },
+        {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_5.abf",
+          "CRC32": "0x36ab2201",
+          "sha256": "6622c5e172c38888aa002212e252d786848eae3810fb3bedfbc2f4cc08c4d1d1",
+          "size": 645632,
+          "utf8": true
+        },
+        {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_6.abf",
+          "CRC32": "0x48f5b8b",
+          "sha256": "9e5ec06c8c8ae7c74e20a576cf0e87f3bf336c5bc620097f8a2e07c8801e57aa",
+          "size": 561664,
+          "utf8": true
+        },
+        {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_7.abf",
+          "CRC32": "0x2950fc68",
+          "sha256": "7bfb359d7a104ded4f7e38271751366e51ca472a0def9fd2ffa0f4ea34e55f05",
+          "size": 588288,
+          "utf8": true
+        },
+        {
+          "name": "manifest.csv",
+          "CRC32": "0x3f60e173",
+          "sha256": "007cd740bfcb9999df8e52738430923572ddec4e54a070f4e817dbbfd1df754f",
+          "size": 729,
+          "utf8": true
+        },
+        {
+          "name": "README.txt",
+          "CRC32": "0xfc0037da",
+          "sha256": "9e367825fcb806f156a74d932a3e2955c164a5da60b439eba28cc5a51a10fdc7",
+          "size": 398,
+          "utf8": true
+        }
+      ]
+    }
+  },
+  "finishedAt": "2026-12-07T03:13:55.763Z"
+}

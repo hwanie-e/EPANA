@@ -1,0 +1,808 @@
+{
+  "status": "passed",
+  "startedAt": "2026-12-07T09:35:00.473Z",
+  "html": {
+    "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\ephys-review\\EPANA.html",
+    "sha256": "d90c99f0f5a28b653188be06293ec193d205da2a60e848c65a32947444946df6"
+  },
+  "inputs": [
+    {
+      "id": "0min_1",
+      "path": "G:\\@PHPind\\@EP, Live imaging Raw data\\Fig 0. PlexB mutant\\261121 PlexBKG_KG, KG_B, B_B\\261121 PlexBKG_KG 0.4mMCa PhTx_0min_1.txt",
+      "sha256": "01e347fdc47a854a7fcf98275278d2d6e06c1a0508e496f98e9fd4bf39555f5c"
+    },
+    {
+      "id": "0min_2",
+      "path": "G:\\@PHPind\\@EP, Live imaging Raw data\\Fig 0. PlexB mutant\\261121 PlexBKG_KG, KG_B, B_B\\261121 PlexBKG_KG 0.4mMCa PhTx_0min_2.txt",
+      "sha256": "0df58d1dc6cb0c786c4a12c2b5c8a6bcccb8736e10cf243e5121ec6633a99645"
+    },
+    {
+      "id": "0min_4",
+      "path": "G:\\@PHPind\\@EP, Live imaging Raw data\\Fig 0. PlexB mutant\\261121 PlexBKG_KG, KG_B, B_B\\261121 PlexBKG_KG 0.4mMCa PhTx_0min_4.txt",
+      "sha256": "5c3428c804556bcfc876808d6fc780a3f02d5612c46628fbd1297e71fbf98563"
+    },
+    {
+      "id": "0min_5",
+      "path": "G:\\@PHPind\\@EP, Live imaging Raw data\\Fig 0. PlexB mutant\\261121 PlexBKG_KG, KG_B, B_B\\261121 PlexBKG_KG 0.4mMCa PhTx_0min_5.txt",
+      "sha256": "4771eb44004d6babcf6c80d041c130c9e1086c4b0f4b0251c1817da8bd5d2749"
+    },
+    {
+      "id": "0min_6",
+      "path": "G:\\@PHPind\\@EP, Live imaging Raw data\\Fig 0. PlexB mutant\\261121 PlexBKG_KG, KG_B, B_B\\261121 PlexBKG_KG 0.4mMCa PhTx_0min_6.txt",
+      "sha256": "4d92eb2a860352ebdadab376fc430a085eadf67bf7ba67915d2ab47e56fa042e"
+    },
+    {
+      "id": "0min_7",
+      "path": "G:\\@PHPind\\@EP, Live imaging Raw data\\Fig 0. PlexB mutant\\261121 PlexBKG_KG, KG_B, B_B\\261121 PlexBKG_KG 0.4mMCa PhTx_0min_7.txt",
+      "sha256": "ddb65fed5f821b580fbd4a229f45d2756168fc546d62dbdb5c467289bde00783"
+    }
+  ],
+  "checks": [
+    {
+      "name": "original six TXT files import directly; original file1 visibly retains 276350 samples before its first gap",
+      "passed": true
+    },
+    {
+      "name": "EJP detection count and all mEJP measurements remain unchanged while EJP amplitudes use individual baselines",
+      "passed": true,
+      "comparison": [
+        {
+          "id": "0min_1",
+          "baseline": -70.35,
+          "ejpCount": 30,
+          "miniCount": 171,
+          "oldEJPMean": 25.273187868260866,
+          "newEJPMean": 25.13663243169204,
+          "eventBaselineRange": [
+            -70.79464442642694,
+            -68.94649490630356
+          ],
+          "continuity": {
+            "policy": "first-contiguous-prefix",
+            "truncated": true,
+            "originalSamples": 277050,
+            "keptSamples": 276350,
+            "droppedSamples": 700,
+            "sourceTimeUnit": "s",
+            "dt_s": 0.0005,
+            "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+            "firstDiscontinuity": {
+              "sampleIndex": 276350,
+              "sampleNumber": 276351,
+              "lineNumber": 276351,
+              "previousLineNumber": 276350,
+              "previousTime_s": 138.1745,
+              "time_s": 138.35,
+              "interval_s": 0.17549999999999955,
+              "expectedInterval_s": 0.0005,
+              "reason": "gap",
+              "sourcePreviousTime": 138.1745,
+              "sourceTime": 138.35,
+              "sourceInterval": 0.17549999999999955,
+              "sourcePreviousTimeText": "138.174500",
+              "sourceTimeText": "138.350000"
+            }
+          }
+        },
+        {
+          "id": "0min_2",
+          "baseline": -66.17,
+          "ejpCount": 37,
+          "miniCount": 137,
+          "oldEJPMean": 28.810676537099155,
+          "newEJPMean": 28.134618464540466,
+          "eventBaselineRange": [
+            -67.79726101552086,
+            -57.227490046248754
+          ],
+          "continuity": {
+            "policy": "first-contiguous-prefix",
+            "truncated": false,
+            "originalSamples": 405750,
+            "keptSamples": 405750,
+            "droppedSamples": 0,
+            "sourceTimeUnit": "s",
+            "dt_s": 0.0005,
+            "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+            "firstDiscontinuity": null
+          }
+        },
+        {
+          "id": "0min_4",
+          "baseline": -71.67,
+          "ejpCount": 37,
+          "miniCount": 167,
+          "oldEJPMean": 20.45781786034777,
+          "newEJPMean": 19.605139872781088,
+          "eventBaselineRange": [
+            -72.3054751173056,
+            -66.71273855296097
+          ],
+          "continuity": {
+            "policy": "first-contiguous-prefix",
+            "truncated": false,
+            "originalSamples": 275100,
+            "keptSamples": 275100,
+            "droppedSamples": 0,
+            "sourceTimeUnit": "s",
+            "dt_s": 0.0005,
+            "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+            "firstDiscontinuity": null
+          }
+        },
+        {
+          "id": "0min_5",
+          "baseline": -76.82,
+          "ejpCount": 33,
+          "miniCount": 232,
+          "oldEJPMean": 28.987860790871803,
+          "newEJPMean": 28.649611714604458,
+          "eventBaselineRange": [
+            -78.01423304448194,
+            -72.18140378607518
+          ],
+          "continuity": {
+            "policy": "first-contiguous-prefix",
+            "truncated": false,
+            "originalSamples": 319650,
+            "keptSamples": 319650,
+            "droppedSamples": 0,
+            "sourceTimeUnit": "s",
+            "dt_s": 0.0005,
+            "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+            "firstDiscontinuity": null
+          }
+        },
+        {
+          "id": "0min_6",
+          "baseline": -72.79,
+          "ejpCount": 31,
+          "miniCount": 115,
+          "oldEJPMean": 23.743952858280053,
+          "newEJPMean": 23.686616530261492,
+          "eventBaselineRange": [
+            -73.40971844560765,
+            -72.16192586168931
+          ],
+          "continuity": {
+            "policy": "first-contiguous-prefix",
+            "truncated": false,
+            "originalSamples": 277750,
+            "keptSamples": 277750,
+            "droppedSamples": 0,
+            "sourceTimeUnit": "s",
+            "dt_s": 0.0005,
+            "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+            "firstDiscontinuity": null
+          }
+        },
+        {
+          "id": "0min_7",
+          "baseline": -68.27,
+          "ejpCount": 30,
+          "miniCount": 309,
+          "oldEJPMean": 33.359966104240826,
+          "newEJPMean": 33.29889838697449,
+          "eventBaselineRange": [
+            -68.97443563543563,
+            -66.95299489594989
+          ],
+          "continuity": {
+            "policy": "first-contiguous-prefix",
+            "truncated": false,
+            "originalSamples": 291000,
+            "keptSamples": 291000,
+            "droppedSamples": 0,
+            "sourceTimeUnit": "s",
+            "dt_s": 0.0005,
+            "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+            "firstDiscontinuity": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "EJP baseline editor changes only the selected amplitude; undo and EPANA session restore retain all measurements",
+      "passed": true
+    },
+    {
+      "name": "old Ephys1.3 session preserves original amplitudes; explicit reanalysis switches to local baselines without changing mEJP",
+      "passed": true
+    },
+    {
+      "name": "selected and six-record bundles retain edited baselines, quantal content and original filtered waveforms",
+      "passed": true
+    },
+    {
+      "name": "truncated output is labelled _prefix in filenames, PREFIX ONLY in ABF header, and explicit in manifest/session/mapping/info",
+      "passed": true
+    },
+    {
+      "name": "independent Python ZIP and pyABF validate all twelve raw/event ABFs and every decoded sample",
+      "passed": true
+    },
+    {
+      "name": "EPANA standalone HTML operates offline without runtime errors",
+      "passed": true
+    }
+  ],
+  "records": [
+    {
+      "id": "0min_1",
+      "baseline": -70.35,
+      "ejpCount": 30,
+      "miniCount": 171,
+      "oldEJPMean": 25.273187868260866,
+      "newEJPMean": 25.13663243169204,
+      "eventBaselineRange": [
+        -70.79464442642694,
+        -68.94649490630356
+      ],
+      "continuity": {
+        "policy": "first-contiguous-prefix",
+        "truncated": true,
+        "originalSamples": 277050,
+        "keptSamples": 276350,
+        "droppedSamples": 700,
+        "sourceTimeUnit": "s",
+        "dt_s": 0.0005,
+        "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+        "firstDiscontinuity": {
+          "sampleIndex": 276350,
+          "sampleNumber": 276351,
+          "lineNumber": 276351,
+          "previousLineNumber": 276350,
+          "previousTime_s": 138.1745,
+          "time_s": 138.35,
+          "interval_s": 0.17549999999999955,
+          "expectedInterval_s": 0.0005,
+          "reason": "gap",
+          "sourcePreviousTime": 138.1745,
+          "sourceTime": 138.35,
+          "sourceInterval": 0.17549999999999955,
+          "sourcePreviousTimeText": "138.174500",
+          "sourceTimeText": "138.350000"
+        }
+      }
+    },
+    {
+      "id": "0min_2",
+      "baseline": -66.17,
+      "ejpCount": 37,
+      "miniCount": 137,
+      "oldEJPMean": 28.810676537099155,
+      "newEJPMean": 28.134618464540466,
+      "eventBaselineRange": [
+        -67.79726101552086,
+        -57.227490046248754
+      ],
+      "continuity": {
+        "policy": "first-contiguous-prefix",
+        "truncated": false,
+        "originalSamples": 405750,
+        "keptSamples": 405750,
+        "droppedSamples": 0,
+        "sourceTimeUnit": "s",
+        "dt_s": 0.0005,
+        "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+        "firstDiscontinuity": null
+      }
+    },
+    {
+      "id": "0min_4",
+      "baseline": -71.67,
+      "ejpCount": 37,
+      "miniCount": 167,
+      "oldEJPMean": 20.45781786034777,
+      "newEJPMean": 19.605139872781088,
+      "eventBaselineRange": [
+        -72.3054751173056,
+        -66.71273855296097
+      ],
+      "continuity": {
+        "policy": "first-contiguous-prefix",
+        "truncated": false,
+        "originalSamples": 275100,
+        "keptSamples": 275100,
+        "droppedSamples": 0,
+        "sourceTimeUnit": "s",
+        "dt_s": 0.0005,
+        "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+        "firstDiscontinuity": null
+      }
+    },
+    {
+      "id": "0min_5",
+      "baseline": -76.82,
+      "ejpCount": 33,
+      "miniCount": 232,
+      "oldEJPMean": 28.987860790871803,
+      "newEJPMean": 28.649611714604458,
+      "eventBaselineRange": [
+        -78.01423304448194,
+        -72.18140378607518
+      ],
+      "continuity": {
+        "policy": "first-contiguous-prefix",
+        "truncated": false,
+        "originalSamples": 319650,
+        "keptSamples": 319650,
+        "droppedSamples": 0,
+        "sourceTimeUnit": "s",
+        "dt_s": 0.0005,
+        "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+        "firstDiscontinuity": null
+      }
+    },
+    {
+      "id": "0min_6",
+      "baseline": -72.79,
+      "ejpCount": 31,
+      "miniCount": 115,
+      "oldEJPMean": 23.743952858280053,
+      "newEJPMean": 23.686616530261492,
+      "eventBaselineRange": [
+        -73.40971844560765,
+        -72.16192586168931
+      ],
+      "continuity": {
+        "policy": "first-contiguous-prefix",
+        "truncated": false,
+        "originalSamples": 277750,
+        "keptSamples": 277750,
+        "droppedSamples": 0,
+        "sourceTimeUnit": "s",
+        "dt_s": 0.0005,
+        "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+        "firstDiscontinuity": null
+      }
+    },
+    {
+      "id": "0min_7",
+      "baseline": -68.27,
+      "ejpCount": 30,
+      "miniCount": 309,
+      "oldEJPMean": 33.359966104240826,
+      "newEJPMean": 33.29889838697449,
+      "eventBaselineRange": [
+        -68.97443563543563,
+        -66.95299489594989
+      ],
+      "continuity": {
+        "policy": "first-contiguous-prefix",
+        "truncated": false,
+        "originalSamples": 291000,
+        "keptSamples": 291000,
+        "droppedSamples": 0,
+        "sourceTimeUnit": "s",
+        "dt_s": 0.0005,
+        "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+        "firstDiscontinuity": null
+      }
+    }
+  ],
+  "downloads": [
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\0min_1__261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix_review.json",
+      "bytes": 400178
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\0min_2__261121 PlexBKG_KG 0.4mMCa PhTx_0min_2_review.json",
+      "bytes": 351932
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\0min_4__261121 PlexBKG_KG 0.4mMCa PhTx_0min_4_review.json",
+      "bytes": 408850
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\0min_5__261121 PlexBKG_KG 0.4mMCa PhTx_0min_5_review.json",
+      "bytes": 523803
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\0min_6__261121 PlexBKG_KG 0.4mMCa PhTx_0min_6_review.json",
+      "bytes": 293825
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\0min_7__261121 PlexBKG_KG 0.4mMCa PhTx_0min_7_review.json",
+      "bytes": 660181
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\manual-EJP__261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix_review.json",
+      "bytes": 400392
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\undo-EJP__261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix_review.json",
+      "bytes": 400178
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\restored-EJP__261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix_review.json",
+      "bytes": 400392
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\legacy-1.3-restored__261121 PlexBKG_KG 0.4mMCa PhTx_0min_2_review.json",
+      "bytes": 319230
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\legacy-explicit-rerun__261121 PlexBKG_KG 0.4mMCa PhTx_0min_2_review.json",
+      "bytes": 351932
+    },
+    {
+      "button": "export-analysis-files",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\selected__261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix_analysis.zip",
+      "bytes": 718021
+    },
+    {
+      "button": "batch-analysis-files",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\all__EPANA-analysis-all.zip",
+      "bytes": 4858243
+    }
+  ],
+  "screenshots": [
+    "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\EJP-local-baseline-and-onset.png",
+    "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\EPANA-reviewed-baseline-and-outputs.png"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "network": [],
+  "dialogs": [],
+  "browserVersion": "158.0.4370.45",
+  "selectedBundle": {
+    "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\selected__261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix_analysis.zip",
+    "sha256": "846a94629d8f5dd9a3093e1a7a97301b7b8881c1aa2bacc54eba4109cc461715",
+    "entries": 7,
+    "outputs": [
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1.txt",
+        "continuity": {
+          "policy": "first-contiguous-prefix",
+          "truncated": true,
+          "originalSamples": 277050,
+          "keptSamples": 276350,
+          "droppedSamples": 700,
+          "sourceTimeUnit": "s",
+          "dt_s": 0.0005,
+          "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+          "firstDiscontinuity": {
+            "sampleIndex": 276350,
+            "sampleNumber": 276351,
+            "lineNumber": 276351,
+            "previousLineNumber": 276350,
+            "previousTime_s": 138.1745,
+            "time_s": 138.35,
+            "interval_s": 0.17549999999999955,
+            "expectedInterval_s": 0.0005,
+            "reason": "gap",
+            "sourcePreviousTime": 138.1745,
+            "sourceTime": 138.35,
+            "sourceInterval": 0.17549999999999955,
+            "sourcePreviousTimeText": "138.174500",
+            "sourceTimeText": "138.350000"
+          }
+        },
+        "ejpCount": 30,
+        "miniCount": 171,
+        "rawMaximumError_mV": 0.0019517500000034715,
+        "eventMaximumError_mV": 0.0004882688660501344,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix/261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 276350,
+          "voltageSHA256": "cb4d8bcf98ac9d09a88b382c588019c6fadbb0bbd2ee759860209abcf8ff77c1"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix/261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 30,
+          "points": 48570,
+          "voltageSHA256": "a644d8071d7667ef42f539c1f1380a889cfa6fb7d73cbb160333bbdf6a5b6be5"
+        }
+      }
+    ]
+  },
+  "allBundle": {
+    "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\epana-browser\\all__EPANA-analysis-all.zip",
+    "sha256": "4b5980993f3dfc1e2b77153aa31d397f852a60e9886d0ca36eed519c5740046e",
+    "entries": 32,
+    "outputs": [
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1.txt",
+        "continuity": {
+          "policy": "first-contiguous-prefix",
+          "truncated": true,
+          "originalSamples": 277050,
+          "keptSamples": 276350,
+          "droppedSamples": 700,
+          "sourceTimeUnit": "s",
+          "dt_s": 0.0005,
+          "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+          "firstDiscontinuity": {
+            "sampleIndex": 276350,
+            "sampleNumber": 276351,
+            "lineNumber": 276351,
+            "previousLineNumber": 276350,
+            "previousTime_s": 138.1745,
+            "time_s": 138.35,
+            "interval_s": 0.17549999999999955,
+            "expectedInterval_s": 0.0005,
+            "reason": "gap",
+            "sourcePreviousTime": 138.1745,
+            "sourceTime": 138.35,
+            "sourceInterval": 0.17549999999999955,
+            "sourcePreviousTimeText": "138.174500",
+            "sourceTimeText": "138.350000"
+          }
+        },
+        "ejpCount": 30,
+        "miniCount": 171,
+        "rawMaximumError_mV": 0.0019517500000034715,
+        "eventMaximumError_mV": 0.0004882688660501344,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix/261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 276350,
+          "voltageSHA256": "cb4d8bcf98ac9d09a88b382c588019c6fadbb0bbd2ee759860209abcf8ff77c1"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix/261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 30,
+          "points": 48570,
+          "voltageSHA256": "a644d8071d7667ef42f539c1f1380a889cfa6fb7d73cbb160333bbdf6a5b6be5"
+        }
+      },
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_2.txt",
+        "continuity": {
+          "policy": "first-contiguous-prefix",
+          "truncated": false,
+          "originalSamples": 405750,
+          "keptSamples": 405750,
+          "droppedSamples": 0,
+          "sourceTimeUnit": "s",
+          "dt_s": 0.0005,
+          "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+          "firstDiscontinuity": null
+        },
+        "ejpCount": 37,
+        "miniCount": 137,
+        "rawMaximumError_mV": 0.0019519999999992876,
+        "eventMaximumError_mV": 0.000976554919432715,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_2/261121 PlexBKG_KG 0.4mMCa PhTx_0min_2.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 405750,
+          "voltageSHA256": "e6c4df1d0c2ce798c2976dad4e511f83e72b66e66d5170dcabe218950392e602"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_2/261121 PlexBKG_KG 0.4mMCa PhTx_0min_2_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 37,
+          "points": 120287,
+          "voltageSHA256": "e4e77ead685affce478e73b077a49db3ddbaf6cba52c2e56e4e25a8ed984bbf1"
+        }
+      },
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_4.txt",
+        "continuity": {
+          "policy": "first-contiguous-prefix",
+          "truncated": false,
+          "originalSamples": 275100,
+          "keptSamples": 275100,
+          "droppedSamples": 0,
+          "sourceTimeUnit": "s",
+          "dt_s": 0.0005,
+          "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+          "firstDiscontinuity": null
+        },
+        "ejpCount": 37,
+        "miniCount": 167,
+        "rawMaximumError_mV": 0.0019522499999986564,
+        "eventMaximumError_mV": 0.0004882755705608588,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_4/261121 PlexBKG_KG 0.4mMCa PhTx_0min_4.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 275100,
+          "voltageSHA256": "10e927b42b9963e6c3e0f44d7747f954f2201c48f591ed1dbba6d9e6600a223b"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_4/261121 PlexBKG_KG 0.4mMCa PhTx_0min_4_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 37,
+          "points": 58386,
+          "voltageSHA256": "82eab52dea74a1d71699808fb761fecb996bbb5502b49dd56329b8b296882128"
+        }
+      },
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_5.txt",
+        "continuity": {
+          "policy": "first-contiguous-prefix",
+          "truncated": false,
+          "originalSamples": 319650,
+          "keptSamples": 319650,
+          "droppedSamples": 0,
+          "sourceTimeUnit": "s",
+          "dt_s": 0.0005,
+          "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+          "firstDiscontinuity": null
+        },
+        "ejpCount": 33,
+        "miniCount": 232,
+        "rawMaximumError_mV": 0.0019522499999986564,
+        "eventMaximumError_mV": 0.0009765590871495533,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_5/261121 PlexBKG_KG 0.4mMCa PhTx_0min_5.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 319650,
+          "voltageSHA256": "6965a4bdaf952bb4a52c463116bb955cf3ad6c3e137aca2408a90bd2c313ac13"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_5/261121 PlexBKG_KG 0.4mMCa PhTx_0min_5_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 33,
+          "points": 51975,
+          "voltageSHA256": "c515ae396e39ebdc9bf0e79a2734b375d29a3c5a7b835333d32181146aee2078"
+        }
+      },
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_6.txt",
+        "continuity": {
+          "policy": "first-contiguous-prefix",
+          "truncated": false,
+          "originalSamples": 277750,
+          "keptSamples": 277750,
+          "droppedSamples": 0,
+          "sourceTimeUnit": "s",
+          "dt_s": 0.0005,
+          "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+          "firstDiscontinuity": null
+        },
+        "ejpCount": 31,
+        "miniCount": 115,
+        "rawMaximumError_mV": 0.0019517500000034715,
+        "eventMaximumError_mV": 0.00048826842460414355,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_6/261121 PlexBKG_KG 0.4mMCa PhTx_0min_6.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 277750,
+          "voltageSHA256": "5a848f1ada927d2d42b53da4c5200897591f943d6395c71f28dfe53d168fae31"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_6/261121 PlexBKG_KG 0.4mMCa PhTx_0min_6_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 31,
+          "points": 47120,
+          "voltageSHA256": "af79ef7a3d84e95c6f9a814f3af1db5dab0f47b32d701c9d9b4a02fb7c86cb36"
+        }
+      },
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_7.txt",
+        "continuity": {
+          "policy": "first-contiguous-prefix",
+          "truncated": false,
+          "originalSamples": 291000,
+          "keptSamples": 291000,
+          "droppedSamples": 0,
+          "sourceTimeUnit": "s",
+          "dt_s": 0.0005,
+          "samplingIntervalMethod": "first interval, checked for an isolated initial gap",
+          "firstDiscontinuity": null
+        },
+        "ejpCount": 30,
+        "miniCount": 309,
+        "rawMaximumError_mV": 0.0019522499999986564,
+        "eventMaximumError_mV": 0.0009765590232717614,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_7/261121 PlexBKG_KG 0.4mMCa PhTx_0min_7.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 291000,
+          "voltageSHA256": "36160864c045dbdb6bd5e157e130b4f72b7c9f40e0ca917b54bb6d96f29fc2f9"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_7/261121 PlexBKG_KG 0.4mMCa PhTx_0min_7_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 30,
+          "points": 47190,
+          "voltageSHA256": "f98d692f8b69f92d7a91cb7cf882f40390dbdd470440f18446609dbd5656d087"
+        }
+      }
+    ]
+  },
+  "independent": {
+    "status": "passed",
+    "reader": "pyABF 2.3.8",
+    "zipCRC": "passed",
+    "ABFs": [
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix/261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix.abf",
+        "sweeps": 1,
+        "points": 276350,
+        "voltageSHA256": "cb4d8bcf98ac9d09a88b382c588019c6fadbb0bbd2ee759860209abcf8ff77c1"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix/261121 PlexBKG_KG 0.4mMCa PhTx_0min_1_prefix_EJP_Events.abf",
+        "sweeps": 30,
+        "points": 48570,
+        "voltageSHA256": "a644d8071d7667ef42f539c1f1380a889cfa6fb7d73cbb160333bbdf6a5b6be5"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_2/261121 PlexBKG_KG 0.4mMCa PhTx_0min_2.abf",
+        "sweeps": 1,
+        "points": 405750,
+        "voltageSHA256": "e6c4df1d0c2ce798c2976dad4e511f83e72b66e66d5170dcabe218950392e602"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_2/261121 PlexBKG_KG 0.4mMCa PhTx_0min_2_EJP_Events.abf",
+        "sweeps": 37,
+        "points": 120287,
+        "voltageSHA256": "e4e77ead685affce478e73b077a49db3ddbaf6cba52c2e56e4e25a8ed984bbf1"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_4/261121 PlexBKG_KG 0.4mMCa PhTx_0min_4.abf",
+        "sweeps": 1,
+        "points": 275100,
+        "voltageSHA256": "10e927b42b9963e6c3e0f44d7747f954f2201c48f591ed1dbba6d9e6600a223b"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_4/261121 PlexBKG_KG 0.4mMCa PhTx_0min_4_EJP_Events.abf",
+        "sweeps": 37,
+        "points": 58386,
+        "voltageSHA256": "82eab52dea74a1d71699808fb761fecb996bbb5502b49dd56329b8b296882128"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_5/261121 PlexBKG_KG 0.4mMCa PhTx_0min_5.abf",
+        "sweeps": 1,
+        "points": 319650,
+        "voltageSHA256": "6965a4bdaf952bb4a52c463116bb955cf3ad6c3e137aca2408a90bd2c313ac13"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_5/261121 PlexBKG_KG 0.4mMCa PhTx_0min_5_EJP_Events.abf",
+        "sweeps": 33,
+        "points": 51975,
+        "voltageSHA256": "c515ae396e39ebdc9bf0e79a2734b375d29a3c5a7b835333d32181146aee2078"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_6/261121 PlexBKG_KG 0.4mMCa PhTx_0min_6.abf",
+        "sweeps": 1,
+        "points": 277750,
+        "voltageSHA256": "5a848f1ada927d2d42b53da4c5200897591f943d6395c71f28dfe53d168fae31"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_6/261121 PlexBKG_KG 0.4mMCa PhTx_0min_6_EJP_Events.abf",
+        "sweeps": 31,
+        "points": 47120,
+        "voltageSHA256": "af79ef7a3d84e95c6f9a814f3af1db5dab0f47b32d701c9d9b4a02fb7c86cb36"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_7/261121 PlexBKG_KG 0.4mMCa PhTx_0min_7.abf",
+        "sweeps": 1,
+        "points": 291000,
+        "voltageSHA256": "36160864c045dbdb6bd5e157e130b4f72b7c9f40e0ca917b54bb6d96f29fc2f9"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_7/261121 PlexBKG_KG 0.4mMCa PhTx_0min_7_EJP_Events.abf",
+        "sweeps": 30,
+        "points": 47190,
+        "voltageSHA256": "f98d692f8b69f92d7a91cb7cf882f40390dbdd470440f18446609dbd5656d087"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-07T09:35:06.270Z"
+}

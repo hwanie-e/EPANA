@@ -1,0 +1,25 @@
+{
+  "lockedAt": "2026-12-07T03:11:36.598Z",
+  "development": [
+    1,
+    2,
+    4,
+    5
+  ],
+  "reservedButPreviouslyExposed": [
+    6,
+    7
+  ],
+  "rule": {
+    "detectorVersion": 2,
+    "minShapeScore": 0.75,
+    "minRiseCoherence": 0.35,
+    "minRiseSNR": 6,
+    "minRiseContrast": 0.4
+  },
+  "screenPolicy": "reject only when at least two of three local-rise checks fail",
+  "selection": "Development recordings 1/2/4/5 plus previously examined 10min_4 regression guardrail. Compared rejecting two failed checks versus removing the SNR gate. Two-failure rule preserved development recall above 85% and prior-example recall above 80%, without changing raw amplitude cutoff.",
+  "evaluationHistory": "An initial stricter all-three-pass trial exposed 6/7 and caused 60% recall on 10min_4. It was rejected. The final rule was selected on 1/2/4/5 plus 10min_4, then 6/7 were rechecked. Consequently no final figures are unseen or independent holdout validation.",
+  "developmentReportSHA256": "c33b39f2c4118151d4720c25e177425d7a04c13592aa20005b1a952798f893c1",
+  "amplitudePolicy": "Raw unfiltered peak minus raw baseline, minimum 0.25 mV; unchanged. No reference labels or record identity enter the detector."
+}

@@ -1,0 +1,2027 @@
+{
+  "date": "2026-12-07",
+  "status": "passed",
+  "ascLabelsUsed": false,
+  "method": "Per-recording block-median drift removal, positive peak candidates, longest regular stimulation train, median of pre-event means.",
+  "sampleWindow": "[estimated peak - 120 ms, estimated peak - 30 ms)",
+  "expectedCountForced": false,
+  "triggerModified": false,
+  "defaultVoltageBaselineUsed": false,
+  "configuredDataPresent": true,
+  "records": [
+    {
+      "recording": "0min_1",
+      "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix.txt",
+      "inputSHA256": "07d0493b1c6c50745e96c4990660eb7417bec5b0f44452430c9287b92b2b7b5a",
+      "estimatedBaseline": -70.35338859318406,
+      "roundedBaseline": -70.35,
+      "previousSelectedBaseline": -70.35,
+      "previousSelectionDescription": "Median across means of 90 ms filtered pre-EJP windows [peak-120ms, peak-30ms), rounded to 0.01 mV. One constant per recording. Selected before ground-truth inspection.",
+      "estimate": {
+        "baseline": -70.35338859318406,
+        "method": "median-of-pre-stimulus-means",
+        "confidence": "high",
+        "warnings": [],
+        "source": "filtered",
+        "sampleWindow": {
+          "beforePeakMs": 120,
+          "endBeforePeakMs": 30
+        },
+        "eventCount": 30,
+        "eventBaselines": [
+          {
+            "peakIndex": 136872,
+            "peakTime": 68.436,
+            "baseline": -70.78610668617932,
+            "startIndex": 136632,
+            "endIndex": 136812,
+            "excursion": 26.985872101024228
+          },
+          {
+            "peakIndex": 140871,
+            "peakTime": 70.4355,
+            "baseline": -70.62736205445992,
+            "startIndex": 140631,
+            "endIndex": 140811,
+            "excursion": 27.38496983863815
+          },
+          {
+            "peakIndex": 144874,
+            "peakTime": 72.437,
+            "baseline": -70.86165106120161,
+            "startIndex": 144634,
+            "endIndex": 144814,
+            "excursion": 23.93151693585721
+          },
+          {
+            "peakIndex": 148870,
+            "peakTime": 74.435,
+            "baseline": -70.47718663122261,
+            "startIndex": 148630,
+            "endIndex": 148810,
+            "excursion": 27.859698741027408
+          },
+          {
+            "peakIndex": 152870,
+            "peakTime": 76.435,
+            "baseline": -70.47373169500533,
+            "startIndex": 152630,
+            "endIndex": 152810,
+            "excursion": 26.028333783321884
+          },
+          {
+            "peakIndex": 156870,
+            "peakTime": 78.435,
+            "baseline": -70.66082771771262,
+            "startIndex": 156630,
+            "endIndex": 156810,
+            "excursion": 27.592165074943495
+          },
+          {
+            "peakIndex": 160869,
+            "peakTime": 80.4345,
+            "baseline": -70.58770540575532,
+            "startIndex": 160629,
+            "endIndex": 160809,
+            "excursion": 28.05828273632021
+          },
+          {
+            "peakIndex": 164870,
+            "peakTime": 82.435,
+            "baseline": -70.59100403290108,
+            "startIndex": 164630,
+            "endIndex": 164810,
+            "excursion": 25.443277330838313
+          },
+          {
+            "peakIndex": 168870,
+            "peakTime": 84.435,
+            "baseline": -70.49459115632811,
+            "startIndex": 168630,
+            "endIndex": 168810,
+            "excursion": 24.933116418531604
+          },
+          {
+            "peakIndex": 172868,
+            "peakTime": 86.434,
+            "baseline": -69.82621087006002,
+            "startIndex": 172628,
+            "endIndex": 172808,
+            "excursion": 25.7071108822322
+          },
+          {
+            "peakIndex": 176869,
+            "peakTime": 88.4345,
+            "baseline": -70.19761564449868,
+            "startIndex": 176629,
+            "endIndex": 176809,
+            "excursion": 22.042458938434116
+          },
+          {
+            "peakIndex": 180869,
+            "peakTime": 90.4345,
+            "baseline": -70.45950089947311,
+            "startIndex": 180629,
+            "endIndex": 180809,
+            "excursion": 23.435617701760904
+          },
+          {
+            "peakIndex": 184868,
+            "peakTime": 92.434,
+            "baseline": -70.0554046833832,
+            "startIndex": 184628,
+            "endIndex": 184808,
+            "excursion": 22.67968453007071
+          },
+          {
+            "peakIndex": 188866,
+            "peakTime": 94.433,
+            "baseline": -69.83359062219151,
+            "startIndex": 188626,
+            "endIndex": 188806,
+            "excursion": 26.579552282888756
+          },
+          {
+            "peakIndex": 192866,
+            "peakTime": 96.433,
+            "baseline": -69.2555191545037,
+            "startIndex": 192626,
+            "endIndex": 192806,
+            "excursion": 24.885195389889915
+          },
+          {
+            "peakIndex": 196864,
+            "peakTime": 98.432,
+            "baseline": -69.41992767620496,
+            "startIndex": 196624,
+            "endIndex": 196804,
+            "excursion": 26.041842294543386
+          },
+          {
+            "peakIndex": 200868,
+            "peakTime": 100.434,
+            "baseline": -70.21654033281123,
+            "startIndex": 200628,
+            "endIndex": 200808,
+            "excursion": 19.74160361460237
+          },
+          {
+            "peakIndex": 204863,
+            "peakTime": 102.4315,
+            "baseline": -70.11825327597577,
+            "startIndex": 204623,
+            "endIndex": 204803,
+            "excursion": 27.573125321327154
+          },
+          {
+            "peakIndex": 208865,
+            "peakTime": 104.4325,
+            "baseline": -70.43247028561144,
+            "startIndex": 208625,
+            "endIndex": 208805,
+            "excursion": 23.36677279832025
+          },
+          {
+            "peakIndex": 212866,
+            "peakTime": 106.433,
+            "baseline": -69.66520612404702,
+            "startIndex": 212626,
+            "endIndex": 212806,
+            "excursion": 21.39386690197111
+          },
+          {
+            "peakIndex": 216863,
+            "peakTime": 108.4315,
+            "baseline": -70.4556496622787,
+            "startIndex": 216623,
+            "endIndex": 216803,
+            "excursion": 24.859684100773926
+          },
+          {
+            "peakIndex": 220862,
+            "peakTime": 110.431,
+            "baseline": -70.10551681244895,
+            "startIndex": 220622,
+            "endIndex": 220802,
+            "excursion": 26.21325269708756
+          },
+          {
+            "peakIndex": 224863,
+            "peakTime": 112.4315,
+            "baseline": -70.38043664121882,
+            "startIndex": 224623,
+            "endIndex": 224803,
+            "excursion": 23.41239026654042
+          },
+          {
+            "peakIndex": 228861,
+            "peakTime": 114.4305,
+            "baseline": -70.39064589529744,
+            "startIndex": 228621,
+            "endIndex": 228801,
+            "excursion": 25.308606215393112
+          },
+          {
+            "peakIndex": 232861,
+            "peakTime": 116.4305,
+            "baseline": -69.7913998760662,
+            "startIndex": 232621,
+            "endIndex": 232801,
+            "excursion": 24.930309546368058
+          },
+          {
+            "peakIndex": 236862,
+            "peakTime": 118.431,
+            "baseline": -70.32634054514932,
+            "startIndex": 236622,
+            "endIndex": 236802,
+            "excursion": 24.147276142270336
+          },
+          {
+            "peakIndex": 240859,
+            "peakTime": 120.4295,
+            "baseline": -70.65874512799496,
+            "startIndex": 240619,
+            "endIndex": 240799,
+            "excursion": 26.249676173639642
+          },
+          {
+            "peakIndex": 244859,
+            "peakTime": 122.4295,
+            "baseline": -70.27028032380755,
+            "startIndex": 244619,
+            "endIndex": 244799,
+            "excursion": 24.56233971382327
+          },
+          {
+            "peakIndex": 248859,
+            "peakTime": 124.4295,
+            "baseline": -69.71170645058639,
+            "startIndex": 248619,
+            "endIndex": 248799,
+            "excursion": 22.469653565648073
+          },
+          {
+            "peakIndex": 252858,
+            "peakTime": 126.429,
+            "baseline": -69.776564301932,
+            "startIndex": 252618,
+            "endIndex": 252798,
+            "excursion": 24.24018977414879
+          }
+        ],
+        "candidateCount": 33,
+        "trainCandidateCount": 30,
+        "searchRange": {
+          "start": 0,
+          "end": 138.175
+        },
+        "baselineRange": [
+          -70.86165106120161,
+          -69.2555191545037
+        ],
+        "detectionDiagnostics": {
+          "blockDurationMs": 500,
+          "peakBinMs": 10,
+          "minimumExcursion": 8.186353536350616,
+          "stimulusInterval": 2,
+          "intervalTolerance": 0.1
+        },
+        "note": "One baseline for this recording. Estimated peaks only select baseline windows; final EJP detection still uses the configured trigger."
+      },
+      "wholeTraceEJPCount": 30,
+      "configuredRangeEJPCount": 30,
+      "configuredRangeEJPMean": 25.273187868260866,
+      "wholeTraceWarnings": [
+        "검색 구간 끝까지 threshold 아래로 돌아오지 않은 미완료 파형을 제외했습니다. 끝부분 artifact 여부를 확인하세요."
+      ],
+      "note": "The baseline estimator does not set the final EJP search range or trigger."
+    },
+    {
+      "recording": "0min_2",
+      "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_2.txt",
+      "inputSHA256": "0df58d1dc6cb0c786c4a12c2b5c8a6bcccb8736e10cf243e5121ec6633a99645",
+      "estimatedBaseline": -66.16512502828937,
+      "roundedBaseline": -66.17,
+      "previousSelectedBaseline": -66.17,
+      "previousSelectionDescription": "Median across means of 90 ms filtered pre-EJP windows [peak-120ms, peak-30ms), rounded to 0.01 mV. One constant per recording. Selected before ground-truth inspection.",
+      "estimate": {
+        "baseline": -66.16512502828937,
+        "method": "median-of-pre-stimulus-means",
+        "confidence": "high",
+        "warnings": [],
+        "source": "filtered",
+        "sampleWindow": {
+          "beforePeakMs": 120,
+          "endBeforePeakMs": 30
+        },
+        "eventCount": 30,
+        "eventBaselines": [
+          {
+            "peakIndex": 269383,
+            "peakTime": 134.6915,
+            "baseline": -67.60927162437366,
+            "startIndex": 269143,
+            "endIndex": 269323,
+            "excursion": 37.16904827072028
+          },
+          {
+            "peakIndex": 273382,
+            "peakTime": 136.691,
+            "baseline": -67.78559710734883,
+            "startIndex": 273142,
+            "endIndex": 273322,
+            "excursion": 37.81520642046549
+          },
+          {
+            "peakIndex": 277383,
+            "peakTime": 138.6915,
+            "baseline": -67.60788661942583,
+            "startIndex": 277143,
+            "endIndex": 277323,
+            "excursion": 36.48032260737927
+          },
+          {
+            "peakIndex": 281383,
+            "peakTime": 140.6915,
+            "baseline": -67.18851815495678,
+            "startIndex": 281143,
+            "endIndex": 281323,
+            "excursion": 35.86509720114398
+          },
+          {
+            "peakIndex": 285382,
+            "peakTime": 142.691,
+            "baseline": -67.29444609910128,
+            "startIndex": 285142,
+            "endIndex": 285322,
+            "excursion": 35.78259727545158
+          },
+          {
+            "peakIndex": 289383,
+            "peakTime": 144.6915,
+            "baseline": -67.13910753957191,
+            "startIndex": 289143,
+            "endIndex": 289323,
+            "excursion": 32.705251226380675
+          },
+          {
+            "peakIndex": 293382,
+            "peakTime": 146.691,
+            "baseline": -66.04775577819547,
+            "startIndex": 293142,
+            "endIndex": 293322,
+            "excursion": 33.63652104289207
+          },
+          {
+            "peakIndex": 297381,
+            "peakTime": 148.6905,
+            "baseline": -67.43403855620306,
+            "startIndex": 297141,
+            "endIndex": 297321,
+            "excursion": 34.49037160071477
+          },
+          {
+            "peakIndex": 301380,
+            "peakTime": 150.69,
+            "baseline": -66.81531309288428,
+            "startIndex": 301140,
+            "endIndex": 301320,
+            "excursion": 34.523816338797374
+          },
+          {
+            "peakIndex": 305384,
+            "peakTime": 152.692,
+            "baseline": -66.92618372063869,
+            "startIndex": 305144,
+            "endIndex": 305324,
+            "excursion": 29.34513502488163
+          },
+          {
+            "peakIndex": 309380,
+            "peakTime": 154.69,
+            "baseline": -67.18279919357556,
+            "startIndex": 309140,
+            "endIndex": 309320,
+            "excursion": 32.450772427631925
+          },
+          {
+            "peakIndex": 313378,
+            "peakTime": 156.689,
+            "baseline": -67.01513562297112,
+            "startIndex": 313138,
+            "endIndex": 313318,
+            "excursion": 36.39413941928042
+          },
+          {
+            "peakIndex": 317380,
+            "peakTime": 158.69,
+            "baseline": -66.55694571959393,
+            "startIndex": 317140,
+            "endIndex": 317320,
+            "excursion": 32.727479949987696
+          },
+          {
+            "peakIndex": 321380,
+            "peakTime": 160.69,
+            "baseline": -65.88802950303203,
+            "startIndex": 321140,
+            "endIndex": 321320,
+            "excursion": 30.931906327854236
+          },
+          {
+            "peakIndex": 325378,
+            "peakTime": 162.689,
+            "baseline": -66.06179327216104,
+            "startIndex": 325138,
+            "endIndex": 325318,
+            "excursion": 32.19616005151598
+          },
+          {
+            "peakIndex": 329378,
+            "peakTime": 164.689,
+            "baseline": -65.89434890751525,
+            "startIndex": 329138,
+            "endIndex": 329318,
+            "excursion": 33.71981324887575
+          },
+          {
+            "peakIndex": 333377,
+            "peakTime": 166.6885,
+            "baseline": -66.21643133744004,
+            "startIndex": 333137,
+            "endIndex": 333317,
+            "excursion": 32.88999360454954
+          },
+          {
+            "peakIndex": 337378,
+            "peakTime": 168.689,
+            "baseline": -65.06974333456458,
+            "startIndex": 337138,
+            "endIndex": 337318,
+            "excursion": 29.29392088947221
+          },
+          {
+            "peakIndex": 341376,
+            "peakTime": 170.688,
+            "baseline": -66.13440717597204,
+            "startIndex": 341136,
+            "endIndex": 341316,
+            "excursion": 32.986098472276396
+          },
+          {
+            "peakIndex": 345377,
+            "peakTime": 172.6885,
+            "baseline": -65.89889151704874,
+            "startIndex": 345137,
+            "endIndex": 345317,
+            "excursion": 28.194843254287292
+          },
+          {
+            "peakIndex": 349375,
+            "peakTime": 174.6875,
+            "baseline": -65.2847641084378,
+            "startIndex": 349135,
+            "endIndex": 349315,
+            "excursion": 31.661151252872138
+          },
+          {
+            "peakIndex": 353376,
+            "peakTime": 176.688,
+            "baseline": -65.51404868044041,
+            "startIndex": 353136,
+            "endIndex": 353316,
+            "excursion": 30.17976062776176
+          },
+          {
+            "peakIndex": 357374,
+            "peakTime": 178.687,
+            "baseline": -65.61922674425135,
+            "startIndex": 357134,
+            "endIndex": 357314,
+            "excursion": 33.174349124680056
+          },
+          {
+            "peakIndex": 361375,
+            "peakTime": 180.6875,
+            "baseline": -66.1958428806067,
+            "startIndex": 361135,
+            "endIndex": 361315,
+            "excursion": 30.30344551337469
+          },
+          {
+            "peakIndex": 365375,
+            "peakTime": 182.6875,
+            "baseline": -64.97557022129449,
+            "startIndex": 365135,
+            "endIndex": 365315,
+            "excursion": 28.917194797220354
+          },
+          {
+            "peakIndex": 369374,
+            "peakTime": 184.687,
+            "baseline": -66.37395629793188,
+            "startIndex": 369134,
+            "endIndex": 369314,
+            "excursion": 28.871108934498537
+          },
+          {
+            "peakIndex": 373372,
+            "peakTime": 186.686,
+            "baseline": -65.28234679316128,
+            "startIndex": 373132,
+            "endIndex": 373312,
+            "excursion": 31.571993927838996
+          },
+          {
+            "peakIndex": 377372,
+            "peakTime": 188.686,
+            "baseline": -65.86234289323609,
+            "startIndex": 377132,
+            "endIndex": 377312,
+            "excursion": 31.46709742939619
+          },
+          {
+            "peakIndex": 381371,
+            "peakTime": 190.6855,
+            "baseline": -65.23481858429363,
+            "startIndex": 381131,
+            "endIndex": 381311,
+            "excursion": 31.782502989144767
+          },
+          {
+            "peakIndex": 385370,
+            "peakTime": 192.685,
+            "baseline": -65.35761251047899,
+            "startIndex": 385130,
+            "endIndex": 385310,
+            "excursion": 32.05656426951342
+          }
+        ],
+        "candidateCount": 149,
+        "trainCandidateCount": 30,
+        "searchRange": {
+          "start": 0,
+          "end": 202.875
+        },
+        "baselineRange": [
+          -67.78559710734883,
+          -64.97557022129449
+        ],
+        "detectionDiagnostics": {
+          "blockDurationMs": 500,
+          "peakBinMs": 10,
+          "minimumExcursion": 1.6263763485464366,
+          "stimulusInterval": 2,
+          "intervalTolerance": 0.1
+        },
+        "note": "One baseline for this recording. Estimated peaks only select baseline windows; final EJP detection still uses the configured trigger."
+      },
+      "wholeTraceEJPCount": 31,
+      "configuredRangeEJPCount": 30,
+      "configuredRangeEJPMean": 33.25803264359413,
+      "wholeTraceWarnings": [
+        "검색 구간 끝까지 threshold 아래로 돌아오지 않은 미완료 파형을 제외했습니다. 끝부분 artifact 여부를 확인하세요.",
+        "EJP가 31개 검출되었습니다. 예상 30개와 다르며, 개수를 강제로 맞추지 않았습니다.",
+        "일부 EJP 간격이 예상 자극 간격(2초)과 다릅니다. 중복·누락·artifact를 확인하세요."
+      ],
+      "note": "The baseline estimator does not set the final EJP search range or trigger."
+    },
+    {
+      "recording": "0min_4",
+      "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_4.txt",
+      "inputSHA256": "5c3428c804556bcfc876808d6fc780a3f02d5612c46628fbd1297e71fbf98563",
+      "estimatedBaseline": -71.66888120608483,
+      "roundedBaseline": -71.67,
+      "previousSelectedBaseline": -71.67,
+      "previousSelectionDescription": "Median across means of 90 ms filtered pre-EJP windows [peak-120ms, peak-30ms), rounded to 0.01 mV. One constant per recording. Selected before ground-truth inspection.",
+      "estimate": {
+        "baseline": -71.66888120608483,
+        "method": "median-of-pre-stimulus-means",
+        "confidence": "high",
+        "warnings": [
+          "자극 전 baseline 변동이 큽니다. 자동으로 정한 공통 baseline을 파형에서 확인하세요."
+        ],
+        "source": "filtered",
+        "sampleWindow": {
+          "beforePeakMs": 120,
+          "endBeforePeakMs": 30
+        },
+        "eventCount": 30,
+        "eventBaselines": [
+          {
+            "peakIndex": 140987,
+            "peakTime": 70.4935,
+            "baseline": -70.21011789608896,
+            "startIndex": 140747,
+            "endIndex": 140927,
+            "excursion": 27.096640289961734
+          },
+          {
+            "peakIndex": 144985,
+            "peakTime": 72.4925,
+            "baseline": -69.91905344145486,
+            "startIndex": 144745,
+            "endIndex": 144925,
+            "excursion": 26.71655734148817
+          },
+          {
+            "peakIndex": 148987,
+            "peakTime": 74.4935,
+            "baseline": -70.46937901354583,
+            "startIndex": 148747,
+            "endIndex": 148927,
+            "excursion": 22.841994182953144
+          },
+          {
+            "peakIndex": 152987,
+            "peakTime": 76.4935,
+            "baseline": -70.60459734987295,
+            "startIndex": 152747,
+            "endIndex": 152927,
+            "excursion": 22.697658168372563
+          },
+          {
+            "peakIndex": 156986,
+            "peakTime": 78.493,
+            "baseline": -71.31396814266445,
+            "startIndex": 156746,
+            "endIndex": 156926,
+            "excursion": 22.089633240097058
+          },
+          {
+            "peakIndex": 160984,
+            "peakTime": 80.492,
+            "baseline": -71.43806697685167,
+            "startIndex": 160744,
+            "endIndex": 160924,
+            "excursion": 26.004675353566597
+          },
+          {
+            "peakIndex": 164984,
+            "peakTime": 82.492,
+            "baseline": -71.68558798309076,
+            "startIndex": 164744,
+            "endIndex": 164924,
+            "excursion": 24.47029737065364
+          },
+          {
+            "peakIndex": 168984,
+            "peakTime": 84.492,
+            "baseline": -71.4851852620987,
+            "startIndex": 168744,
+            "endIndex": 168924,
+            "excursion": 25.19343544547916
+          },
+          {
+            "peakIndex": 172984,
+            "peakTime": 86.492,
+            "baseline": -71.79822044873077,
+            "startIndex": 172744,
+            "endIndex": 172924,
+            "excursion": 24.56898918297989
+          },
+          {
+            "peakIndex": 176983,
+            "peakTime": 88.4915,
+            "baseline": -71.65217442907891,
+            "startIndex": 176743,
+            "endIndex": 176923,
+            "excursion": 22.249103643482442
+          },
+          {
+            "peakIndex": 180984,
+            "peakTime": 90.492,
+            "baseline": -71.78474704377045,
+            "startIndex": 180744,
+            "endIndex": 180924,
+            "excursion": 21.720712371034942
+          },
+          {
+            "peakIndex": 184983,
+            "peakTime": 92.4915,
+            "baseline": -71.98119012214184,
+            "startIndex": 184743,
+            "endIndex": 184923,
+            "excursion": 23.288180970683463
+          },
+          {
+            "peakIndex": 188981,
+            "peakTime": 94.4905,
+            "baseline": -71.77042688296211,
+            "startIndex": 188741,
+            "endIndex": 188921,
+            "excursion": 24.58426554060634
+          },
+          {
+            "peakIndex": 192981,
+            "peakTime": 96.4905,
+            "baseline": -71.79378933653517,
+            "startIndex": 192741,
+            "endIndex": 192921,
+            "excursion": 23.29398531651794
+          },
+          {
+            "peakIndex": 196980,
+            "peakTime": 98.49,
+            "baseline": -71.27092574466091,
+            "startIndex": 196740,
+            "endIndex": 196920,
+            "excursion": 26.11697757055415
+          },
+          {
+            "peakIndex": 200981,
+            "peakTime": 100.4905,
+            "baseline": -71.6067200929722,
+            "startIndex": 200741,
+            "endIndex": 200921,
+            "excursion": 21.00089092995774
+          },
+          {
+            "peakIndex": 204979,
+            "peakTime": 102.4895,
+            "baseline": -71.481706066778,
+            "startIndex": 204739,
+            "endIndex": 204919,
+            "excursion": 23.46125068546221
+          },
+          {
+            "peakIndex": 208979,
+            "peakTime": 104.4895,
+            "baseline": -71.65149912110255,
+            "startIndex": 208739,
+            "endIndex": 208919,
+            "excursion": 23.837684938624527
+          },
+          {
+            "peakIndex": 212979,
+            "peakTime": 106.4895,
+            "baseline": -71.50221215993177,
+            "startIndex": 212739,
+            "endIndex": 212919,
+            "excursion": 23.925885910144984
+          },
+          {
+            "peakIndex": 216979,
+            "peakTime": 108.4895,
+            "baseline": -71.5805280671615,
+            "startIndex": 216739,
+            "endIndex": 216919,
+            "excursion": 22.45681263216523
+          },
+          {
+            "peakIndex": 220978,
+            "peakTime": 110.489,
+            "baseline": -71.24123908170014,
+            "startIndex": 220738,
+            "endIndex": 220918,
+            "excursion": 23.285157790311366
+          },
+          {
+            "peakIndex": 224977,
+            "peakTime": 112.4885,
+            "baseline": -71.91321867164964,
+            "startIndex": 224737,
+            "endIndex": 224917,
+            "excursion": 24.84258581144649
+          },
+          {
+            "peakIndex": 228976,
+            "peakTime": 114.488,
+            "baseline": -71.84993181245683,
+            "startIndex": 228736,
+            "endIndex": 228916,
+            "excursion": 25.12845088586645
+          },
+          {
+            "peakIndex": 232977,
+            "peakTime": 116.4885,
+            "baseline": -72.02166580951635,
+            "startIndex": 232737,
+            "endIndex": 232917,
+            "excursion": 23.922200068801473
+          },
+          {
+            "peakIndex": 236975,
+            "peakTime": 118.4875,
+            "baseline": -72.08345086277961,
+            "startIndex": 236735,
+            "endIndex": 236915,
+            "excursion": 23.584845888105868
+          },
+          {
+            "peakIndex": 240974,
+            "peakTime": 120.487,
+            "baseline": -72.38079489074967,
+            "startIndex": 240734,
+            "endIndex": 240914,
+            "excursion": 24.167001928909684
+          },
+          {
+            "peakIndex": 244973,
+            "peakTime": 122.4865,
+            "baseline": -72.24331604262801,
+            "startIndex": 244733,
+            "endIndex": 244913,
+            "excursion": 25.4189415263708
+          },
+          {
+            "peakIndex": 248974,
+            "peakTime": 124.487,
+            "baseline": -71.76224659344165,
+            "startIndex": 248734,
+            "endIndex": 248914,
+            "excursion": 22.814832533735256
+          },
+          {
+            "peakIndex": 252973,
+            "peakTime": 126.4865,
+            "baseline": -72.20865573887463,
+            "startIndex": 252733,
+            "endIndex": 252913,
+            "excursion": 23.629151239643626
+          },
+          {
+            "peakIndex": 256972,
+            "peakTime": 128.486,
+            "baseline": -72.21102652245585,
+            "startIndex": 256732,
+            "endIndex": 256912,
+            "excursion": 22.830381017059686
+          }
+        ],
+        "candidateCount": 33,
+        "trainCandidateCount": 30,
+        "searchRange": {
+          "start": 0,
+          "end": 137.55
+        },
+        "baselineRange": [
+          -72.38079489074967,
+          -69.91905344145486
+        ],
+        "detectionDiagnostics": {
+          "blockDurationMs": 500,
+          "peakBinMs": 10,
+          "minimumExcursion": 7.96263532147502,
+          "stimulusInterval": 2,
+          "intervalTolerance": 0.1
+        },
+        "note": "One baseline for this recording. Estimated peaks only select baseline windows; final EJP detection still uses the configured trigger."
+      },
+      "wholeTraceEJPCount": 30,
+      "configuredRangeEJPCount": 30,
+      "configuredRangeEJPMean": 24.029152607104116,
+      "wholeTraceWarnings": [
+        "검색 구간 끝까지 threshold 아래로 돌아오지 않은 미완료 파형을 제외했습니다. 끝부분 artifact 여부를 확인하세요."
+      ],
+      "note": "The baseline estimator does not set the final EJP search range or trigger."
+    },
+    {
+      "recording": "0min_5",
+      "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_5.txt",
+      "inputSHA256": "4771eb44004d6babcf6c80d041c130c9e1086c4b0f4b0251c1817da8bd5d2749",
+      "estimatedBaseline": -76.82452273555647,
+      "roundedBaseline": -76.82,
+      "previousSelectedBaseline": -76.82,
+      "previousSelectionDescription": "Median across means of 90 ms filtered pre-EJP windows [peak-120ms, peak-30ms), rounded to 0.01 mV. One constant per recording. Selected before ground-truth inspection.",
+      "estimate": {
+        "baseline": -76.82452273555647,
+        "method": "median-of-pre-stimulus-means",
+        "confidence": "high",
+        "warnings": [],
+        "source": "filtered",
+        "sampleWindow": {
+          "beforePeakMs": 120,
+          "endBeforePeakMs": 30
+        },
+        "eventCount": 30,
+        "eventBaselines": [
+          {
+            "peakIndex": 153174,
+            "peakTime": 76.587,
+            "baseline": -76.83899225751617,
+            "startIndex": 152934,
+            "endIndex": 153114,
+            "excursion": 33.080910597847414
+          },
+          {
+            "peakIndex": 157172,
+            "peakTime": 78.586,
+            "baseline": -77.17962401089144,
+            "startIndex": 156932,
+            "endIndex": 157112,
+            "excursion": 37.490522211063464
+          },
+          {
+            "peakIndex": 161172,
+            "peakTime": 80.586,
+            "baseline": -77.15891680165065,
+            "startIndex": 160932,
+            "endIndex": 161112,
+            "excursion": 36.56127765320945
+          },
+          {
+            "peakIndex": 165172,
+            "peakTime": 82.586,
+            "baseline": -76.92977206186795,
+            "startIndex": 164932,
+            "endIndex": 165112,
+            "excursion": 35.19219954852126
+          },
+          {
+            "peakIndex": 169172,
+            "peakTime": 84.586,
+            "baseline": -76.86481321057799,
+            "startIndex": 168932,
+            "endIndex": 169112,
+            "excursion": 34.90293867329339
+          },
+          {
+            "peakIndex": 173173,
+            "peakTime": 86.5865,
+            "baseline": -77.05643447722758,
+            "startIndex": 172933,
+            "endIndex": 173113,
+            "excursion": 30.570315659418092
+          },
+          {
+            "peakIndex": 177173,
+            "peakTime": 88.5865,
+            "baseline": -76.04743105140938,
+            "startIndex": 176933,
+            "endIndex": 177113,
+            "excursion": 28.28623550368578
+          },
+          {
+            "peakIndex": 181171,
+            "peakTime": 90.5855,
+            "baseline": -76.53590762095376,
+            "startIndex": 180931,
+            "endIndex": 181111,
+            "excursion": 32.22150540861208
+          },
+          {
+            "peakIndex": 185171,
+            "peakTime": 92.5855,
+            "baseline": -76.30344162958612,
+            "startIndex": 184931,
+            "endIndex": 185111,
+            "excursion": 31.277907925237685
+          },
+          {
+            "peakIndex": 189169,
+            "peakTime": 94.5845,
+            "baseline": -77.88872992706709,
+            "startIndex": 188929,
+            "endIndex": 189109,
+            "excursion": 34.302376117190136
+          },
+          {
+            "peakIndex": 193169,
+            "peakTime": 96.5845,
+            "baseline": -77.38332358892666,
+            "startIndex": 192929,
+            "endIndex": 193109,
+            "excursion": 33.45425989733186
+          },
+          {
+            "peakIndex": 197170,
+            "peakTime": 98.585,
+            "baseline": -78.07835932230834,
+            "startIndex": 196930,
+            "endIndex": 197110,
+            "excursion": 31.7767059346127
+          },
+          {
+            "peakIndex": 201168,
+            "peakTime": 100.584,
+            "baseline": -77.5655384103321,
+            "startIndex": 200928,
+            "endIndex": 201108,
+            "excursion": 32.07387542034027
+          },
+          {
+            "peakIndex": 205169,
+            "peakTime": 102.5845,
+            "baseline": -77.30299975590046,
+            "startIndex": 204929,
+            "endIndex": 205109,
+            "excursion": 29.98058941156672
+          },
+          {
+            "peakIndex": 209168,
+            "peakTime": 104.584,
+            "baseline": -77.29803130529547,
+            "startIndex": 208928,
+            "endIndex": 209108,
+            "excursion": 29.929171856317907
+          },
+          {
+            "peakIndex": 213167,
+            "peakTime": 106.5835,
+            "baseline": -77.36023410638386,
+            "startIndex": 212927,
+            "endIndex": 213107,
+            "excursion": 29.85843443055777
+          },
+          {
+            "peakIndex": 217167,
+            "peakTime": 108.5835,
+            "baseline": -77.4948477586829,
+            "startIndex": 216927,
+            "endIndex": 217107,
+            "excursion": 29.153835422870173
+          },
+          {
+            "peakIndex": 221166,
+            "peakTime": 110.583,
+            "baseline": -77.92731466652867,
+            "startIndex": 220926,
+            "endIndex": 221106,
+            "excursion": 30.300554370066607
+          },
+          {
+            "peakIndex": 225165,
+            "peakTime": 112.5825,
+            "baseline": -75.98601341868064,
+            "startIndex": 224925,
+            "endIndex": 225105,
+            "excursion": 33.390062054268114
+          },
+          {
+            "peakIndex": 229166,
+            "peakTime": 114.583,
+            "baseline": -76.4094015675962,
+            "startIndex": 228926,
+            "endIndex": 229106,
+            "excursion": 26.542404235254466
+          },
+          {
+            "peakIndex": 233164,
+            "peakTime": 116.582,
+            "baseline": -76.24700695077246,
+            "startIndex": 232924,
+            "endIndex": 233104,
+            "excursion": 31.80061980691248
+          },
+          {
+            "peakIndex": 237165,
+            "peakTime": 118.5825,
+            "baseline": -76.26392756974577,
+            "startIndex": 236925,
+            "endIndex": 237105,
+            "excursion": 27.057500851071886
+          },
+          {
+            "peakIndex": 241165,
+            "peakTime": 120.5825,
+            "baseline": -76.81005321359677,
+            "startIndex": 240925,
+            "endIndex": 241105,
+            "excursion": 25.575262441327638
+          },
+          {
+            "peakIndex": 245163,
+            "peakTime": 122.5815,
+            "baseline": -76.32727932959526,
+            "startIndex": 244923,
+            "endIndex": 245103,
+            "excursion": 27.848397708321507
+          },
+          {
+            "peakIndex": 249163,
+            "peakTime": 124.5815,
+            "baseline": -76.29374865739379,
+            "startIndex": 248923,
+            "endIndex": 249103,
+            "excursion": 27.028705930744437
+          },
+          {
+            "peakIndex": 253162,
+            "peakTime": 126.581,
+            "baseline": -76.6446573522417,
+            "startIndex": 252922,
+            "endIndex": 253102,
+            "excursion": 30.196188840949603
+          },
+          {
+            "peakIndex": 257160,
+            "peakTime": 128.58,
+            "baseline": -76.3408749285791,
+            "startIndex": 256920,
+            "endIndex": 257100,
+            "excursion": 33.835641570790834
+          },
+          {
+            "peakIndex": 261161,
+            "peakTime": 130.5805,
+            "baseline": -76.50602045118376,
+            "startIndex": 260921,
+            "endIndex": 261101,
+            "excursion": 31.779878811606217
+          },
+          {
+            "peakIndex": 265159,
+            "peakTime": 132.5795,
+            "baseline": -76.66468234879494,
+            "startIndex": 264919,
+            "endIndex": 265099,
+            "excursion": 31.843324582150743
+          },
+          {
+            "peakIndex": 269159,
+            "peakTime": 134.5795,
+            "baseline": -76.05827308668752,
+            "startIndex": 268919,
+            "endIndex": 269099,
+            "excursion": 29.608426418592316
+          }
+        ],
+        "candidateCount": 33,
+        "trainCandidateCount": 30,
+        "searchRange": {
+          "start": 0,
+          "end": 159.825
+        },
+        "baselineRange": [
+          -78.07835932230834,
+          -75.98601341868064
+        ],
+        "detectionDiagnostics": {
+          "blockDurationMs": 500,
+          "peakBinMs": 10,
+          "minimumExcursion": 9.137516649795572,
+          "stimulusInterval": 2,
+          "intervalTolerance": 0.1
+        },
+        "note": "One baseline for this recording. Estimated peaks only select baseline windows; final EJP detection still uses the configured trigger."
+      },
+      "wholeTraceEJPCount": 30,
+      "configuredRangeEJPCount": 30,
+      "configuredRangeEJPMean": 31.358415609693758,
+      "wholeTraceWarnings": [
+        "검색 구간 끝까지 threshold 아래로 돌아오지 않은 미완료 파형을 제외했습니다. 끝부분 artifact 여부를 확인하세요."
+      ],
+      "note": "The baseline estimator does not set the final EJP search range or trigger."
+    },
+    {
+      "recording": "0min_6",
+      "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_6.txt",
+      "inputSHA256": "4d92eb2a860352ebdadab376fc430a085eadf67bf7ba67915d2ab47e56fa042e",
+      "estimatedBaseline": -72.78946403522801,
+      "roundedBaseline": -72.79,
+      "previousSelectedBaseline": -72.79,
+      "previousSelectionDescription": "Median across means of 90 ms filtered pre-EJP windows [peak-120ms, peak-30ms), rounded to 0.01 mV. One constant per recording. Selected before ground-truth inspection.",
+      "estimate": {
+        "baseline": -72.78946403522801,
+        "method": "median-of-pre-stimulus-means",
+        "confidence": "high",
+        "warnings": [],
+        "source": "filtered",
+        "sampleWindow": {
+          "beforePeakMs": 120,
+          "endBeforePeakMs": 30
+        },
+        "eventCount": 30,
+        "eventBaselines": [
+          {
+            "peakIndex": 142843,
+            "peakTime": 71.4215,
+            "baseline": -73.24185263239688,
+            "startIndex": 142603,
+            "endIndex": 142783,
+            "excursion": 27.691391812374214
+          },
+          {
+            "peakIndex": 146843,
+            "peakTime": 73.4215,
+            "baseline": -73.38734184397559,
+            "startIndex": 146603,
+            "endIndex": 146783,
+            "excursion": 27.678775927174513
+          },
+          {
+            "peakIndex": 150843,
+            "peakTime": 75.4215,
+            "baseline": -72.87634051930044,
+            "startIndex": 150603,
+            "endIndex": 150783,
+            "excursion": 25.51296042907991
+          },
+          {
+            "peakIndex": 154842,
+            "peakTime": 77.421,
+            "baseline": -72.7712745578369,
+            "startIndex": 154602,
+            "endIndex": 154782,
+            "excursion": 26.065941568257962
+          },
+          {
+            "peakIndex": 158842,
+            "peakTime": 79.421,
+            "baseline": -73.04423155977422,
+            "startIndex": 158602,
+            "endIndex": 158782,
+            "excursion": 21.64338014387878
+          },
+          {
+            "peakIndex": 162841,
+            "peakTime": 81.4205,
+            "baseline": -72.92776485646732,
+            "startIndex": 162601,
+            "endIndex": 162781,
+            "excursion": 25.43838888492811
+          },
+          {
+            "peakIndex": 166840,
+            "peakTime": 83.42,
+            "baseline": -73.16708643500752,
+            "startIndex": 166600,
+            "endIndex": 166780,
+            "excursion": 29.381923340394266
+          },
+          {
+            "peakIndex": 170840,
+            "peakTime": 85.42,
+            "baseline": -72.84889889812086,
+            "startIndex": 170600,
+            "endIndex": 170780,
+            "excursion": 21.588030746787695
+          },
+          {
+            "peakIndex": 174840,
+            "peakTime": 87.42,
+            "baseline": -72.92701303915433,
+            "startIndex": 174600,
+            "endIndex": 174780,
+            "excursion": 24.541309444049695
+          },
+          {
+            "peakIndex": 178839,
+            "peakTime": 89.4195,
+            "baseline": -72.75168782609974,
+            "startIndex": 178599,
+            "endIndex": 178779,
+            "excursion": 22.32617693578311
+          },
+          {
+            "peakIndex": 182839,
+            "peakTime": 91.4195,
+            "baseline": -72.8520764117527,
+            "startIndex": 182599,
+            "endIndex": 182779,
+            "excursion": 25.047468480123804
+          },
+          {
+            "peakIndex": 186838,
+            "peakTime": 93.419,
+            "baseline": -72.68178278536297,
+            "startIndex": 186598,
+            "endIndex": 186778,
+            "excursion": 22.482299647542938
+          },
+          {
+            "peakIndex": 190838,
+            "peakTime": 95.419,
+            "baseline": -72.82079098783713,
+            "startIndex": 190598,
+            "endIndex": 190778,
+            "excursion": 23.259086146144533
+          },
+          {
+            "peakIndex": 194837,
+            "peakTime": 97.4185,
+            "baseline": -72.71033808368983,
+            "startIndex": 194597,
+            "endIndex": 194777,
+            "excursion": 23.246318578207493
+          },
+          {
+            "peakIndex": 198837,
+            "peakTime": 99.4185,
+            "baseline": -72.9119336889703,
+            "startIndex": 198597,
+            "endIndex": 198777,
+            "excursion": 23.534291495935975
+          },
+          {
+            "peakIndex": 202836,
+            "peakTime": 101.418,
+            "baseline": -72.8076535126191,
+            "startIndex": 202596,
+            "endIndex": 202776,
+            "excursion": 24.49340062197883
+          },
+          {
+            "peakIndex": 206835,
+            "peakTime": 103.4175,
+            "baseline": -72.18514751518717,
+            "startIndex": 206595,
+            "endIndex": 206775,
+            "excursion": 23.810879703145723
+          },
+          {
+            "peakIndex": 210834,
+            "peakTime": 105.417,
+            "baseline": -72.28712639806096,
+            "startIndex": 210594,
+            "endIndex": 210774,
+            "excursion": 24.924143554532932
+          },
+          {
+            "peakIndex": 214835,
+            "peakTime": 107.4175,
+            "baseline": -72.60170844148196,
+            "startIndex": 214595,
+            "endIndex": 214775,
+            "excursion": 21.8385773446309
+          },
+          {
+            "peakIndex": 218834,
+            "peakTime": 109.417,
+            "baseline": -72.8500327157419,
+            "startIndex": 218594,
+            "endIndex": 218774,
+            "excursion": 25.090589564785773
+          },
+          {
+            "peakIndex": 222833,
+            "peakTime": 111.4165,
+            "baseline": -73.06295773869107,
+            "startIndex": 222593,
+            "endIndex": 222773,
+            "excursion": 24.532294960924105
+          },
+          {
+            "peakIndex": 226832,
+            "peakTime": 113.416,
+            "baseline": -72.90678062675481,
+            "startIndex": 226592,
+            "endIndex": 226772,
+            "excursion": 25.87401177943812
+          },
+          {
+            "peakIndex": 230832,
+            "peakTime": 115.416,
+            "baseline": -72.74675129032492,
+            "startIndex": 230592,
+            "endIndex": 230772,
+            "excursion": 25.289052244268582
+          },
+          {
+            "peakIndex": 234832,
+            "peakTime": 117.416,
+            "baseline": -72.19281326075041,
+            "startIndex": 234592,
+            "endIndex": 234772,
+            "excursion": 23.700974590335356
+          },
+          {
+            "peakIndex": 238832,
+            "peakTime": 119.416,
+            "baseline": -72.15332387014153,
+            "startIndex": 238592,
+            "endIndex": 238772,
+            "excursion": 22.894931292779887
+          },
+          {
+            "peakIndex": 242832,
+            "peakTime": 121.416,
+            "baseline": -72.16526323956731,
+            "startIndex": 242592,
+            "endIndex": 242772,
+            "excursion": 19.690440286200868
+          },
+          {
+            "peakIndex": 246830,
+            "peakTime": 123.415,
+            "baseline": -72.30616023174362,
+            "startIndex": 246590,
+            "endIndex": 246770,
+            "excursion": 24.265896421106646
+          },
+          {
+            "peakIndex": 250831,
+            "peakTime": 125.4155,
+            "baseline": -72.45289017183235,
+            "startIndex": 250591,
+            "endIndex": 250771,
+            "excursion": 20.976568950308717
+          },
+          {
+            "peakIndex": 254829,
+            "peakTime": 127.4145,
+            "baseline": -72.4668408932932,
+            "startIndex": 254589,
+            "endIndex": 254769,
+            "excursion": 26.752307820669685
+          },
+          {
+            "peakIndex": 258829,
+            "peakTime": 129.4145,
+            "baseline": -72.52118141037174,
+            "startIndex": 258589,
+            "endIndex": 258769,
+            "excursion": 23.426279412564895
+          }
+        ],
+        "candidateCount": 33,
+        "trainCandidateCount": 30,
+        "searchRange": {
+          "start": 0,
+          "end": 138.875
+        },
+        "baselineRange": [
+          -73.38734184397559,
+          -72.15332387014153
+        ],
+        "detectionDiagnostics": {
+          "blockDurationMs": 500,
+          "peakBinMs": 10,
+          "minimumExcursion": 7.737364991917606,
+          "stimulusInterval": 2,
+          "intervalTolerance": 0.1
+        },
+        "note": "One baseline for this recording. Estimated peaks only select baseline windows; final EJP detection still uses the configured trigger."
+      },
+      "wholeTraceEJPCount": 30,
+      "configuredRangeEJPCount": 30,
+      "configuredRangeEJPMean": 24.350147703522673,
+      "wholeTraceWarnings": [
+        "검색 구간 끝까지 threshold 아래로 돌아오지 않은 미완료 파형을 제외했습니다. 끝부분 artifact 여부를 확인하세요."
+      ],
+      "note": "The baseline estimator does not set the final EJP search range or trigger."
+    },
+    {
+      "recording": "0min_7",
+      "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_7.txt",
+      "inputSHA256": "ddb65fed5f821b580fbd4a229f45d2756168fc546d62dbdb5c467289bde00783",
+      "estimatedBaseline": -68.2718367429234,
+      "roundedBaseline": -68.27,
+      "previousSelectedBaseline": -68.27,
+      "previousSelectionDescription": "Median across means of 90 ms filtered pre-EJP windows [peak-120ms, peak-30ms), rounded to 0.01 mV. One constant per recording. Selected before ground-truth inspection.",
+      "estimate": {
+        "baseline": -68.2718367429234,
+        "method": "median-of-pre-stimulus-means",
+        "confidence": "high",
+        "warnings": [],
+        "source": "filtered",
+        "sampleWindow": {
+          "beforePeakMs": 120,
+          "endBeforePeakMs": 30
+        },
+        "eventCount": 30,
+        "eventBaselines": [
+          {
+            "peakIndex": 155551,
+            "peakTime": 77.7755,
+            "baseline": -68.55466540867823,
+            "startIndex": 155311,
+            "endIndex": 155491,
+            "excursion": 34.62769114632499
+          },
+          {
+            "peakIndex": 159551,
+            "peakTime": 79.7755,
+            "baseline": -68.33840359920127,
+            "startIndex": 159311,
+            "endIndex": 159491,
+            "excursion": 38.28992947910364
+          },
+          {
+            "peakIndex": 163550,
+            "peakTime": 81.775,
+            "baseline": -68.81147859066029,
+            "startIndex": 163310,
+            "endIndex": 163490,
+            "excursion": 35.59158617022764
+          },
+          {
+            "peakIndex": 167550,
+            "peakTime": 83.775,
+            "baseline": -68.57907647737434,
+            "startIndex": 167310,
+            "endIndex": 167490,
+            "excursion": 34.48252415952404
+          },
+          {
+            "peakIndex": 171550,
+            "peakTime": 85.775,
+            "baseline": -68.1442828347234,
+            "startIndex": 171310,
+            "endIndex": 171490,
+            "excursion": 37.180490692131684
+          },
+          {
+            "peakIndex": 175549,
+            "peakTime": 87.7745,
+            "baseline": -68.57346945694253,
+            "startIndex": 175309,
+            "endIndex": 175489,
+            "excursion": 38.95522933080758
+          },
+          {
+            "peakIndex": 179548,
+            "peakTime": 89.774,
+            "baseline": -68.03956622973773,
+            "startIndex": 179308,
+            "endIndex": 179488,
+            "excursion": 35.940399473030666
+          },
+          {
+            "peakIndex": 183548,
+            "peakTime": 91.774,
+            "baseline": -68.5656602188603,
+            "startIndex": 183308,
+            "endIndex": 183488,
+            "excursion": 37.968527971014765
+          },
+          {
+            "peakIndex": 187547,
+            "peakTime": 93.7735,
+            "baseline": -67.24031531079616,
+            "startIndex": 187307,
+            "endIndex": 187487,
+            "excursion": 33.965077397407335
+          },
+          {
+            "peakIndex": 191548,
+            "peakTime": 95.774,
+            "baseline": -68.36451305753016,
+            "startIndex": 191308,
+            "endIndex": 191488,
+            "excursion": 35.08661546534634
+          },
+          {
+            "peakIndex": 195547,
+            "peakTime": 97.7735,
+            "baseline": -68.43306925334399,
+            "startIndex": 195307,
+            "endIndex": 195487,
+            "excursion": 32.22366231157472
+          },
+          {
+            "peakIndex": 199546,
+            "peakTime": 99.773,
+            "baseline": -68.21467862636652,
+            "startIndex": 199306,
+            "endIndex": 199486,
+            "excursion": 33.22292792353293
+          },
+          {
+            "peakIndex": 203546,
+            "peakTime": 101.773,
+            "baseline": -68.88424960514709,
+            "startIndex": 203306,
+            "endIndex": 203486,
+            "excursion": 30.220183844313063
+          },
+          {
+            "peakIndex": 207545,
+            "peakTime": 103.7725,
+            "baseline": -68.56273870141725,
+            "startIndex": 207305,
+            "endIndex": 207485,
+            "excursion": 29.732948864578624
+          },
+          {
+            "peakIndex": 211545,
+            "peakTime": 105.7725,
+            "baseline": -68.56219500541503,
+            "startIndex": 211305,
+            "endIndex": 211485,
+            "excursion": 29.405633127301066
+          },
+          {
+            "peakIndex": 215544,
+            "peakTime": 107.772,
+            "baseline": -68.67220353618166,
+            "startIndex": 215304,
+            "endIndex": 215484,
+            "excursion": 31.05145666881681
+          },
+          {
+            "peakIndex": 219544,
+            "peakTime": 109.772,
+            "baseline": -67.9984575846235,
+            "startIndex": 219304,
+            "endIndex": 219484,
+            "excursion": 28.97988754542603
+          },
+          {
+            "peakIndex": 223543,
+            "peakTime": 111.7715,
+            "baseline": -68.09548412813467,
+            "startIndex": 223303,
+            "endIndex": 223483,
+            "excursion": 33.727528229199336
+          },
+          {
+            "peakIndex": 227543,
+            "peakTime": 113.7715,
+            "baseline": -67.92954146387797,
+            "startIndex": 227303,
+            "endIndex": 227483,
+            "excursion": 30.21147904010406
+          },
+          {
+            "peakIndex": 231543,
+            "peakTime": 115.7715,
+            "baseline": -68.42898945382905,
+            "startIndex": 231303,
+            "endIndex": 231483,
+            "excursion": 32.90742661015201
+          },
+          {
+            "peakIndex": 235542,
+            "peakTime": 117.771,
+            "baseline": -68.1351616944212,
+            "startIndex": 235302,
+            "endIndex": 235482,
+            "excursion": 31.279679553008094
+          },
+          {
+            "peakIndex": 239540,
+            "peakTime": 119.77,
+            "baseline": -68.32899485948028,
+            "startIndex": 239300,
+            "endIndex": 239480,
+            "excursion": 32.88188706254039
+          },
+          {
+            "peakIndex": 243541,
+            "peakTime": 121.7705,
+            "baseline": -68.34147652877228,
+            "startIndex": 243301,
+            "endIndex": 243481,
+            "excursion": 32.12342795316727
+          },
+          {
+            "peakIndex": 247541,
+            "peakTime": 123.7705,
+            "baseline": -67.37906302114267,
+            "startIndex": 247301,
+            "endIndex": 247481,
+            "excursion": 30.781603729080757
+          },
+          {
+            "peakIndex": 251540,
+            "peakTime": 125.77,
+            "baseline": -67.6768213078233,
+            "startIndex": 251300,
+            "endIndex": 251480,
+            "excursion": 33.546562793848835
+          },
+          {
+            "peakIndex": 255539,
+            "peakTime": 127.7695,
+            "baseline": -67.37068533282937,
+            "startIndex": 255299,
+            "endIndex": 255479,
+            "excursion": 29.187044616545876
+          },
+          {
+            "peakIndex": 259538,
+            "peakTime": 129.769,
+            "baseline": -67.73504938612781,
+            "startIndex": 259298,
+            "endIndex": 259478,
+            "excursion": 32.496298274453395
+          },
+          {
+            "peakIndex": 263538,
+            "peakTime": 131.769,
+            "baseline": -67.83943097142523,
+            "startIndex": 263298,
+            "endIndex": 263478,
+            "excursion": 33.02462463257198
+          },
+          {
+            "peakIndex": 267539,
+            "peakTime": 133.7695,
+            "baseline": -68.16446402264792,
+            "startIndex": 267299,
+            "endIndex": 267479,
+            "excursion": 28.830006114102133
+          },
+          {
+            "peakIndex": 271538,
+            "peakTime": 135.769,
+            "baseline": -68.1175702132289,
+            "startIndex": 271298,
+            "endIndex": 271478,
+            "excursion": 28.472093437042723
+          }
+        ],
+        "candidateCount": 33,
+        "trainCandidateCount": 30,
+        "searchRange": {
+          "start": 0,
+          "end": 145.5
+        },
+        "baselineRange": [
+          -68.88424960514709,
+          -67.24031531079616
+        ],
+        "detectionDiagnostics": {
+          "blockDurationMs": 500,
+          "peakBinMs": 10,
+          "minimumExcursion": 10.119354315465594,
+          "stimulusInterval": 2,
+          "intervalTolerance": 0.1
+        },
+        "note": "One baseline for this recording. Estimated peaks only select baseline windows; final EJP detection still uses the configured trigger."
+      },
+      "wholeTraceEJPCount": 30,
+      "configuredRangeEJPCount": 30,
+      "configuredRangeEJPMean": 33.359966104240826,
+      "wholeTraceWarnings": [
+        "검색 구간 끝까지 threshold 아래로 돌아오지 않은 미완료 파형을 제외했습니다. 끝부분 artifact 여부를 확인하세요."
+      ],
+      "note": "The baseline estimator does not set the final EJP search range or trigger."
+    },
+    {
+      "recording": "10min_4_existing_example",
+      "name": "PlexB_KGKG 10 4.abf",
+      "estimatedBaseline": -67.1143741357445,
+      "roundedBaseline": -67.11,
+      "previousSelectedBaseline": -67.06,
+      "estimate": {
+        "baseline": -67.1143741357445,
+        "method": "median-of-pre-stimulus-means",
+        "confidence": "high",
+        "warnings": [],
+        "source": "filtered",
+        "sampleWindow": {
+          "beforePeakMs": 120,
+          "endBeforePeakMs": 30
+        },
+        "eventCount": 30,
+        "eventBaselines": [
+          {
+            "peakIndex": 139471,
+            "peakTime": 69.7355,
+            "baseline": -67.3099605028258,
+            "startIndex": 139231,
+            "endIndex": 139411,
+            "excursion": 20.313828921579464
+          },
+          {
+            "peakIndex": 143471,
+            "peakTime": 71.7355,
+            "baseline": -67.44679341980036,
+            "startIndex": 143231,
+            "endIndex": 143411,
+            "excursion": 18.218601746032327
+          },
+          {
+            "peakIndex": 147471,
+            "peakTime": 73.7355,
+            "baseline": -67.35901173153064,
+            "startIndex": 147231,
+            "endIndex": 147411,
+            "excursion": 16.380262347840954
+          },
+          {
+            "peakIndex": 151470,
+            "peakTime": 75.735,
+            "baseline": -67.36000793158676,
+            "startIndex": 151230,
+            "endIndex": 151410,
+            "excursion": 18.75534795967834
+          },
+          {
+            "peakIndex": 155469,
+            "peakTime": 77.7345,
+            "baseline": -67.2622044259286,
+            "startIndex": 155229,
+            "endIndex": 155409,
+            "excursion": 18.498099048742034
+          },
+          {
+            "peakIndex": 159469,
+            "peakTime": 79.7345,
+            "baseline": -67.20399189400105,
+            "startIndex": 159229,
+            "endIndex": 159409,
+            "excursion": 15.282721971958601
+          },
+          {
+            "peakIndex": 163468,
+            "peakTime": 81.734,
+            "baseline": -67.25302806686926,
+            "startIndex": 163228,
+            "endIndex": 163408,
+            "excursion": 16.686798769634656
+          },
+          {
+            "peakIndex": 167467,
+            "peakTime": 83.7335,
+            "baseline": -67.16918338211904,
+            "startIndex": 167227,
+            "endIndex": 167407,
+            "excursion": 18.91983136215802
+          },
+          {
+            "peakIndex": 171468,
+            "peakTime": 85.734,
+            "baseline": -67.11743220035599,
+            "startIndex": 171228,
+            "endIndex": 171408,
+            "excursion": 17.928742437141295
+          },
+          {
+            "peakIndex": 175466,
+            "peakTime": 87.733,
+            "baseline": -67.22961874524927,
+            "startIndex": 175226,
+            "endIndex": 175406,
+            "excursion": 20.805435002677847
+          },
+          {
+            "peakIndex": 179466,
+            "peakTime": 89.733,
+            "baseline": -66.9008508844056,
+            "startIndex": 179226,
+            "endIndex": 179406,
+            "excursion": 18.770251984144195
+          },
+          {
+            "peakIndex": 183467,
+            "peakTime": 91.7335,
+            "baseline": -67.19412665024232,
+            "startIndex": 183227,
+            "endIndex": 183407,
+            "excursion": 17.23647046672155
+          },
+          {
+            "peakIndex": 187465,
+            "peakTime": 93.7325,
+            "baseline": -67.08112811039958,
+            "startIndex": 187225,
+            "endIndex": 187405,
+            "excursion": 18.829035477817797
+          },
+          {
+            "peakIndex": 191465,
+            "peakTime": 95.7325,
+            "baseline": -67.111316071133,
+            "startIndex": 191225,
+            "endIndex": 191405,
+            "excursion": 15.656398203373314
+          },
+          {
+            "peakIndex": 195465,
+            "peakTime": 97.7325,
+            "baseline": -67.14721811063843,
+            "startIndex": 195225,
+            "endIndex": 195405,
+            "excursion": 15.347075660472136
+          },
+          {
+            "peakIndex": 199464,
+            "peakTime": 99.732,
+            "baseline": -66.99225128825861,
+            "startIndex": 199224,
+            "endIndex": 199404,
+            "excursion": 19.119351690072484
+          },
+          {
+            "peakIndex": 203462,
+            "peakTime": 101.731,
+            "baseline": -67.00016127230388,
+            "startIndex": 203222,
+            "endIndex": 203402,
+            "excursion": 18.76715470337134
+          },
+          {
+            "peakIndex": 207463,
+            "peakTime": 103.7315,
+            "baseline": -66.94912060654889,
+            "startIndex": 207223,
+            "endIndex": 207403,
+            "excursion": 17.335621583560062
+          },
+          {
+            "peakIndex": 211462,
+            "peakTime": 105.731,
+            "baseline": -67.10372232738382,
+            "startIndex": 211222,
+            "endIndex": 211402,
+            "excursion": 19.253678450596432
+          },
+          {
+            "peakIndex": 215461,
+            "peakTime": 107.7305,
+            "baseline": -66.93969508804743,
+            "startIndex": 215221,
+            "endIndex": 215401,
+            "excursion": 20.473360809817827
+          },
+          {
+            "peakIndex": 219462,
+            "peakTime": 109.731,
+            "baseline": -67.21993923427888,
+            "startIndex": 219222,
+            "endIndex": 219402,
+            "excursion": 16.701770088885482
+          },
+          {
+            "peakIndex": 223461,
+            "peakTime": 111.7305,
+            "baseline": -67.15032569981025,
+            "startIndex": 223221,
+            "endIndex": 223401,
+            "excursion": 16.7371546031599
+          },
+          {
+            "peakIndex": 227460,
+            "peakTime": 113.73,
+            "baseline": -66.91684943593336,
+            "startIndex": 227220,
+            "endIndex": 227400,
+            "excursion": 19.593226613684585
+          },
+          {
+            "peakIndex": 231461,
+            "peakTime": 115.7305,
+            "baseline": -67.18994596494008,
+            "startIndex": 231221,
+            "endIndex": 231401,
+            "excursion": 18.419585787879818
+          },
+          {
+            "peakIndex": 235459,
+            "peakTime": 117.7295,
+            "baseline": -66.6541519856913,
+            "startIndex": 235219,
+            "endIndex": 235399,
+            "excursion": 17.545281858245097
+          },
+          {
+            "peakIndex": 239459,
+            "peakTime": 119.7295,
+            "baseline": -66.9544059804988,
+            "startIndex": 239219,
+            "endIndex": 239399,
+            "excursion": 17.896781155757033
+          },
+          {
+            "peakIndex": 243458,
+            "peakTime": 121.729,
+            "baseline": -66.79725395834326,
+            "startIndex": 243218,
+            "endIndex": 243398,
+            "excursion": 20.681286277337023
+          },
+          {
+            "peakIndex": 247456,
+            "peakTime": 123.728,
+            "baseline": -66.96288453689695,
+            "startIndex": 247216,
+            "endIndex": 247396,
+            "excursion": 22.15667985840883
+          },
+          {
+            "peakIndex": 251456,
+            "peakTime": 125.728,
+            "baseline": -67.09829774916717,
+            "startIndex": 251216,
+            "endIndex": 251396,
+            "excursion": 20.110716938081666
+          },
+          {
+            "peakIndex": 255456,
+            "peakTime": 127.728,
+            "baseline": -66.7299808160101,
+            "startIndex": 255216,
+            "endIndex": 255396,
+            "excursion": 18.792312895922997
+          }
+        ],
+        "candidateCount": 130,
+        "trainCandidateCount": 30,
+        "searchRange": {
+          "start": 0,
+          "end": 188.3
+        },
+        "baselineRange": [
+          -67.44679341980036,
+          -66.6541519856913
+        ],
+        "detectionDiagnostics": {
+          "blockDurationMs": 500,
+          "peakBinMs": 10,
+          "minimumExcursion": 0.8126617869287865,
+          "stimulusInterval": 2,
+          "intervalTolerance": 0.1
+        },
+        "note": "One baseline for this recording. Estimated peaks only select baseline windows; final EJP detection still uses the configured trigger."
+      },
+      "wholeTraceEJPCount": 30,
+      "newBaselineEJPMean": 18.840412688163056,
+      "note": "Previous -67.06 mV was a manually chosen example baseline. The new automatic estimate is allowed to differ; the user can still override it."
+    }
+  ]
+}

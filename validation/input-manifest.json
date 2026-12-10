@@ -1,0 +1,22 @@
+{
+  "PlexB_KGKG 10 4.abf": {
+    "bytes": 759344,
+    "sha256": "b554bfb524ea285846c0c62a2f6b7f92d3bf57f1d1a311f20b71ca624b10f65c"
+  },
+  "PlexB_KGKG 10 4Events.abf": {
+    "bytes": 182272,
+    "sha256": "bfa5130bc104e863c06004b381757673261d981cfca235dc022d4358b168a630"
+  },
+  "PlexB_KGKG 10 4.ASC": {
+    "bytes": 11120,
+    "sha256": "1a6c7f71074cbba64a4869c2d96ef017fab398e6629e572b60bdd13fd8cb347b"
+  },
+  "261121 PlexBKG_KG 0.4mMCa PhTx_10min_4.txt": {
+    "bytes": 8420494,
+    "sha256": "e62c3a3de12bd3d9b8f2db254fefdc33e0c7f389d28cd9eee7b38d415d9dd4db"
+  },
+  "261121 PlexBKG_KG 0.4mMCa PhTx_10min_4_ms.txt": {
+    "bytes": 7699940,
+    "sha256": "0e03e40947b9f6b233228684d05fbd4023e405d92c237f1e9f27b3468b4983d4"
+  }
+}

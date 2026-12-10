@@ -1,0 +1,326 @@
+{
+  "sample_count": 376600,
+  "sample_rate": 2000,
+  "txt_ms_time_error_ms": 0.0,
+  "txt_ms_voltage_error_mV": 0.0,
+  "txt_abf_max_error_mV": 0.002941653641229891,
+  "ejp_count": 30,
+  "ejp_mean_mV": 18.790412688163055,
+  "incomplete_threshold_segments": 1,
+  "ejp_waveform_matches": [
+    {
+      "event": 1,
+      "source_start_s": 69.628,
+      "detected_peak_s": 69.7355,
+      "reference_peak_s": 69.7355,
+      "rms_shape_error_mV": 0.0013680502615364338,
+      "maximum_shape_error_mV": 0.004458039299507277,
+      "recovered_peak_amp_mV": 20.63418960571289,
+      "calculated_peak_amp_mV": 20.638341163842817
+    },
+    {
+      "event": 2,
+      "source_start_s": 71.628,
+      "detected_peak_s": 71.7355,
+      "reference_peak_s": 71.7355,
+      "rms_shape_error_mV": 0.001215502420159331,
+      "maximum_shape_error_mV": 0.003955014566599857,
+      "recovered_peak_amp_mV": 18.33060073852539,
+      "calculated_peak_amp_mV": 18.334276700647393
+    },
+    {
+      "event": 3,
+      "source_start_s": 73.628,
+      "detected_peak_s": 73.7355,
+      "reference_peak_s": 73.7355,
+      "rms_shape_error_mV": 0.0011030119849822868,
+      "maximum_shape_error_mV": 0.0035668364675274233,
+      "recovered_peak_amp_mV": 16.528629302978516,
+      "calculated_peak_amp_mV": 16.53191975277943
+    },
+    {
+      "event": 4,
+      "source_start_s": 75.627,
+      "detected_peak_s": 75.735,
+      "reference_peak_s": 75.735,
+      "rms_shape_error_mV": 0.0012361249584968085,
+      "maximum_shape_error_mV": 0.004026049008800214,
+      "recovered_peak_amp_mV": 18.928497314453125,
+      "calculated_peak_amp_mV": 18.932210931058947
+    },
+    {
+      "event": 5,
+      "source_start_s": 77.627,
+      "detected_peak_s": 77.7345,
+      "reference_peak_s": 77.7345,
+      "rms_shape_error_mV": 0.0012492410522538442,
+      "maximum_shape_error_mV": 0.00411210910203863,
+      "recovered_peak_amp_mV": 19.10816192626953,
+      "calculated_peak_amp_mV": 19.111982277405424
+    },
+    {
+      "event": 6,
+      "source_start_s": 79.6275,
+      "detected_peak_s": 79.7345,
+      "reference_peak_s": 79.7345,
+      "rms_shape_error_mV": 0.0010184867751755833,
+      "maximum_shape_error_mV": 0.0033627067388266596,
+      "recovered_peak_amp_mV": 15.518962860107422,
+      "calculated_peak_amp_mV": 15.522054941817395
+    },
+    {
+      "event": 7,
+      "source_start_s": 81.627,
+      "detected_peak_s": 81.7345,
+      "reference_peak_s": 81.7345,
+      "rms_shape_error_mV": 0.0011175436667378094,
+      "maximum_shape_error_mV": 0.003647598997289947,
+      "recovered_peak_amp_mV": 16.978370666503906,
+      "calculated_peak_amp_mV": 16.981695745090967
+    },
+    {
+      "event": 8,
+      "source_start_s": 83.626,
+      "detected_peak_s": 83.7335,
+      "reference_peak_s": 83.7335,
+      "rms_shape_error_mV": 0.0012507858965315514,
+      "maximum_shape_error_mV": 0.004111725749055495,
+      "recovered_peak_amp_mV": 19.117904663085938,
+      "calculated_peak_amp_mV": 19.121696210369663
+    },
+    {
+      "event": 9,
+      "source_start_s": 85.626,
+      "detected_peak_s": 85.734,
+      "reference_peak_s": 85.734,
+      "rms_shape_error_mV": 0.001201903209610399,
+      "maximum_shape_error_mV": 0.0038898493910579646,
+      "recovered_peak_amp_mV": 18.276988983154297,
+      "calculated_peak_amp_mV": 18.280573487925906
+    },
+    {
+      "event": 10,
+      "source_start_s": 87.625,
+      "detected_peak_s": 87.733,
+      "reference_peak_s": 87.733,
+      "rms_shape_error_mV": 0.0013682017516078824,
+      "maximum_shape_error_mV": 0.00453773263983237,
+      "recovered_peak_amp_mV": 21.205276489257812,
+      "calculated_peak_amp_mV": 21.209437944305428
+    },
+    {
+      "event": 11,
+      "source_start_s": 89.6255,
+      "detected_peak_s": 89.733,
+      "reference_peak_s": 89.733,
+      "rms_shape_error_mV": 0.0012429366736680443,
+      "maximum_shape_error_mV": 0.004023938569503116,
+      "recovered_peak_amp_mV": 19.36688232421875,
+      "calculated_peak_amp_mV": 19.370578845764037
+    },
+    {
+      "event": 12,
+      "source_start_s": 91.6255,
+      "detected_peak_s": 91.7335,
+      "reference_peak_s": 91.7335,
+      "rms_shape_error_mV": 0.0011447015154712856,
+      "maximum_shape_error_mV": 0.003728936124460347,
+      "recovered_peak_amp_mV": 17.477550506591797,
+      "calculated_peak_amp_mV": 17.480971460750162
+    },
+    {
+      "event": 13,
+      "source_start_s": 93.625,
+      "detected_peak_s": 93.7325,
+      "reference_peak_s": 93.7325,
+      "rms_shape_error_mV": 0.0012636345181354226,
+      "maximum_shape_error_mV": 0.004104582499749654,
+      "recovered_peak_amp_mV": 19.360023498535156,
+      "calculated_peak_amp_mV": 19.36380412328497
+    },
+    {
+      "event": 14,
+      "source_start_s": 95.6255,
+      "detected_peak_s": 95.7325,
+      "reference_peak_s": 95.7325,
+      "rms_shape_error_mV": 0.0010454663499867363,
+      "maximum_shape_error_mV": 0.0034211423296568455,
+      "recovered_peak_amp_mV": 16.016429901123047,
+      "calculated_peak_amp_mV": 16.019595566217674
+    },
+    {
+      "event": 15,
+      "source_start_s": 97.625,
+      "detected_peak_s": 97.7325,
+      "reference_peak_s": 97.7325,
+      "rms_shape_error_mV": 0.0010703816091037698,
+      "maximum_shape_error_mV": 0.003372326684470295,
+      "recovered_peak_amp_mV": 16.037391662597656,
+      "calculated_peak_amp_mV": 16.040540295572562
+    },
+    {
+      "event": 16,
+      "source_start_s": 99.624,
+      "detected_peak_s": 99.732,
+      "reference_peak_s": 99.732,
+      "rms_shape_error_mV": 0.0012651125474931724,
+      "maximum_shape_error_mV": 0.0041410444450775685,
+      "recovered_peak_amp_mV": 19.496429443359375,
+      "calculated_peak_amp_mV": 19.500251052284675
+    },
+    {
+      "event": 17,
+      "source_start_s": 101.6235,
+      "detected_peak_s": 101.731,
+      "reference_peak_s": 101.731,
+      "rms_shape_error_mV": 0.001231427071824349,
+      "maximum_shape_error_mV": 0.004035465911528036,
+      "recovered_peak_amp_mV": 19.197982788085938,
+      "calculated_peak_amp_mV": 19.201752112462167
+    },
+    {
+      "event": 18,
+      "source_start_s": 103.624,
+      "detected_peak_s": 103.7315,
+      "reference_peak_s": 103.7315,
+      "rms_shape_error_mV": 0.0011592491623100807,
+      "maximum_shape_error_mV": 0.003804753318391363,
+      "recovered_peak_amp_mV": 17.914505004882812,
+      "calculated_peak_amp_mV": 17.918031079553074
+    },
+    {
+      "event": 19,
+      "source_start_s": 105.623,
+      "detected_peak_s": 105.731,
+      "reference_peak_s": 105.731,
+      "rms_shape_error_mV": 0.0013007209527198318,
+      "maximum_shape_error_mV": 0.00420736218937634,
+      "recovered_peak_amp_mV": 19.762924194335938,
+      "calculated_peak_amp_mV": 19.76680532955112
+    },
+    {
+      "event": 20,
+      "source_start_s": 107.6225,
+      "detected_peak_s": 107.7305,
+      "reference_peak_s": 107.7305,
+      "rms_shape_error_mV": 0.0013251618932056777,
+      "maximum_shape_error_mV": 0.004430363798306303,
+      "recovered_peak_amp_mV": 20.79743194580078,
+      "calculated_peak_amp_mV": 20.80151106923131
+    },
+    {
+      "event": 21,
+      "source_start_s": 109.6235,
+      "detected_peak_s": 109.731,
+      "reference_peak_s": 109.731,
+      "rms_shape_error_mV": 0.0011500314725603864,
+      "maximum_shape_error_mV": 0.0037094582239660667,
+      "recovered_peak_amp_mV": 17.384727478027344,
+      "calculated_peak_amp_mV": 17.388182092417715
+    },
+    {
+      "event": 22,
+      "source_start_s": 111.623,
+      "detected_peak_s": 111.7305,
+      "reference_peak_s": 111.731,
+      "rms_shape_error_mV": 0.001119003892126062,
+      "maximum_shape_error_mV": 0.0036195508901926132,
+      "recovered_peak_amp_mV": 17.105728149414062,
+      "calculated_peak_amp_mV": 17.109079300340845
+    },
+    {
+      "event": 23,
+      "source_start_s": 113.622,
+      "detected_peak_s": 113.73,
+      "reference_peak_s": 113.73,
+      "rms_shape_error_mV": 0.0013050746754239406,
+      "maximum_shape_error_mV": 0.004274920603563714,
+      "recovered_peak_amp_mV": 20.06869125366211,
+      "calculated_peak_amp_mV": 20.07262085145168
+    },
+    {
+      "event": 24,
+      "source_start_s": 115.622,
+      "detected_peak_s": 115.7305,
+      "reference_peak_s": 115.7305,
+      "rms_shape_error_mV": 0.0012419910847728337,
+      "maximum_shape_error_mV": 0.00401587002353665,
+      "recovered_peak_amp_mV": 18.884353637695312,
+      "calculated_peak_amp_mV": 18.888021814289118
+    },
+    {
+      "event": 25,
+      "source_start_s": 117.622,
+      "detected_peak_s": 117.7295,
+      "reference_peak_s": 117.7295,
+      "rms_shape_error_mV": 0.0011553225464486063,
+      "maximum_shape_error_mV": 0.0037921224552377453,
+      "recovered_peak_amp_mV": 18.10812759399414,
+      "calculated_peak_amp_mV": 18.111674685522416
+    },
+    {
+      "event": 26,
+      "source_start_s": 119.6215,
+      "detected_peak_s": 119.7295,
+      "reference_peak_s": 119.7295,
+      "rms_shape_error_mV": 0.0011840263766131076,
+      "maximum_shape_error_mV": 0.0038439240269809716,
+      "recovered_peak_amp_mV": 18.299091339111328,
+      "calculated_peak_amp_mV": 18.30264197440559
+    },
+    {
+      "event": 27,
+      "source_start_s": 121.6205,
+      "detected_peak_s": 121.729,
+      "reference_peak_s": 121.729,
+      "rms_shape_error_mV": 0.0013728186745326277,
+      "maximum_shape_error_mV": 0.004483098879845215,
+      "recovered_peak_amp_mV": 21.343143463134766,
+      "calculated_peak_amp_mV": 21.347258972365445
+    },
+    {
+      "event": 28,
+      "source_start_s": 123.6205,
+      "detected_peak_s": 123.728,
+      "reference_peak_s": 123.728,
+      "rms_shape_error_mV": 0.001433414870570591,
+      "maximum_shape_error_mV": 0.004772481752695512,
+      "recovered_peak_amp_mV": 22.515785217285156,
+      "calculated_peak_amp_mV": 22.520147015823127
+    },
+    {
+      "event": 29,
+      "source_start_s": 125.6205,
+      "detected_peak_s": 125.728,
+      "reference_peak_s": 125.728,
+      "rms_shape_error_mV": 0.0013184422359452004,
+      "maximum_shape_error_mV": 0.004344252972728668,
+      "recovered_peak_amp_mV": 20.441699981689453,
+      "calculated_peak_amp_mV": 20.445750784940934
+    },
+    {
+      "event": 30,
+      "source_start_s": 127.6205,
+      "detected_peak_s": 127.728,
+      "reference_peak_s": 127.728,
+      "rms_shape_error_mV": 0.0012444526666534612,
+      "maximum_shape_error_mV": 0.004057102806967805,
+      "recovered_peak_amp_mV": 19.395206451416016,
+      "calculated_peak_amp_mV": 19.39897306341974
+    }
+  ],
+  "reference_all": {
+    "count": 121,
+    "mean_mV": 0.7206280991735537,
+    "frequency_hz": 2.0166666666666666
+  },
+  "reference_strict": {
+    "count": 120,
+    "mean_mV": 0.724575,
+    "frequency_hz": 2.0
+  },
+  "below_threshold_ids": [
+    72
+  ],
+  "limitation": "Original Clampfit Results table was not provided. Recovered reference EJP amplitude uses aligned saved sweeps, source voltage offset, and the displayed baseline -67.06 mV; it is not an independent export of Results Peak Amp."
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>EPANA v1.0 · EJP / mEJP 분석</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="io.js"></script>
+  <script defer src="analysis.js"></script>
+  <script defer src="baseline.js"></script>
+  <script defer src="zip.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">∿</span><div><strong>EPANA <small>v1.0</small></strong><span>EJP / mEJP 분석과 파형 검토</span></div></div>
+    <div class="local-label">로컬 분석 · 파일은 이 PC에서 처리됩니다</div>
+  </header>
+  <main class="app-layout">
+    <aside class="sidebar files-sidebar" aria-label="기록 파일">
+      <section class="side-section">
+        <label class="button primary file-button">파일 불러오기<input id="recording-file" type="file" accept=".txt" multiple></label>
+        <div id="batch-records" class="batch-records" hidden>
+          <div class="recording-list-heading"><span>불러온 기록</span><span id="batch-record-count">0개</span></div>
+          <div id="recording-list" class="recording-list" role="group" aria-label="불러온 기록"></div>
+          <p id="recording-review-status" class="small-note"></p>
+        </div>
+        <div id="batch-progress" role="status" aria-live="polite" class="batch-progress" hidden></div>
+        <details id="batch-errors" class="batch-errors" hidden><summary id="batch-error-count">파일 확인 필요</summary><ul id="batch-error-list"></ul></details>
+        <div id="file-info" class="file-info">아직 기록을 불러오지 않았습니다.</div>
+      </section>
+    </aside>
+    <section class="workspace">
+      <div class="workspace-heading"><div><p class="eyebrow">RECORDING WORKSPACE</p><h1 id="recording-title">파형을 확인하고, 분석 결과를 완성하세요.</h1></div><div id="review-badge" class="badge">기록 선택 대기</div></div>
+      <div id="status" role="status" aria-live="polite" class="status">TXT 파일을 불러와 분석을 시작하세요.</div>
+      <div id="error" role="alert" class="error" hidden></div>
+      <div class="metric-grid" aria-label="분석 결과">
+        <article class="metric"><span>EJP</span><div><strong id="metric-ejp">—</strong><small>mV</small></div><p id="metric-ejp-count">30개 이벤트 평균</p></article>
+        <article class="metric"><span>mEJP</span><div><strong id="metric-mini">—</strong><small>mV</small></div><p id="metric-mini-count">채택 이벤트의 진폭 평균</p></article>
+        <article class="metric"><span>mEJP freq</span><div><strong id="metric-frequency">—</strong><small>Hz</small></div><p id="metric-frequency-note">채택 개수 / 60초</p></article>
+        <article class="metric"><span>EJP / mEJP</span><div><strong id="metric-quantal">—</strong></div><p>Quantal content</p></article>
+      </div>
+      <section class="review-card" aria-label="파형 검토">
+        <div class="review-toolbar"><div class="tabs" role="tablist" aria-label="검토 종류"><button id="tab-mini" role="tab" aria-selected="true" class="tab active">mEJP 검토</button><button id="tab-ejp" role="tab" aria-selected="false" class="tab">EJP 확인</button></div><div class="toolbar-actions"><button id="undo" class="button quiet compact" disabled>되돌리기</button></div></div>
+        <div class="overview-wrap"><canvas id="overview" role="img" aria-label="전체 기록 파형. 클릭하면 해당 시점으로 이동합니다."></canvas><div class="plot-hint">전체 기록 · 클릭하여 이동</div></div>
+        <div class="waveform-layout">
+          <div class="plot-column">
+            <div class="plot-controls"><div class="navigation"><button id="previous-event" class="icon-button" aria-label="이전 시간 구간" title="표시 길이만큼 이전 시간 구간 (←)">‹</button><button id="next-event" class="icon-button" aria-label="다음 시간 구간" title="표시 길이만큼 다음 시간 구간 (→)">›</button><span id="view-range">표시 구간</span></div><div class="range-controls"><label for="view-start">시작 (s)</label><input id="view-start" type="number" step="0.01" value="3"><label for="view-width">표시</label><select id="view-width"><option value="0.1">100 ms</option><option value="0.25">250 ms</option><option value="0.5">500 ms</option><option value="1">1초</option><option value="2">2초</option><option value="5">5초</option><option value="10" selected>10초</option></select></div></div>
+            <div class="waveform-wrap"><canvas id="waveform" role="img" aria-label="확대 파형. mEJP peak를 클릭하면 추가하고, 기존 이벤트 표식을 클릭하면 선택합니다."></canvas><div id="empty-plot" class="empty-plot"><span class="empty-wave" aria-hidden="true">∿</span><strong>측정 파형이 여기에 표시됩니다.</strong><p>자동 검출 후 이벤트를 선택해 baseline과 peak를 확인하세요.</p></div></div>
+            <div class="plot-footer"><div class="legend"><span class="legend-line raw">파형</span><span class="legend-dot accepted">채택</span><span class="legend-dot excluded">제외</span></div><span id="plot-mode-label">mEJP · 필터 전 원본 · peak 클릭으로 추가</span></div>
+            <div class="selected-event" id="selected-event"><div class="selected-heading"><strong id="selected-label">이벤트를 선택하세요</strong><button id="toggle-selected" class="button quiet compact" disabled>제외</button></div><div class="selected-measures"><div><span>시간</span><strong id="selected-time">—</strong></div><div><span>진폭</span><strong id="selected-amplitude">—</strong></div><div><span>Baseline</span><strong id="selected-baseline">—</strong></div><div><span>Peak</span><strong id="selected-peak">—</strong></div></div><div id="baseline-editor" class="baseline-editor" hidden><label for="baseline-value">Baseline 수정 (mV)</label><input id="baseline-value" type="number" step="0.001"><button id="apply-baseline" class="button secondary compact">적용</button></div><p id="selected-note" class="hint">← → 시간 구간 이동 · Space 채택/제외 · Z 되돌리기</p></div>
+            <div class="manual-add"><label for="manual-time">지정 시간에 추가 (s)</label><input id="manual-time" type="number" step="0.0005" placeholder="예: 3.1855"><button id="add-at-time" class="button secondary compact" disabled>이벤트 추가</button></div>
+          </div>
+          <aside class="event-panel" aria-label="이벤트 목록"><div class="event-list-heading"><strong id="event-list-title">mEJP 이벤트</strong><select id="event-filter" aria-label="이벤트 표시"><option value="all">전체</option><option value="accepted">채택</option><option value="excluded">제외</option></select></div><div class="event-list-scroll"><table class="event-table"><thead><tr><th>채택</th><th>시간 (s)</th><th>진폭 (mV)</th></tr></thead><tbody id="event-rows"><tr><td colspan="3" class="empty-row">분석 후 이벤트가 표시됩니다.</td></tr></tbody></table></div><p id="event-count" class="event-count">0개 이벤트</p></aside>
+        </div>
+      </section>
+      <section id="warnings-card" class="warnings-card" hidden><h2>확인할 사항</h2><ul id="warnings"></ul></section>
+      <section class="export-bar"><div><h2>분석 파일 묶음</h2><p>원본 ABF · 채택한 EJP 파형 ABF · 채택한 mEJP 시간/진폭 CSV를 저장합니다. 전체 저장은 샘플별 폴더로 정리합니다.</p></div><div class="export-actions"><button id="batch-analysis-files" class="button primary" disabled>전체 샘플 분석 파일 (ZIP)</button><button id="export-analysis-files" class="button secondary" disabled>선택 샘플 분석 파일 (ZIP)</button><button id="export-ejp-abf" class="button secondary" disabled>EJP 이벤트 ABF</button><button id="export-mini-csv" class="button secondary" disabled>mEJP 시간·진폭 CSV</button></div></section>
+      <details class="other-exports"><summary>요약·검토 기록 / 원본 ABF만 저장</summary><section class="export-bar"><div><h2>그 외 결과</h2><p>상세 이벤트 CSV는 제외한 이벤트도 검토 기록으로 남깁니다.</p></div><div class="export-actions"><button id="batch-abf" class="button secondary" disabled>모든 기록 ABF 한 번에 저장 (ZIP)</button><button id="batch-summary" class="button secondary" disabled>전체 기록 요약 CSV</button><button id="export-summary" class="button secondary" disabled>선택 기록 요약 CSV</button><button id="export-events" class="button secondary" disabled>상세 이벤트 CSV</button><button id="export-abf" class="button secondary" disabled>선택 기록 원본 ABF</button></div></section></details>
+      <footer class="workspace-footer">자동 검출 결과를 검토한 후 저장하세요. 원본 ABF 출력에는 EJP용 필터가 적용되지 않습니다.</footer>
+    </section>
+
+    <aside class="sidebar settings-sidebar" aria-label="검토 저장과 분석 설정">
+      <section class="side-section session-section">
+        <h2>검토 저장</h2>
+        <button id="save-session" class="button secondary full" disabled>검토 세션 저장</button>
+        <label class="button quiet file-button">검토 세션 다시 열기<input id="session-file" type="file" accept=".json"></label>
+        <p class="hint">세션에는 검토 상태와 설정이 저장됩니다. 다시 열 때 같은 원본 기록을 먼저 선택하세요.</p>
+      </section>
+      <section class="side-section">
+        <h2>EJP 설정</h2>
+        <div class="field-pair"><div class="field"><label for="ejp-baseline">검출용 Baseline (mV)</label><input id="ejp-baseline" type="number" step="0.01" placeholder="파일별 자동 설정"></div><div class="field"><label for="ejp-trigger">Trigger Δ (mV)</label><input id="ejp-trigger" type="number" min="0.001" step="0.01" value="5"></div></div>
+        <p class="hint">검출선 = 이 파일 baseline + Trigger Δ · 기본 +5 mV</p>
+        <button id="auto-ejp-baseline" class="button secondary full" disabled>이 파일 baseline 자동 찾기</button>
+        <p id="ejp-baseline-note" class="hint">새 파일을 불러올 때마다 이 기록의 baseline을 자동으로 찾습니다.</p>
+        <div class="field"><label for="ejp-cutoff">Gaussian low-pass (Hz)</label><input id="ejp-cutoff" type="number" min="1" step="1" value="120"></div>
+        <details class="advanced"><summary>EJP 검색 구간</summary><div class="field-pair"><div class="field"><label for="ejp-start">시작 (s)</label><input id="ejp-start" type="number" step="0.1" placeholder="전체 기록"></div><div class="field"><label for="ejp-end">끝 (s)</label><input id="ejp-end" type="number" step="0.1" placeholder="전체 기록"></div></div><p class="hint">둘 다 비워 두면 전체 기록을 검색합니다. 별도 자극이나 끝부분 변동을 제외하려면 자극 구간을 지정하세요.</p></details>
+        <p class="hint">Positive-going · 30개 · 0.5 Hz<br>진폭 = 필터 후 peak − 각 EJP의 상승 시작 전 baseline<br>검출용 baseline은 이벤트를 찾는 데 사용합니다.</p>
+      </section>
+      <section class="side-section">
+        <h2>mEJP 설정</h2>
+        <div class="field"><label for="mini-detector">후보 검출 방식</label><select id="mini-detector"><option value="2" selected>개선 검출 · 추가 후보 억제</option><option value="1">기존 검출 · 이전 결과 재현</option></select></div>
+        <div class="field-pair"><div class="field"><label for="mini-start">시작 (s)</label><input id="mini-start" type="number" min="0" step="0.5" value="3"></div><div class="field"><label for="mini-end">끝 (s)</label><input id="mini-end" type="number" min="0" step="0.5" value="63"></div></div>
+        <div id="duration-note" class="small-note">분석 구간 60.0초</div>
+        <div class="field"><label for="mini-amplitude">최소 진폭 (mV)</label><input id="mini-amplitude" type="number" min="0.001" step="0.01" value="0.25"></div>
+        <p class="hint">필터 전 파형을 분석합니다. Artifact가 없는 연속 60초를 선택하세요.</p>
+        <details class="advanced"><summary>검출 세부 설정</summary><div class="field"><label for="mini-lookback">Peak 이전 baseline 위치 (ms)</label><input id="mini-lookback" type="number" min="1" step="1" value="25"></div><div class="field"><label for="mini-baseline-average">Baseline 평균 길이 (ms)</label><input id="mini-baseline-average" type="number" min="0.5" step="0.5" value="4"></div><div class="field"><label for="mini-local">Local maximum 탐색 (ms)</label><input id="mini-local" type="number" min="1" value="120"></div><div class="field"><label for="mini-decay">Decay 탐색 (ms)</label><input id="mini-decay" type="number" min="1" value="12"></div><div class="field"><label for="mini-fraction">Decay fraction</label><input id="mini-fraction" type="number" min="0.01" max="0.99" step="0.01" value="0.37"></div><div class="field"><label for="mini-area">최소 면적 (mV·ms)</label><input id="mini-area" type="number" min="0" step="0.1" value="2"></div><div class="field"><label for="mini-shape">최소 파형 유사도 (0–1)</label><input id="mini-shape" type="number" min="0" max="1" step="0.05" value="0.75"></div><div class="field"><label for="mini-radius">인접 peak 비교 범위 (ms)</label><input id="mini-radius" type="number" min="0.5" max="120" step="0.5" value="15"></div><p class="hint">파형 유사도와 인접 peak 비교는 이 프로그램의 후보 선별 기준입니다. 값이 높을수록 또는 범위가 넓을수록 일부 이벤트가 빠질 수 있습니다.</p></details>
+        <button id="run-analysis" class="button primary full" disabled>설정으로 다시 분석</button>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>

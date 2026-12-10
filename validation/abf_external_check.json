@@ -1,0 +1,18 @@
+{
+  "reader": "pyABF",
+  "reader_version": "2.3.8",
+  "export_file": "PlexB_KGKG_10_4_export.abf",
+  "abf_version": "1.8.4.0",
+  "channels": 1,
+  "sweeps": 1,
+  "sample_count": 376600,
+  "sample_rate_hz": 2000,
+  "units": "mV",
+  "duration_seconds": 188.3,
+  "first_sample_seconds": 0.0,
+  "last_sample_seconds": 188.2995,
+  "maximum_voltage_error_mV": 0.0019517500000034715,
+  "maximum_time_error_seconds": 2.842170943040401e-14,
+  "quantization_step_mV": 0.00390625,
+  "passed": true
+}

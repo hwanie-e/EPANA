@@ -1,0 +1,92 @@
+EPANA v1.0 — 최초 배포 2026-12-07
+
+실행
+EPANA.html을 Edge/Chrome에서 엽니다. 설치나 서버는 필요 없습니다.
+EPANA.html 하나로 실행되며, 소스·검증·설명서도 ZIP에 함께 있습니다.
+기존 Ephys Review가 EPANA로 이름을 바꿨습니다.
+다른 컴퓨터에서 이어서 분석하려면 초(s) 단위 원본 TXT와 저장한 *_review.json도 옮기세요.
+
+현재 수정본의 화면과 조작
+1. 파일 불러오기 버튼으로 초(s) 단위 원본 TXT를 여러 개 불러옵니다.
+2. 왼쪽 파일 목록을 클릭해 기록을 전환합니다. 파일별 검토 내용과 표시 구간을 보관합니다.
+3. 파형의 기본 표시 범위는 10초입니다. 좌우 버튼과 화살표 키는 표시 길이만큼 이동합니다.
+4. mEJP 파형의 누락된 peak 근처를 클릭하면 바로 추가됩니다. 기존 이벤트 표식은 클릭해서 선택합니다.
+   추가 위치는 ±5 ms 안의 실제 peak로 맞추며, 되돌리기와 검토 세션 저장을 지원합니다.
+5. 오른쪽 설정은 검토 저장, EJP 설정, mEJP 설정 순서입니다.
+6. 전체 샘플 분석 파일 ZIP에는 샘플별 원본 ABF, 채택한 EJP 이벤트 ABF,
+   채택한 mEJP 시간(ms)·진폭(mV) CSV와 설명용 JSON이 들어갑니다.
+   생성할 수 없는 출력은 manifest.csv에 사유를 남깁니다.
+
+최초 배포의 분석 기능 변경
+1. EJP 검출과 진폭 측정 baseline을 분리했습니다.
+   검출선은 파일별 검출용 baseline + trigger(기본5mV)입니다.
+   진폭은 Gaussian120Hz 필터 후 peak에서 각 EJP의 상승 시작 전 baseline을 뺍니다.
+   Peak로 이어지는 상승부의 기울기로 시작점을 찾고 직전4ms평균을 사용합니다.
+   좁은 자극artifact가 보이면 필터 확산을 피하도록 baseline창을 앞쪽으로 옮깁니다.
+   Peak/검출구간은 기존대로 유지되며, 공통 검출baseline이 진폭에 그대로 빼지지 않습니다.
+2. EJP 검토 화면에서 파란 상승 시작점과 노란 baseline창을 표시합니다.
+   Baseline 수정은 선택한 EJP 하나에만 적용됩니다. 평균과quantal content가 갱신됩니다.
+   되돌리기, 파일별 검토 보관, 세션 저장/복원을 지원합니다.
+   불명확한onset/경계/기울어진baseline은 확인 표시를 남깁니다.
+   양의 진폭이 안 나오는 후보는 제외 상태로 두고, baseline수정 후 채택할 수 있습니다.
+3. TXT에서 시간이 처음 불연속인 지점 직전까지만 사용합니다.
+   Gap/역전/중복/간격변경 뒤의 구간을 이어 붙이거나 보간하지 않습니다.
+   형식 오류·숫자가 아닌 값은 오류로 처리합니다.
+   첫 간격 자체를 확정할 수 없는 경우에는 분석을 중단합니다.
+
+제공 원본 확인
+0min1 TXT는277050표본 중276350표본을 유지하고700표본을 제외합니다.
+유지 구간의 마지막 시각138.1745초, 표본수×dt 기준길이138.175초입니다.
+다음 표본138.35초에서 처음 시간 간격이 벌어집니다.
+이 유지 구간은 이전에 별도로 만들었던continuous_prefix와 시간·전압이 정확히 같습니다.
+이제 원본TXT를 직접 넣으면 처리되므로 미리 잘라둘 필요가 없습니다.
+제외 내역은 화면, session.recording.continuity, sourceContinuity, ZIP manifest에 남깁니다.
+잘린 기록의 출력명/폴더명에는_prefix를 붙입니다. ABF도 해당 보존 구간만 포함합니다.
+보존 구간이 mEJP의 연속60초를 제공하지 못하면 임의로 시간을 줄이거나 빈도를 계산하지 않습니다.
+
+유지한 분석 기준
+EJP만Gaussian120Hz필터, 기본trigger+5mV, 기대30개/0.5Hz입니다.
+검출 수를30개로 강제하지 않습니다. 특히0min5는감쇠꼬리 재통과3개를 포함해33후보입니다.
+이3후보의 개별baseline 진폭은약0.707/0.867/0.929mV이며, 별도EJP로 볼지는 파형 검토가 필요합니다.
+mEJP는 이전v1.2개선검출과 동일하며 필터 전 원본을 사용합니다.
+기본3–63초, 최소0.25mV, peak25ms전부터4ms평균baseline, 한점peak 측정입니다.
+수동 추가/제외/baseline수정이 가능하며 빈도는 현재채택수/60초입니다.
+출력 요약순서는EJP → mEJP → mEJP freq → EJP/mEJP(quantal content)입니다.
+
+출력
+선택 샘플 또는 전체 샘플 분석 파일ZIP:
+  샘플명.abf: 필터 전 원본의 보존된 연속 구간
+  샘플명_EJP_Events.abf: 채택한 EJP별 필터후파형, 첫표본0정렬
+  샘플명_mEJP.csv: 채택한 mEJP의 Time(ms),Amplitude(mV) 두열
+  샘플명_EJP_mapping.json: 원본위치/onset/baseline창/검출baseline/진폭baseline/0정렬offset
+  샘플명_analysis_info.json: 실제설정/평균/빈도/검토상태/연속구간정보/경고
+  manifest.csv: 출력별성공과실패,연속앞부분사용여부
+ABF는1.8.4.0int16이며 작은 양자화오차가 있습니다.
+EJP 파형길이를 맞출때 실제 원본샘플로 연장합니다. 임의padding은 넣지 않습니다.
+0정렬된 ABF 최대값만으로 진폭을 읽지 말고 mapping의baselineInSweep_mV를 빼세요.
+
+이전 세션과 호환
+엔진1.0.0/1.2.0/1.3.0의Ephys Review세션은 저장된 이벤트/계산값을 그대로 열 수 있습니다.
+이전 세션을 열면 당시 공통baseline 진폭(amplitudeMode0)을 보존했다는 안내가 나옵니다.
+명시적으로 다시 분석하면 이벤트별baseline(amplitudeMode1)을 사용합니다.
+재분석은 수동검토를 초기화하므로 이전 검토세션을 먼저 저장하세요.
+새 세션format=epana-review-session,engineVersion=epana-1.0.0입니다.
+파일명도 세션의 원본일치 확인에 사용됩니다. 예전_prefix이름 세션에는 당시 파일을 사용하세요.
+
+최초 배포 당시 검증과 한계
+합성파형에서 느린/빠른rise,샘플링속도,전압offset,drift,1msartifact,겹침,수동수정을 검사했습니다.
+실제7개기록에서 peak위치/검출구간은 유지됐습니다.
+개별EJP의수동baseline 정답은 제공되지 않았으므로 수동분석과의일치 검증이라고 주장하지 않습니다.
+validation/epana-ejp-local-report.html에 각파일평균변화와baseline창파형이 있습니다.
+validation/epana-browser-report.json은 실제화면·저장파일 검사 결과입니다.
+과거v1.x검증보고서는 이전알고리즘의 이력입니다. EPANA기본값 결과와 혼용하지 마세요.
+
+개발 인수인계
+analysis.js: EJP amplitudeMode1(local)/0(legacy),measureEJP수동override; mEJP는기존유지
+io.js: TXT first-contiguous-prefix,continuity메타데이터,원본/이벤트ABF
+app.js: EJP수동baseline/undo/세션호환,검출선/onset/창표시,prefix파일명/출력정보
+baseline.js: 기록별검출baseline추정. zip.js: 로컬ZIP생성
+build.cjs: EPANA.html과기존별칭Ephys-Review.html생성
+tests/: 전체검사. validation/epana-*: 이번변경검증
+Node.js검사및제공원본검증에는원본경로/검증라이브러리가필요할수있습니다.
+실제프로그램실행에는Python/Node.js/인터넷이필요하지않습니다.

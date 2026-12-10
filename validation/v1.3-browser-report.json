@@ -1,0 +1,452 @@
+{
+  "status": "passed",
+  "startedAt": "2026-12-07T05:58:39.217Z",
+  "html": {
+    "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\ephys-review\\Ephys-Review.html",
+    "sha256": "54924d92a1c94d07a569984388fcbe3df92c4fd92316cf4e43e22c6ac6929926"
+  },
+  "checks": [
+    {
+      "name": "new page and bundled example both apply trigger 5 mV",
+      "passed": true
+    },
+    {
+      "name": "six actual files use trigger 5 with per-file baselines and retain genuine candidate counts",
+      "passed": true,
+      "records": [
+        {
+          "id": "0min_1",
+          "trigger": 5,
+          "baseline": -70.35,
+          "ejpCount": 30,
+          "miniCount": 171
+        },
+        {
+          "id": "0min_2",
+          "trigger": 5,
+          "baseline": -66.17,
+          "ejpCount": 37,
+          "miniCount": 137
+        },
+        {
+          "id": "0min_4",
+          "trigger": 5,
+          "baseline": -71.67,
+          "ejpCount": 37,
+          "miniCount": 167
+        },
+        {
+          "id": "0min_5",
+          "trigger": 5,
+          "baseline": -76.82,
+          "ejpCount": 33,
+          "miniCount": 232
+        },
+        {
+          "id": "0min_6",
+          "trigger": 5,
+          "baseline": -72.79,
+          "ejpCount": 31,
+          "miniCount": 115
+        },
+        {
+          "id": "0min_7",
+          "trigger": 5,
+          "baseline": -68.27,
+          "ejpCount": 30,
+          "miniCount": 309
+        }
+      ]
+    },
+    {
+      "name": "rendered UI excludes one EJP and one mEJP and retains a manually corrected mEJP baseline",
+      "passed": true
+    },
+    {
+      "name": "direct mEJP CSV and EJP event ABF buttons download only accepted events",
+      "passed": true,
+      "mEJP": 170,
+      "EJP": 29
+    },
+    {
+      "name": "selected bundle contains one reviewed recording with all three outputs and supporting mappings",
+      "passed": true
+    },
+    {
+      "name": "all-record bundle contains six folders, 18 primary outputs, exact reviewed data and real source waveform samples",
+      "passed": true
+    },
+    {
+      "name": "independent Python ZIP CRC and pyABF validate all 12 raw/event ABFs and every decoded sample",
+      "passed": true
+    },
+    {
+      "name": "original all-raw-ABF ZIP button remains usable inside the additional outputs section",
+      "passed": true
+    },
+    {
+      "name": "standalone HTML runs offline with no page errors, console errors or remote requests",
+      "passed": true
+    }
+  ],
+  "records": [
+    {
+      "id": "0min_1",
+      "trigger": 5,
+      "baseline": -70.35,
+      "ejpCount": 30,
+      "miniCount": 171
+    },
+    {
+      "id": "0min_2",
+      "trigger": 5,
+      "baseline": -66.17,
+      "ejpCount": 37,
+      "miniCount": 137
+    },
+    {
+      "id": "0min_4",
+      "trigger": 5,
+      "baseline": -71.67,
+      "ejpCount": 37,
+      "miniCount": 167
+    },
+    {
+      "id": "0min_5",
+      "trigger": 5,
+      "baseline": -76.82,
+      "ejpCount": 33,
+      "miniCount": 232
+    },
+    {
+      "id": "0min_6",
+      "trigger": 5,
+      "baseline": -72.79,
+      "ejpCount": 31,
+      "miniCount": 115
+    },
+    {
+      "id": "0min_7",
+      "trigger": 5,
+      "baseline": -68.27,
+      "ejpCount": 30,
+      "miniCount": 309
+    }
+  ],
+  "downloads": [
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\example__PlexB_KGKG 10 4_review.json",
+      "bytes": 302328
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\0min_1__261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix_review.json",
+      "bytes": 372397
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\0min_2__261121 PlexBKG_KG 0.4mMCa PhTx_0min_2_review.json",
+      "bytes": 318842
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\0min_4__261121 PlexBKG_KG 0.4mMCa PhTx_0min_4_review.json",
+      "bytes": 375888
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\0min_5__261121 PlexBKG_KG 0.4mMCa PhTx_0min_5_review.json",
+      "bytes": 493709
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\0min_6__261121 PlexBKG_KG 0.4mMCa PhTx_0min_6_review.json",
+      "bytes": 265721
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\0min_7__261121 PlexBKG_KG 0.4mMCa PhTx_0min_7_review.json",
+      "bytes": 632759
+    },
+    {
+      "button": "save-session",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\reviewed-0min-1__261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix_review.json",
+      "bytes": 373017
+    },
+    {
+      "button": "export-mini-csv",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\direct__261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix_mEJP.csv",
+      "bytes": 4574
+    },
+    {
+      "button": "export-ejp-abf",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\direct__261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix_EJP_Events.abf",
+      "bytes": 100864
+    },
+    {
+      "button": "export-analysis-files",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\selected__261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix_analysis.zip",
+      "bytes": 696734
+    },
+    {
+      "button": "batch-analysis-files",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\all__Ephys-analysis-all.zip",
+      "bytes": 4747220
+    },
+    {
+      "button": "batch-abf",
+      "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\legacy-raw-only__Ephys-ABF-all.zip",
+      "bytes": 3731227
+    }
+  ],
+  "screenshots": [
+    "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\reviewed-outputs-and-trigger.png"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "unexpectedNetwork": [],
+  "dialogs": [],
+  "browserVersion": "158.0.4370.45",
+  "selectedBundle": {
+    "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\selected__261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix_analysis.zip",
+    "sha256": "001d5237914b5c4f7af85d6147edd410fe7363954577c9915e82eca0e8d62791",
+    "entries": 7,
+    "outputs": [
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix.txt",
+        "miniCount": 170,
+        "ejpCount": 29,
+        "rawMaximumError_mV": 0.0019517500000034715,
+        "eventMaximumError_mV": 0.0004882688660501344,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix/261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 276350,
+          "voltageSHA256": "cb4d8bcf98ac9d09a88b382c588019c6fadbb0bbd2ee759860209abcf8ff77c1"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix/261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 29,
+          "points": 46951,
+          "voltageSHA256": "8c3b89ac49cb783dd596e3af51ee7ffce63ad50b6bdc082787ec65bde437d4cc"
+        }
+      }
+    ]
+  },
+  "allBundle": {
+    "path": "C:\\Users\\KBRI\\Documents\\ChatGPT\\RG4\\tmp\\v13-browser\\all__Ephys-analysis-all.zip",
+    "sha256": "d9d2caeeda29de29e4f0b48340f6d11278a77d7b024308469692547906ffc309",
+    "entries": 32,
+    "outputs": [
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix.txt",
+        "miniCount": 170,
+        "ejpCount": 29,
+        "rawMaximumError_mV": 0.0019517500000034715,
+        "eventMaximumError_mV": 0.0004882688660501344,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix/261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 276350,
+          "voltageSHA256": "cb4d8bcf98ac9d09a88b382c588019c6fadbb0bbd2ee759860209abcf8ff77c1"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix/261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 29,
+          "points": 46951,
+          "voltageSHA256": "8c3b89ac49cb783dd596e3af51ee7ffce63ad50b6bdc082787ec65bde437d4cc"
+        }
+      },
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_2.txt",
+        "miniCount": 137,
+        "ejpCount": 37,
+        "rawMaximumError_mV": 0.0019519999999992876,
+        "eventMaximumError_mV": 0.000976554919432715,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_2/261121 PlexBKG_KG 0.4mMCa PhTx_0min_2.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 405750,
+          "voltageSHA256": "e6c4df1d0c2ce798c2976dad4e511f83e72b66e66d5170dcabe218950392e602"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_2/261121 PlexBKG_KG 0.4mMCa PhTx_0min_2_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 37,
+          "points": 120287,
+          "voltageSHA256": "e4e77ead685affce478e73b077a49db3ddbaf6cba52c2e56e4e25a8ed984bbf1"
+        }
+      },
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_4.txt",
+        "miniCount": 167,
+        "ejpCount": 37,
+        "rawMaximumError_mV": 0.0019522499999986564,
+        "eventMaximumError_mV": 0.0004882755705608588,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_4/261121 PlexBKG_KG 0.4mMCa PhTx_0min_4.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 275100,
+          "voltageSHA256": "10e927b42b9963e6c3e0f44d7747f954f2201c48f591ed1dbba6d9e6600a223b"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_4/261121 PlexBKG_KG 0.4mMCa PhTx_0min_4_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 37,
+          "points": 58386,
+          "voltageSHA256": "82eab52dea74a1d71699808fb761fecb996bbb5502b49dd56329b8b296882128"
+        }
+      },
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_5.txt",
+        "miniCount": 232,
+        "ejpCount": 33,
+        "rawMaximumError_mV": 0.0019522499999986564,
+        "eventMaximumError_mV": 0.0009765590871495533,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_5/261121 PlexBKG_KG 0.4mMCa PhTx_0min_5.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 319650,
+          "voltageSHA256": "6965a4bdaf952bb4a52c463116bb955cf3ad6c3e137aca2408a90bd2c313ac13"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_5/261121 PlexBKG_KG 0.4mMCa PhTx_0min_5_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 33,
+          "points": 51975,
+          "voltageSHA256": "c515ae396e39ebdc9bf0e79a2734b375d29a3c5a7b835333d32181146aee2078"
+        }
+      },
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_6.txt",
+        "miniCount": 115,
+        "ejpCount": 31,
+        "rawMaximumError_mV": 0.0019517500000034715,
+        "eventMaximumError_mV": 0.00048826842460414355,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_6/261121 PlexBKG_KG 0.4mMCa PhTx_0min_6.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 277750,
+          "voltageSHA256": "5a848f1ada927d2d42b53da4c5200897591f943d6395c71f28dfe53d168fae31"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_6/261121 PlexBKG_KG 0.4mMCa PhTx_0min_6_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 31,
+          "points": 47120,
+          "voltageSHA256": "af79ef7a3d84e95c6f9a814f3af1db5dab0f47b32d701c9d9b4a02fb7c86cb36"
+        }
+      },
+      {
+        "recording": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_7.txt",
+        "miniCount": 309,
+        "ejpCount": 30,
+        "rawMaximumError_mV": 0.0019522499999986564,
+        "eventMaximumError_mV": 0.0009765590232717614,
+        "raw": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_7/261121 PlexBKG_KG 0.4mMCa PhTx_0min_7.abf",
+          "sampleRate": 2000,
+          "sweeps": 1,
+          "points": 291000,
+          "voltageSHA256": "36160864c045dbdb6bd5e157e130b4f72b7c9f40e0ca917b54bb6d96f29fc2f9"
+        },
+        "events": {
+          "name": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_7/261121 PlexBKG_KG 0.4mMCa PhTx_0min_7_EJP_Events.abf",
+          "sampleRate": 2000,
+          "sweeps": 30,
+          "points": 47190,
+          "voltageSHA256": "f98d692f8b69f92d7a91cb7cf882f40390dbdd470440f18446609dbd5656d087"
+        }
+      }
+    ]
+  },
+  "independent": {
+    "status": "passed",
+    "reader": "pyABF 2.3.8",
+    "zipCRC": "passed",
+    "ABFs": [
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix/261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix.abf",
+        "sweeps": 1,
+        "points": 276350,
+        "voltageSHA256": "cb4d8bcf98ac9d09a88b382c588019c6fadbb0bbd2ee759860209abcf8ff77c1"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix/261121 PlexBKG_KG 0.4mMCa PhTx_0min_1__continuous_prefix_EJP_Events.abf",
+        "sweeps": 29,
+        "points": 46951,
+        "voltageSHA256": "8c3b89ac49cb783dd596e3af51ee7ffce63ad50b6bdc082787ec65bde437d4cc"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_2/261121 PlexBKG_KG 0.4mMCa PhTx_0min_2.abf",
+        "sweeps": 1,
+        "points": 405750,
+        "voltageSHA256": "e6c4df1d0c2ce798c2976dad4e511f83e72b66e66d5170dcabe218950392e602"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_2/261121 PlexBKG_KG 0.4mMCa PhTx_0min_2_EJP_Events.abf",
+        "sweeps": 37,
+        "points": 120287,
+        "voltageSHA256": "e4e77ead685affce478e73b077a49db3ddbaf6cba52c2e56e4e25a8ed984bbf1"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_4/261121 PlexBKG_KG 0.4mMCa PhTx_0min_4.abf",
+        "sweeps": 1,
+        "points": 275100,
+        "voltageSHA256": "10e927b42b9963e6c3e0f44d7747f954f2201c48f591ed1dbba6d9e6600a223b"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_4/261121 PlexBKG_KG 0.4mMCa PhTx_0min_4_EJP_Events.abf",
+        "sweeps": 37,
+        "points": 58386,
+        "voltageSHA256": "82eab52dea74a1d71699808fb761fecb996bbb5502b49dd56329b8b296882128"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_5/261121 PlexBKG_KG 0.4mMCa PhTx_0min_5.abf",
+        "sweeps": 1,
+        "points": 319650,
+        "voltageSHA256": "6965a4bdaf952bb4a52c463116bb955cf3ad6c3e137aca2408a90bd2c313ac13"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_5/261121 PlexBKG_KG 0.4mMCa PhTx_0min_5_EJP_Events.abf",
+        "sweeps": 33,
+        "points": 51975,
+        "voltageSHA256": "c515ae396e39ebdc9bf0e79a2734b375d29a3c5a7b835333d32181146aee2078"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_6/261121 PlexBKG_KG 0.4mMCa PhTx_0min_6.abf",
+        "sweeps": 1,
+        "points": 277750,
+        "voltageSHA256": "5a848f1ada927d2d42b53da4c5200897591f943d6395c71f28dfe53d168fae31"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_6/261121 PlexBKG_KG 0.4mMCa PhTx_0min_6_EJP_Events.abf",
+        "sweeps": 31,
+        "points": 47120,
+        "voltageSHA256": "af79ef7a3d84e95c6f9a814f3af1db5dab0f47b32d701c9d9b4a02fb7c86cb36"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_7/261121 PlexBKG_KG 0.4mMCa PhTx_0min_7.abf",
+        "sweeps": 1,
+        "points": 291000,
+        "voltageSHA256": "36160864c045dbdb6bd5e157e130b4f72b7c9f40e0ca917b54bb6d96f29fc2f9"
+      },
+      {
+        "file": "261121 PlexBKG_KG 0.4mMCa PhTx_0min_7/261121 PlexBKG_KG 0.4mMCa PhTx_0min_7_EJP_Events.abf",
+        "sweeps": 30,
+        "points": 47190,
+        "voltageSHA256": "f98d692f8b69f92d7a91cb7cf882f40390dbdd470440f18446609dbd5656d087"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-07T05:58:46.516Z"
+}

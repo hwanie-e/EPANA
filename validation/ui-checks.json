@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-30",
+  "environment": "Chromium-based in-app browser, localhost static preview of standalone HTML",
+  "passed": [
+    "Standalone HTML starts and embedded example loads without external libraries",
+    "Example metrics: 30 EJP, 18.7904 mV; 140 mini candidates, 0.7089 mV, 2.3333 Hz",
+    "Strict manual reference comparison: 105 matched, 15 reference-only, 35 auto-only",
+    "Exclude event updates count/frequency; undo restores",
+    "Select unmatched reference and add event; undo restores",
+    "Baseline edit updates selected amplitude and summary",
+    "Saved JSON downloads; reimport restores edited baseline and accepted state",
+    "Invalid 59-second interval reports error, remains recoverable, and retains ABF export capability",
+    "Summary CSV downloads with requested metric order and matching values",
+    "ABF export downloads successfully",
+    "Original seconds TXT selected through file chooser, analyzed: 30 EJP, 18.7886 mV",
+    "TXT-to-ABF download: 376600 samples at 2000 Hz, mV; every voltage equals separately externally validated export"
+  ],
+  "automatedChecks": {
+    "io": 10,
+    "analysis": 12,
+    "session": 8,
+    "failures": 0
+  },
+  "limitations": [
+    "file:// URL navigation is unavailable in the automation browser; standalone was tested over localhost with every script embedded",
+    "No independent recording was available for detection validation",
+    "Original filtered Clampfit Results Peak Amp table was not supplied; EJP comparison uses exported event waveforms"
+  ]
+}
