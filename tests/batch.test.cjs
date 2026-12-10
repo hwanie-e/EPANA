@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const Analysis=require('../analysis.js');
 const {harness,syntheticRecording,save}=require('./app-harness.cjs');
 
-const batchApis=['B','saveCurrentRecord','switchRecording','importFiles','exportBatchSummary'];
+const batchApis=['B','saveCurrentRecord','switchRecording','importFiles','exportBatchSummary','moveVoltageView'];
 const fixtures=new Map();
 function txtFile(name,options={}) {
   const key=JSON.stringify(options);
@@ -139,6 +139,27 @@ test('import accepts only TXT and reads its time column as seconds', async () =>
   assert.equal(valid.state.recording.sampleRate, 2000);
   assert.equal(valid.state.recording.duration, 70);
   assert.equal(valid.importTimeUnit, 's');
+});
+
+test('each file retains independent mEJP and EJP vertical viewport positions', async () => {
+  const {app} = batchHarness();
+  await app.importFiles([txtFile('vertical-a.txt'), txtFile('vertical-b.txt')]);
+  const [a, b] = app.B.records;
+  app.moveVoltageView(1);
+  app.S.mode = 'ejp';
+  app.moveVoltageView(-1);
+  app.switchRecording(b.id);
+  assert.equal(app.S.voltageOffsets.mini, 0);
+  assert.equal(app.S.voltageOffsets.ejp, 0);
+  app.moveVoltageView(-1);
+  app.switchRecording(a.id);
+  assert.equal(app.S.mode, 'ejp');
+  assert.equal(app.S.voltageOffsets.mini, .5);
+  assert.equal(app.S.voltageOffsets.ejp, -5);
+  app.switchRecording(b.id);
+  assert.equal(app.S.mode, 'mini');
+  assert.equal(app.S.voltageOffsets.mini, -.5);
+  assert.equal(app.S.voltageOffsets.ejp, 0);
 });
 
 test('failed analysis retains a parsed recording and can be repaired without reloading other records',async()=>{

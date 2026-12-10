@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  function emptyState() {return {recording:null,ejp:null,mini:null,autoMini:[],autoEJP:[],reference:[],referenceName:'',mode:'mini',selectedId:null,selectedReference:null,viewStart:3,viewWidth:5,dirty:false,unsaved:false,undo:[],audit:[],fingerprint:null,settings:null,baselineEstimate:null,baselineOrigin:'automatic'};}
+  function emptyState() {return {recording:null,ejp:null,mini:null,autoMini:[],autoEJP:[],reference:[],referenceName:'',mode:'mini',selectedId:null,selectedReference:null,viewStart:3,viewWidth:5,voltageOffsets:{mini:0,ejp:0},dirty:false,unsaved:false,undo:[],audit:[],fingerprint:null,settings:null,baselineEstimate:null,baselineOrigin:'automatic'};}
   const S = {...emptyState(),busy:false};
   const B = {records:[],currentId:null,nextId:1,importing:false};
   const STATE_KEYS=Object.keys(emptyState());
@@ -175,6 +175,7 @@
   }
   function installRecording(recording,reference=[],referenceName='') {
     S.recording=normalizeRecording(recording); S.reference=reference; S.referenceName=referenceName;
+    S.voltageOffsets={mini:0,ejp:0};
     S.fingerprint=fingerprint(S.recording); S.dirty=false; S.unsaved=false; S.undo=[]; S.audit=[]; S.ejp=null; S.mini=null; S.settings=null; S.autoMini=[]; S.autoEJP=[]; S.selectedId=null; S.selectedReference=null;
     S.baselineEstimate=null;S.baselineOrigin='automatic';$('ejp-start').value='';$('ejp-end').value='';$('mini-detector').value='2';
     estimateCurrentBaseline(false);
@@ -238,6 +239,7 @@
     $('toggle-selected').disabled=!ready||!selectedEvent();
     $('previous-event').disabled=blocked||!S.recording||S.viewStart<=S.recording.startTime;
     $('next-event').disabled=blocked||!S.recording||S.viewStart>=S.recording.startTime+S.recording.duration-S.viewWidth;
+    for (const id of ['voltage-up','voltage-down']) $(id).disabled=blocked||!S.recording;
   }
   function renderMetrics() {
     if(!S.ejp||!S.mini) {for(const id of ['metric-ejp','metric-mini','metric-frequency','metric-quantal'])$(id).textContent='—';$('metric-ejp-count').textContent='30개 이벤트 평균';$('metric-mini-count').textContent='채택 이벤트의 진폭 평균';$('metric-frequency-note').textContent='채택 개수 / 60초';$('review-badge').textContent=S.recording?'분석 설정 확인':'기록 선택 대기';$('review-badge').classList.remove('dirty');return;}
@@ -308,6 +310,12 @@
     drawPlots();
     updateButtons();
   }
+  function voltageStep() {return S.mode === 'mini' ? .5 : 5;}
+  function moveVoltageView(direction) {
+    if (!S.recording || S.busy || B.importing) return;
+    S.voltageOffsets[S.mode] += direction * voltageStep();
+    drawPlots();
+  }
   function setMode(mode, render = true) {
     S.mode = mode;
     $('tab-mini').classList.toggle('active', mode === 'mini');
@@ -317,6 +325,12 @@
     $('plot-mode-label').textContent = mode === 'mini'
       ? 'mEJP · 필터 전 원본 · 5 mV · peak 클릭으로 추가'
       : 'EJP · Gaussian 필터 후 · 40 mV';
+    $('voltage-step').textContent = `${voltageStep()} mV씩`;
+    for (const [id, direction] of [['voltage-up','위로'], ['voltage-down','아래로']]) {
+      const label = `Y축 범위를 ${direction} ${voltageStep()} mV 이동`;
+      $(id).setAttribute('aria-label', label);
+      $(id).title = label;
+    }
     if (render) {
       S.selectedId = currentEvents()[0]?.id || null;
       S.selectedReference = null;
@@ -372,7 +386,7 @@
     const selected=selectedEvent();
     const baseline = S.settings?.ejp.baseline ?? S.baselineEstimate?.baseline ?? S.recording.voltage[0];
     const voltageSpan = S.mode === 'mini' ? 5 : 40;
-    const lo = baseline - voltageSpan * .2;
+    const lo = baseline - voltageSpan * .2 + S.voltageOffsets[S.mode];
     const hi = lo + voltageSpan;
     const pw=w-left-right,ph=h-top-bottom,x=t=>left+(t-start)/(end-start)*pw,y=v=>top+(hi-v)/(hi-lo)*ph;
     plotGeometry.waveform={left,right,top,bottom,w,h,start,end,x,y};
@@ -621,6 +635,7 @@
   $('mini-start').addEventListener('change',()=>{const start=Number($('mini-start').value);if(Number.isFinite(start))$('mini-end').value=start+60;updateDuration();});$('mini-end').addEventListener('input',updateDuration);
   $('tab-mini').addEventListener('click',()=>{if(!S.busy&&!B.importing)setMode('mini');});$('tab-ejp').addEventListener('click',()=>{if(!S.busy&&!B.importing)setMode('ejp');});
   $('previous-event').addEventListener('click',()=>moveView(-1));$('next-event').addEventListener('click',()=>moveView(1));$('undo').addEventListener('click',undo);
+  $('voltage-up').addEventListener('click',()=>moveVoltageView(1));$('voltage-down').addEventListener('click',()=>moveVoltageView(-1));
   $('toggle-selected').addEventListener('click',()=>{const e=selectedEvent();if(e)toggleEvent(e.id,e.accepted===false);});
   $('apply-baseline').addEventListener('click',()=>{try{clearError();applyBaseline();}catch(err){error(err);}});
   $('event-filter').addEventListener('change',renderEventList);

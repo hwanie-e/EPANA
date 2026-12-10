@@ -77,6 +77,14 @@
 .navigation {
   flex-wrap: wrap;
 }
+.voltage-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
 .export-bar {
   flex-direction: column;
 }

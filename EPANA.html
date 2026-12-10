@@ -84,6 +84,14 @@
 .navigation {
   flex-wrap: wrap;
 }
+.voltage-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
 .export-bar {
   flex-direction: column;
 }
@@ -201,7 +209,11 @@
         <div class="overview-wrap"><canvas id="overview" role="img" aria-label="전체 기록 파형. 클릭하면 해당 시점으로 이동합니다."></canvas><div class="plot-hint">전체 기록 · 클릭하여 이동</div></div>
         <div class="waveform-layout">
           <div class="plot-column">
-            <div class="plot-controls"><div class="navigation"><button id="previous-event" class="icon-button" aria-label="이전 시간 구간" title="표시 길이만큼 이전 시간 구간 (←)">‹</button><button id="next-event" class="icon-button" aria-label="다음 시간 구간" title="표시 길이만큼 다음 시간 구간 (→)">›</button><span id="view-range">표시 구간</span></div><div class="range-controls"><label for="view-start">시작 (s)</label><input id="view-start" type="number" step="0.01" value="3"><label for="view-width">표시</label><select id="view-width"><option value="0.1">100 ms</option><option value="0.25">250 ms</option><option value="0.5">500 ms</option><option value="1">1초</option><option value="2">2초</option><option value="5" selected>5초</option><option value="10">10초</option></select></div></div>
+            <div class="plot-controls">
+              <div class="navigation"><button id="previous-event" class="icon-button" aria-label="이전 시간 구간" title="표시 길이만큼 이전 시간 구간 (←)">‹</button><button id="next-event" class="icon-button" aria-label="다음 시간 구간" title="표시 길이만큼 다음 시간 구간 (→)">›</button><span id="view-range">표시 구간</span></div>
+              <div class="range-controls"><label for="view-start">시작 (s)</label><input id="view-start" type="number" step="0.01" value="3"><label for="view-width">표시</label><select id="view-width"><option value="0.1">100 ms</option><option value="0.25">250 ms</option><option value="0.5">500 ms</option><option value="1">1초</option><option value="2">2초</option><option value="5" selected>5초</option><option value="10">10초</option></select></div>
+              <div class="voltage-controls" role="group" aria-label="Y축 표시 위치"><span>Y축</span><button id="voltage-up" class="icon-button" aria-label="Y축 범위를 위로 0.5 mV 이동" title="Y축 범위를 위로 0.5 mV 이동" disabled>↑</button><button id="voltage-down" class="icon-button" aria-label="Y축 범위를 아래로 0.5 mV 이동" title="Y축 범위를 아래로 0.5 mV 이동" disabled>↓</button><span id="voltage-step">0.5 mV씩</span></div>
+            </div>
             <div class="waveform-wrap"><canvas id="waveform" role="img" aria-label="확대 파형. mEJP peak를 클릭하면 추가하고, 기존 이벤트 표식을 클릭하면 선택합니다."></canvas><div id="empty-plot" class="empty-plot"><span class="empty-wave" aria-hidden="true">∿</span><strong>측정 파형이 여기에 표시됩니다.</strong><p>자동 검출 후 이벤트를 선택해 baseline과 peak를 확인하세요.</p></div></div>
             <div class="plot-footer"><div class="legend"><span class="legend-line raw">파형</span><span class="legend-dot accepted">채택</span><span class="legend-dot excluded">제외</span></div><span id="plot-mode-label">mEJP · 필터 전 원본 · 5 mV · peak 클릭으로 추가</span></div>
             <div class="selected-event" id="selected-event"><div class="selected-heading"><strong id="selected-label">이벤트를 선택하세요</strong><button id="toggle-selected" class="button quiet compact" disabled>제외</button></div><div class="selected-measures"><div><span>시간</span><strong id="selected-time">—</strong></div><div><span>진폭</span><strong id="selected-amplitude">—</strong></div><div><span>Baseline</span><strong id="selected-baseline">—</strong></div><div><span>Peak</span><strong id="selected-peak">—</strong></div></div><div id="baseline-editor" class="baseline-editor" hidden><label for="baseline-value">Baseline 수정 (mV)</label><input id="baseline-value" type="number" step="0.001"><button id="apply-baseline" class="button secondary compact">적용</button></div><p id="selected-note" class="hint">← → 시간 구간 이동 · Space 채택/제외 · Z 되돌리기</p></div>
@@ -1509,7 +1521,7 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
 <script>(function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  function emptyState() {return {recording:null,ejp:null,mini:null,autoMini:[],autoEJP:[],reference:[],referenceName:'',mode:'mini',selectedId:null,selectedReference:null,viewStart:3,viewWidth:5,dirty:false,unsaved:false,undo:[],audit:[],fingerprint:null,settings:null,baselineEstimate:null,baselineOrigin:'automatic'};}
+  function emptyState() {return {recording:null,ejp:null,mini:null,autoMini:[],autoEJP:[],reference:[],referenceName:'',mode:'mini',selectedId:null,selectedReference:null,viewStart:3,viewWidth:5,voltageOffsets:{mini:0,ejp:0},dirty:false,unsaved:false,undo:[],audit:[],fingerprint:null,settings:null,baselineEstimate:null,baselineOrigin:'automatic'};}
   const S = {...emptyState(),busy:false};
   const B = {records:[],currentId:null,nextId:1,importing:false};
   const STATE_KEYS=Object.keys(emptyState());
@@ -1683,6 +1695,7 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
   }
   function installRecording(recording,reference=[],referenceName='') {
     S.recording=normalizeRecording(recording); S.reference=reference; S.referenceName=referenceName;
+    S.voltageOffsets={mini:0,ejp:0};
     S.fingerprint=fingerprint(S.recording); S.dirty=false; S.unsaved=false; S.undo=[]; S.audit=[]; S.ejp=null; S.mini=null; S.settings=null; S.autoMini=[]; S.autoEJP=[]; S.selectedId=null; S.selectedReference=null;
     S.baselineEstimate=null;S.baselineOrigin='automatic';$('ejp-start').value='';$('ejp-end').value='';$('mini-detector').value='2';
     estimateCurrentBaseline(false);
@@ -1746,6 +1759,7 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
     $('toggle-selected').disabled=!ready||!selectedEvent();
     $('previous-event').disabled=blocked||!S.recording||S.viewStart<=S.recording.startTime;
     $('next-event').disabled=blocked||!S.recording||S.viewStart>=S.recording.startTime+S.recording.duration-S.viewWidth;
+    for (const id of ['voltage-up','voltage-down']) $(id).disabled=blocked||!S.recording;
   }
   function renderMetrics() {
     if(!S.ejp||!S.mini) {for(const id of ['metric-ejp','metric-mini','metric-frequency','metric-quantal'])$(id).textContent='—';$('metric-ejp-count').textContent='30개 이벤트 평균';$('metric-mini-count').textContent='채택 이벤트의 진폭 평균';$('metric-frequency-note').textContent='채택 개수 / 60초';$('review-badge').textContent=S.recording?'분석 설정 확인':'기록 선택 대기';$('review-badge').classList.remove('dirty');return;}
@@ -1816,6 +1830,12 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
     drawPlots();
     updateButtons();
   }
+  function voltageStep() {return S.mode === 'mini' ? .5 : 5;}
+  function moveVoltageView(direction) {
+    if (!S.recording || S.busy || B.importing) return;
+    S.voltageOffsets[S.mode] += direction * voltageStep();
+    drawPlots();
+  }
   function setMode(mode, render = true) {
     S.mode = mode;
     $('tab-mini').classList.toggle('active', mode === 'mini');
@@ -1825,6 +1845,12 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
     $('plot-mode-label').textContent = mode === 'mini'
       ? 'mEJP · 필터 전 원본 · 5 mV · peak 클릭으로 추가'
       : 'EJP · Gaussian 필터 후 · 40 mV';
+    $('voltage-step').textContent = `${voltageStep()} mV씩`;
+    for (const [id, direction] of [['voltage-up','위로'], ['voltage-down','아래로']]) {
+      const label = `Y축 범위를 ${direction} ${voltageStep()} mV 이동`;
+      $(id).setAttribute('aria-label', label);
+      $(id).title = label;
+    }
     if (render) {
       S.selectedId = currentEvents()[0]?.id || null;
       S.selectedReference = null;
@@ -1880,7 +1906,7 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
     const selected=selectedEvent();
     const baseline = S.settings?.ejp.baseline ?? S.baselineEstimate?.baseline ?? S.recording.voltage[0];
     const voltageSpan = S.mode === 'mini' ? 5 : 40;
-    const lo = baseline - voltageSpan * .2;
+    const lo = baseline - voltageSpan * .2 + S.voltageOffsets[S.mode];
     const hi = lo + voltageSpan;
     const pw=w-left-right,ph=h-top-bottom,x=t=>left+(t-start)/(end-start)*pw,y=v=>top+(hi-v)/(hi-lo)*ph;
     plotGeometry.waveform={left,right,top,bottom,w,h,start,end,x,y};
@@ -2129,6 +2155,7 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
   $('mini-start').addEventListener('change',()=>{const start=Number($('mini-start').value);if(Number.isFinite(start))$('mini-end').value=start+60;updateDuration();});$('mini-end').addEventListener('input',updateDuration);
   $('tab-mini').addEventListener('click',()=>{if(!S.busy&&!B.importing)setMode('mini');});$('tab-ejp').addEventListener('click',()=>{if(!S.busy&&!B.importing)setMode('ejp');});
   $('previous-event').addEventListener('click',()=>moveView(-1));$('next-event').addEventListener('click',()=>moveView(1));$('undo').addEventListener('click',undo);
+  $('voltage-up').addEventListener('click',()=>moveVoltageView(1));$('voltage-down').addEventListener('click',()=>moveVoltageView(-1));
   $('toggle-selected').addEventListener('click',()=>{const e=selectedEvent();if(e)toggleEvent(e.id,e.accepted===false);});
   $('apply-baseline').addEventListener('click',()=>{try{clearError();applyBaseline();}catch(err){error(err);}});
   $('event-filter').addEventListener('change',renderEventList);
