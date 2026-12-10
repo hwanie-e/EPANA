@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  function emptyState() {return {recording:null,ejp:null,mini:null,autoMini:[],autoEJP:[],reference:[],referenceName:'',mode:'mini',selectedId:null,selectedReference:null,viewStart:3,viewWidth:10,dirty:false,unsaved:false,undo:[],audit:[],fingerprint:null,settings:null,baselineEstimate:null,baselineOrigin:'automatic'};}
+  function emptyState() {return {recording:null,ejp:null,mini:null,autoMini:[],autoEJP:[],reference:[],referenceName:'',mode:'mini',selectedId:null,selectedReference:null,viewStart:3,viewWidth:5,dirty:false,unsaved:false,undo:[],audit:[],fingerprint:null,settings:null,baselineEstimate:null,baselineOrigin:'automatic'};}
   const S = {...emptyState(),busy:false};
   const B = {records:[],currentId:null,nextId:1,importing:false};
   const STATE_KEYS=Object.keys(emptyState());
@@ -95,7 +95,7 @@
   async function importFiles(files) {
     const selected=Array.from(files||[]);if(!selected.length)return;
     saveCurrentRecord();const originalId=B.currentId;
-    const draft=captureDraft(),importDraft={...draft,'ejp-start':'','ejp-end':'','mini-detector':'2','event-filter':'all','view-width':'10','view-start':draft['mini-start'],'manual-time':'','baseline-value':''};
+    const draft=captureDraft(),importDraft={...draft,'ejp-start':'','ejp-end':'','mini-detector':'2','event-filter':'all','view-width':'5','view-start':draft['mini-start'],'manual-time':'','baseline-value':''};
     const added=[];let completed=0,failed=0;
     B.importing=true;$('batch-progress').hidden=false;updateButtons();
     try {
@@ -315,8 +315,8 @@
     $('tab-mini').setAttribute('aria-selected', String(mode === 'mini'));
     $('tab-ejp').setAttribute('aria-selected', String(mode === 'ejp'));
     $('plot-mode-label').textContent = mode === 'mini'
-      ? 'mEJP · 필터 전 원본 · peak 클릭으로 추가'
-      : 'EJP · Gaussian 필터 후';
+      ? 'mEJP · 필터 전 원본 · 5 mV · peak 클릭으로 추가'
+      : 'EJP · Gaussian 필터 후 · 40 mV';
     if (render) {
       S.selectedId = currentEvents()[0]?.id || null;
       S.selectedReference = null;
@@ -368,13 +368,16 @@
   function drawWaveform() {
     const {ctx,w,h}=canvasContext('waveform');if(!S.recording)return;
     const left=60,right=14,top=20,bottom=34,start=S.viewStart,end=start+S.viewWidth,data=S.mode==='ejp'?(S.ejp?.filtered||S.recording.voltage):S.recording.voltage;
-    const [first,last]=rangeIndices(start,end);let lo=Infinity,hi=-Infinity;for(let i=first;i<=last;i++){if(data[i]<lo)lo=data[i];if(data[i]>hi)hi=data[i];}
-    const selected=selectedEvent();if(selected&&selected.time>=start&&selected.time<=end&&Number.isFinite(selected.baseline)){lo=Math.min(lo,selected.baseline);hi=Math.max(hi,peakValue(selected));}
-    if(!Number.isFinite(lo)||!Number.isFinite(hi))return;const margin=Math.max(.06,(hi-lo)*.13);lo-=margin;hi+=margin;if(hi-lo<.35){const mid=(hi+lo)/2;lo=mid-.175;hi=mid+.175;}
+    const [first,last]=rangeIndices(start,end);
+    const selected=selectedEvent();
+    const baseline = S.settings?.ejp.baseline ?? S.baselineEstimate?.baseline ?? S.recording.voltage[0];
+    const voltageSpan = S.mode === 'mini' ? 5 : 40;
+    const lo = baseline - voltageSpan * .2;
+    const hi = lo + voltageSpan;
     const pw=w-left-right,ph=h-top-bottom,x=t=>left+(t-start)/(end-start)*pw,y=v=>top+(hi-v)/(hi-lo)*ph;
     plotGeometry.waveform={left,right,top,bottom,w,h,start,end,x,y};
     ctx.font='11px Segoe UI, Malgun Gothic, sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';
-    for(let i=0;i<=4;i++){const value=lo+(hi-lo)*i/4,py=y(value);ctx.strokeStyle='#edf1f5';ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(w-right,py);ctx.stroke();ctx.fillStyle='#8796a5';ctx.fillText(value.toFixed(hi-lo>20?0:hi-lo>3?1:2),left-8,py);}
+    for(let i=0;i<=4;i++){const value=lo+(hi-lo)*i/4,py=y(value);ctx.strokeStyle='#edf1f5';ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(w-right,py);ctx.stroke();ctx.fillStyle='#8796a5';ctx.fillText(value.toFixed(2),left-8,py);}
     ctx.textAlign='center';ctx.textBaseline='top';for(let i=0;i<=4;i++){const t=start+(end-start)*i/4,px=x(t);ctx.strokeStyle='#edf1f5';ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,h-bottom);ctx.stroke();ctx.fillStyle='#8796a5';ctx.fillText(t.toFixed(S.viewWidth<.5?4:3),px,h-bottom+8);}
     ctx.textAlign='left';ctx.fillText('mV',8,4);ctx.textAlign='right';ctx.fillText('s',w-3,h-bottom+8);
     ctx.save();ctx.beginPath();ctx.rect(left,top,pw,ph);ctx.clip();
@@ -518,7 +521,7 @@
         if(ready)entries.push({name:folder+base+'_analysis_info.json',data:JSON.stringify({recording:item.name,engineVersion:EphysAnalysis.VERSION,sourceContinuity:state.recording.continuity||null,settings:state.settings,summary:EphysAnalysis.summarize(state.ejp.events,state.mini.events,state.settings.mini.end-state.settings.mini.start),reviewChanged:state.dirty,sourceFingerprint:state.fingerprint,warnings:[...(state.recording.warnings||[]),...(state.ejp.warnings||[]),...(state.mini.warnings||[])]},null,2)});
       }
       entries.push({name:'manifest.csv',data:csv(rows)});
-      entries.push({name:'README.txt',data:'EPANA v1.0 분석 파일 묶음\r\n\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n샘플별 폴더\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\n기본 EJP 검출선은 baseline+5 mV입니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
+      entries.push({name:'README.txt',data:'EPANA v1.1 분석 파일 묶음\r\n\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n샘플별 폴더\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\n기본 EJP 검출선은 baseline+5 mV입니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
       download(archiveName,EphysZip.pack(entries),'application/zip');
       message(`분석 파일 ZIP 저장 · 주요 출력 ${saved}개, 생성 불가 ${missing}개. 샘플별 폴더와 manifest.csv를 확인하세요.`);
     });
@@ -543,7 +546,7 @@
         }catch(err){rows.push([item.name,'','failed',item.recording?.voltage.length,item.recording?.sampleRate,err?.message||String(err),continuityNote(item.recording)]);failed++;}
       }
       entries.push({name:'manifest.csv',data:csv(rows)});
-      entries.push({name:'README.txt',data:`EPANA v1.0 - 전체 기록 ABF 출력\r\n\r\n저장 ${completed}개 / 변환 실패 ${failed}개\r\n필터 전 원본 전압을 ABF 1.8.4.0 int16으로 저장했습니다. 작은 정수화 오차가 생길 수 있습니다.\r\n시간 불연속이 있던 TXT는 첫 연속 구간만 출력하며 파일명에 _prefix가 붙습니다.\r\n동일한 이름에는 번호를 붙였습니다. 파일별 결과와 실패 사유는 manifest.csv를 확인하세요.\r\n분석 결과나 수동 이벤트 검토는 변경하지 않았습니다.\r\n`});
+      entries.push({name:'README.txt',data:`EPANA v1.1 - 전체 기록 ABF 출력\r\n\r\n저장 ${completed}개 / 변환 실패 ${failed}개\r\n필터 전 원본 전압을 ABF 1.8.4.0 int16으로 저장했습니다. 작은 정수화 오차가 생길 수 있습니다.\r\n시간 불연속이 있던 TXT는 첫 연속 구간만 출력하며 파일명에 _prefix가 붙습니다.\r\n동일한 이름에는 번호를 붙였습니다. 파일별 결과와 실패 사유는 manifest.csv를 확인하세요.\r\n분석 결과나 수동 이벤트 검토는 변경하지 않았습니다.\r\n`});
       const archive=EphysZip.pack(entries);download('EPANA-ABF-all.zip',archive,'application/zip');
       message(`전체 ABF ZIP 저장 · ${completed}개 변환, ${failed}개 실패. 파일별 결과는 ZIP 안의 manifest.csv에 있습니다.`);
     });

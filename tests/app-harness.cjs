@@ -72,7 +72,7 @@ function harness(options = {}) {
   })();`,context,{filename:'app.js (state-test harness)'});
   const app=context.api;
   element('event-filter').value='all';
-  element('view-width').value='10';
+  element('view-width').value='5';
   app.setInputs({ejp:Analysis.EJP_DEFAULTS,mini:Analysis.MINI_DEFAULTS});
   if(options.recording!==false){app.installRecording(syntheticRecording());if(options.analyze!==false)app.analyze();}
   return {app,element,downloads,messages,confirms,windowEvents};

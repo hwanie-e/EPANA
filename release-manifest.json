@@ -1,16 +1,28 @@
 {
   "product": "EPANA",
-  "version": "1.0",
+  "version": "1.1",
   "engineVersion": "epana-1.0.0",
-  "date": "2026-12-07",
+  "date": "2026-12-11",
   "files": {
+    "EPANA-v1.1-인수인계.txt": {
+      "bytes": 7634,
+      "sha256": "9886aa6e1723b0f5a1aac55d48e51b0853fc5b3298f877f5d13ec2b653251803"
+    },
+    "EPANA.html": {
+      "bytes": 1451023,
+      "sha256": "9c7cd7a49aa754d0f53bee7b9b0e5d51546d1f68aab0a171753980adbcfd7f56"
+    },
+    "README.md": {
+      "bytes": 23126,
+      "sha256": "8c659caa04438a7d939d92569ffcb44bdd7b54f1b0dcdc9395b7f20bb4d2edf6"
+    },
     "analysis.js": {
       "bytes": 36057,
       "sha256": "a6a2795e6f2c719325d6e005fae3c233bce027535c91aa202d07711059048b93"
     },
     "app.js": {
-      "bytes": 70681,
-      "sha256": "cd30b0b656fd0c82726b6a5a02ddd62facd9805050be1e04784e649b5382836b"
+      "bytes": 70460,
+      "sha256": "a1e709cb03088fb2d62779a636ae552220384a8931478def2b6389c2fe340d40"
     },
     "baseline.js": {
       "bytes": 9117,
@@ -20,45 +32,25 @@
       "bytes": 1373,
       "sha256": "632f3586ed4f8260595fd5e5a3877948d29ec340d2840efbe99a81a3677c1398"
     },
-    "EPANA-v1.0-인수인계.txt": {
-      "bytes": 7148,
-      "sha256": "44e93196cf4492f88ee38070aab5dd92d6b27eabdb691bd5670f2f7628bc5774"
-    },
-    "EPANA.html": {
-      "bytes": 1451236,
-      "sha256": "e5f6489735a08144801435a86c4dd1fcf65f93a30ee2ba657c35fa7a85ed4c87"
-    },
     "index.html": {
-      "bytes": 14106,
-      "sha256": "5f1875d015ff8cb0846043766b811e58e3c99470309d6473fa46b702de662573"
+      "bytes": 14114,
+      "sha256": "9f65c977c5c33cb8c61fcf1850300df8e6b3b39b8bb811abd23607c494bb0e25"
     },
     "io.js": {
       "bytes": 28498,
       "sha256": "4abd67960832f26b503d9da2a8b44d9df21fb69913bf32774ecd04c12f611dbe"
     },
-    "README.md": {
-      "bytes": 22597,
-      "sha256": "462dd6e889cc1b8239825c9c4c28320e766d324b33e89fc34814a4ac76a59684"
-    },
     "styles.css": {
       "bytes": 15681,
       "sha256": "da2a0cd568412473b31c7684f5e35a694fcf6fc3d577b5fffb3766cf57cac2bb"
-    },
-    "zip.js": {
-      "bytes": 7667,
-      "sha256": "b7f161edebaebe6d2ca5edb48a2d0df3eafb7599242d01953c295273cd2d5d40"
-    },
-    "실행.cmd": {
-      "bytes": 37,
-      "sha256": "85741a9e93a8e9daaff48b421849110fab09cf96cc6dd1f4828dbc84b7e9d2b9"
     },
     "tests/analysis.test.cjs": {
       "bytes": 8561,
       "sha256": "8c1e7329928089f3b8fb697ea78858fac4b1f762523974399afa79c19c9a837b"
     },
     "tests/app-harness.cjs": {
-      "bytes": 5036,
-      "sha256": "711a9bfd3fb08385fb03290b5f3d8268840a2148ee8364d1e9be49e945cd44f1"
+      "bytes": 5035,
+      "sha256": "56071acea54da641c5be863a83cca917d2bbc2e498e38ed098466671b0255f02"
     },
     "tests/baseline.test.cjs": {
       "bytes": 6588,
@@ -107,6 +99,18 @@
     "tests/v13-outputs.test.cjs": {
       "bytes": 12362,
       "sha256": "52f4df5a85acd4171a463e0ccc4b9edab892787db8d5c5b1aad2844594772eb4"
+    },
+    "tests/view-navigation.test.cjs": {
+      "bytes": 2110,
+      "sha256": "d2cca337cddac2817bbc2f23fe8fb10d2ba8a0f6c9dcd7436a2894f8146b75ab"
+    },
+    "tests/waveform-click.test.cjs": {
+      "bytes": 4356,
+      "sha256": "835a43a092d17f1cb6fa6361d4673933ac075b663d528eb3d5679353833bf165"
+    },
+    "tests/waveform-scale.test.cjs": {
+      "bytes": 2617,
+      "sha256": "6148b7f5d629f4fe1966f7bd360261d77bc4354cd64a3225eaf7d3e029823cb9"
     },
     "tests/zip.test.cjs": {
       "bytes": 5241,
@@ -288,13 +292,13 @@
       "bytes": 1870,
       "sha256": "e85f567da3f657d3267a536eb5d8ba586e168d0bc80e8182a30faea24027c05f"
     },
-    "tests/waveform-click.test.cjs": {
-      "bytes": 4356,
-      "sha256": "835a43a092d17f1cb6fa6361d4673933ac075b663d528eb3d5679353833bf165"
+    "zip.js": {
+      "bytes": 7667,
+      "sha256": "b7f161edebaebe6d2ca5edb48a2d0df3eafb7599242d01953c295273cd2d5d40"
     },
-    "tests/view-navigation.test.cjs": {
-      "bytes": 2110,
-      "sha256": "d2cca337cddac2817bbc2f23fe8fb10d2ba8a0f6c9dcd7436a2894f8146b75ab"
+    "실행.cmd": {
+      "bytes": 37,
+      "sha256": "85741a9e93a8e9daaff48b421849110fab09cf96cc6dd1f4828dbc84b7e9d2b9"
     }
   }
 }
