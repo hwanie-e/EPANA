@@ -6,10 +6,11 @@ const newKeys=['detectorVersion','minRiseCoherence','minRiseSNR','minRiseContras
 
 test('v1.0 session preserves saved events, manual baseline and EJP range, and reruns in legacy mode',async()=>{
   const h=harness(),{app,element}=h;
+  element('ejp-detection-mode').value='0';
   element('mini-detector').value=1;element('ejp-baseline').value=-66.7;
   element('ejp-start').value=63;element('ejp-end').value=69;
   app.analyze();app.toggleEvent(app.S.mini.events[1].id,false);
-  const old=save(h);old.engineVersion='1.0.0';
+  const old=save(h);old.engineVersion='1.0.0';delete old.settings.ejp.detectionMode;
   for(const key of newKeys)delete old.settings.mini[key];
   const selected=clone(old.events);
   element('mini-detector').value=2;element('ejp-start').value='';element('ejp-end').value='';

@@ -178,8 +178,9 @@ test('partial bundle failures preserve good raw and mini outputs and record ever
 test('restoring v1.0 and v1.2 sessions preserves their saved trigger instead of applying the new default', async () => {
   for (const version of ['1.0.0', '1.2.0']) {
     const h = harness(), {app, element} = h;
+    element('ejp-detection-mode').value = '0';
     element('ejp-trigger').value = '13.91'; if (version === '1.0.0') element('mini-detector').value = '1';
-    app.analyze(); const session = save(h); session.engineVersion = version;
+    app.analyze(); const session = save(h); session.engineVersion = version; delete session.settings.ejp.detectionMode;
     if (version === '1.0.0') for (const key of ['detectorVersion','minRiseCoherence','minRiseSNR','minRiseContrast']) delete session.settings.mini[key];
     element('ejp-trigger').value = '5'; app.analyze(); await app.loadSession(asFile(session));
     assert.equal(element('ejp-trigger').value, '13.91'); assert.equal(app.S.settings.ejp.trigger, 13.91);

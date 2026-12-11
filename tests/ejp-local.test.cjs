@@ -35,7 +35,7 @@ test('One-ms artifact and Gaussian spread stay outside the baseline averaging wi
 });
 test('Changing only detection baseline leaves local amplitude and onset unchanged for a shared peak',()=>{
  const rec=fixture({riseMs:35,drift:1.2});
- const low=main(rec,{baseline:-74}),high=main(rec,{baseline:-69});
+ const low=main(rec,{baseline:-74,detectionMode:0}),high=main(rec,{baseline:-69,detectionMode:0});
  assert.equal(low.event.peakIndex,high.event.peakIndex);
  assert.notEqual(low.event.startIndex,high.event.startIndex);
  assert.equal(low.event.baseline,high.event.baseline);assert.equal(low.event.amplitude,high.event.amplitude);

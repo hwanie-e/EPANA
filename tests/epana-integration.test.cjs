@@ -39,7 +39,8 @@ function setManualEJP(h,id,baseline){h.app.S.mode='ejp';h.app.S.selectedId=id;h.
 
 test('new analysis measures each EJP from its own baseline while the common baseline controls detection only',async()=>{
   const h=batch(),{app,element}=h;await app.importFiles([file('drifting.txt',{drift:true})]);
-  assert.equal(A.VERSION,'epana-1.0.0');assert.equal(app.S.settings.ejp.amplitudeMode,1);assert.equal(app.S.ejp.events.length,3);
+  element('ejp-detection-mode').value='0';app.analyze();
+  assert.equal(A.VERSION,'epana-1.1.0');assert.equal(app.S.settings.ejp.amplitudeMode,1);assert.equal(app.S.ejp.events.length,3);
   const before=clone(app.S.ejp.events),mini=clone(app.S.mini.events);
   assert.ok(Math.abs(before[0].baseline-before[2].baseline)>2,'Three distinct local baselines follow drift');
   for(const event of before){
@@ -75,7 +76,7 @@ test('EJP manual baseline remains isolated across recording switches and survive
   const h=batch(),{app}=h;await app.importFiles([file('A.txt',{drift:true}),file('B.txt',{offset:8})]);
   const [a,b]=app.B.records,event=clone(app.S.ejp.events[0]),mini=clone(app.S.mini.events);
   setManualEJP(h,event.id,event.baseline+.3);const modified=clone(currentEJP(app,event.id));
-  const session=save(h);assert.equal(session.format,'epana-review-session');assert.equal(session.engineVersion,'epana-1.0.0');
+  const session=save(h);assert.equal(session.format,'epana-review-session');assert.equal(session.engineVersion,A.VERSION);
   app.switchRecording(b.id);assert.equal(app.S.ejp.events.some(e=>e.baselineOverridden),false);
   app.switchRecording(a.id);assert.deepEqual(clone(currentEJP(app,event.id)),modified);
   app.analyze();assert.notEqual(currentEJP(app,event.id).baseline,modified.baseline);
@@ -107,15 +108,15 @@ test('summary, quantal content, event ABF mapping and bundle info use the manual
 test('historical Ephys sessions keep global-baseline amplitudes until explicit reanalysis chooses local EJP baselines',async()=>{
   for(const version of ['1.0.0','1.2.0','1.3.0']){
     const h=batch(),{app,element}=h;await app.importFiles([file('legacy.txt',{drift:true})]);
-    element('ejp-trigger').value=13.91;if(version==='1.0.0')element('mini-detector').value=1;app.analyze();
-    const fixed=A.analyzeEJP(app.S.recording,{...app.S.settings.ejp,amplitudeMode:0});
+    element('ejp-detection-mode').value='0';element('ejp-trigger').value=13.91;if(version==='1.0.0')element('mini-detector').value=1;app.analyze();
+    const fixed=A.analyzeEJP(app.S.recording,{...app.S.settings.ejp,detectionMode:0,amplitudeMode:0});
     app.S.ejp=fixed;app.S.settings.ejp={...fixed.settings};app.S.autoEJP=clone(fixed.events);
-    const legacy=save(h);legacy.format='ephys-review-session';legacy.engineVersion=version;delete legacy.settings.ejp.amplitudeMode;
+    const legacy=save(h);legacy.format='ephys-review-session';legacy.engineVersion=version;delete legacy.settings.ejp.amplitudeMode;delete legacy.settings.ejp.detectionMode;
     const localFields=['detectionBaseline','baselineMethod','onsetIndex','onsetTime','baselineStartIndex','baselineEndIndex','baselineStartTime','baselineEndTime','baselineNoise','baselineSlope'];
     for(const events of [legacy.events.ejp,legacy.automatic.ejp])for(const e of events)for(const key of localFields)delete e[key];
     if(version==='1.0.0')for(const key of ['detectorVersion','minRiseCoherence','minRiseSNR','minRiseContrast'])delete legacy.settings.mini[key];
     const oldAmplitudes=legacy.events.ejp.map(e=>e.amplitude),oldMini=clone(legacy.events.mini);
-    await app.loadSession(asFile(legacy));assert.equal(app.S.settings.ejp.amplitudeMode,0);assert.equal(app.S.settings.ejp.trigger,13.91);
+    await app.loadSession(asFile(legacy));assert.equal(app.S.settings.ejp.amplitudeMode,0);assert.equal(app.S.settings.ejp.detectionMode,0);assert.equal(app.S.settings.ejp.trigger,13.91);
     assert.deepEqual(Array.from(app.S.ejp.events,e=>e.amplitude),oldAmplitudes);assert.deepEqual(clone(app.S.mini.events),oldMini);
     app.analyze();assert.equal(app.S.settings.ejp.amplitudeMode,1);assert.equal(app.S.settings.ejp.trigger,13.91);
     assert.equal(app.S.ejp.events.length,oldAmplitudes.length);

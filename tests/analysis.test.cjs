@@ -52,7 +52,7 @@ test('legacy EJP mode preserves configured global baseline, incomplete tail hand
   }
   rec.voltage.fill(-30, Math.round(6.5 * rec.sampleRate));
   const original = rec.voltage.slice();
-  const result = A.analyzeEJP(rec, { baseline: -66, trigger: 3, expectedCount: 3, amplitudeMode:0 });
+  const result = A.analyzeEJP(rec, { baseline: -66, trigger: 3, expectedCount: 3, amplitudeMode:0, detectionMode:0 });
   assert.equal(result.events.length, 3);
   for (const e of result.events) {
     assert.equal(e.baseline, -66);
@@ -61,7 +61,7 @@ test('legacy EJP mode preserves configured global baseline, incomplete tail hand
   assert.ok(result.warnings.some(x => x.includes('미완료')));
   assert.equal(result.intervalErrors.length, 0);
   assert.deepEqual(rec.voltage, original);
-  const mismatch = A.analyzeEJP(rec, { baseline: -66, trigger: 3, expectedCount: 30 });
+  const mismatch = A.analyzeEJP(rec, { baseline: -66, trigger: 3, expectedCount: 30, detectionMode:0 });
   assert.equal(mismatch.events.length, 3);
   assert.ok(mismatch.warnings.some(x => x.includes('예상 30')));
 });
@@ -69,7 +69,7 @@ test('legacy EJP mode preserves configured global baseline, incomplete tail hand
 test('EJP ignores a crossing already in progress at the search start', () => {
   const rec = recording(2);
   rec.voltage.fill(-40, 0, 400);
-  const result = A.analyzeEJP(rec, { baseline: -67, trigger: 10, expectedCount: 1 });
+  const result = A.analyzeEJP(rec, { baseline: -67, trigger: 10, expectedCount: 1, detectionMode:0 });
   assert.equal(result.count, 0);
   assert.ok(result.warnings.some(x => x.includes('시작점')));
 });

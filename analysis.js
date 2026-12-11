@@ -5,7 +5,8 @@
  * EJP: symmetric normalized Gaussian FIR, sigma=sqrt(log(2))*fs/(2*pi*fc),
  * radius=ceil(3.5*sigma): 17 coefficients for fs=2000, fc=120 Hz. This is
  * a documented numerical approximation of Clampfit, not its proprietary binary.
- * Positive threshold crossings use the ONE configured detection baseline.
+ * Positive threshold crossings use a time-varying median baseline by default.
+ * detectionMode=0 preserves the configured fixed detection baseline.
  * New EJP amplitudes use an individual pre-rise baseline; amplitudeMode=0
  * preserves the historical global-baseline measurement for saved sessions.
  *
@@ -23,7 +24,7 @@
   if (root) root.EphysAnalysis = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 'epana-1.0.0';
+  const VERSION = 'epana-1.1.0';
   const MINI_DEFAULTS = Object.freeze({
     start: 3, end: 63, minAmplitude: 0.25,
     baselineLookbackMs: 25, baselineAverageMs: 4,
@@ -37,7 +38,7 @@
     baseline: -67.06, trigger: 5, cutoffHz: 120,
     expectedCount: 30, stimulusInterval: 2,
     pretriggerMs: 100, posttriggerMs: 600,
-    amplitudeMode: 1,
+    amplitudeMode: 1, detectionMode: 1,
   });
   function finite(v, name) {
     if (!Number.isFinite(v)) throw new Error(name + ' must be a finite number.');
@@ -103,7 +104,8 @@
     if (filtered.length !== n) throw new Error('EJP filtered signal length does not match the recording.');
     const peakIndex = event.peakIndex, peak = finite(filtered[peakIndex], 'EJP peak');
     const flags = (event.flags || []).filter(f => !/^ejp-(onset|baseline|overlap|nonpositive)/.test(f) && f !== 'manual-baseline');
-    const detectionBaseline = finite(settings.baseline, 'EJP detection baseline');
+    const detectionBaseline = settings.detectionMode === 1 && Number.isFinite(event.detectionBaseline)
+      ? event.detectionBaseline : finite(settings.baseline, 'EJP detection baseline');
     const out = {...event, peak, filteredPeak:peak, amplitudeSource:'filtered', detectionBaseline, flags,
       onsetIndex:null, onsetTime:null, baselineStartIndex:null, baselineEndIndex:null,
       baselineStartTime:null, baselineEndTime:null, baselineNoise:null, baselineSlope:null};
@@ -114,7 +116,7 @@
       return out;
     }
     if (settings.amplitudeMode === 0) {
-      out.baseline = detectionBaseline; out.amplitude = peak - detectionBaseline; out.baselineMethod = 'legacy-global';
+      out.baseline = settings.baseline; out.amplitude = peak - settings.baseline; out.baselineMethod = 'legacy-global';
       return out;
     }
     if(peakIndex===0)throw new Error('A local EJP baseline requires samples before the peak.');
@@ -209,6 +211,32 @@
     if(out.amplitude<=0){flags.push('ejp-nonpositive-local-amplitude');out.accepted=false;}
     return out;
   }
+  function trackEJPBaseline(filtered, fs, trigger) {
+    // Centered one-second medians resist brief positive responses. Evaluate
+    // every 50 ms and interpolate in source coordinates, independently of the
+    // requested search range, stimulus timing, count, or configured voltage.
+    // This offline estimate is for detection only; it never alters the trace
+    // or the pre-onset baseline used to measure event amplitudes.
+    const n=filtered.length, radius=Math.max(1,Math.round(.5*fs));
+    const step=Math.max(1,Math.round(.05*fs)), knots=[];
+    const addKnot=index=>{
+      const values=filtered.slice(Math.max(0,index-radius),Math.min(n,index+radius+1));
+      values.sort();
+      const middle=values.length>>1;
+      knots.push({index,baseline:values.length%2?values[middle]:(values[middle-1]+values[middle])/2});
+    };
+    for(let i=0;i<n;i+=step)addKnot(i);
+    if(knots[knots.length-1].index!==n-1)addKnot(n-1);
+    const baselineTrace=new Float64Array(n),rapidChanges=[];
+    for(let k=0;k<knots.length-1;k++){
+      const a=knots[k],b=knots[k+1],change=b.baseline-a.baseline;
+      if(Math.abs(change)>trigger)rapidChanges.push({startIndex:a.index,endIndex:b.index,change_mV:change});
+      for(let i=a.index;i<b.index;i++)baselineTrace[i]=a.baseline+change*(i-a.index)/(b.index-a.index);
+    }
+    baselineTrace[n-1]=knots[knots.length-1].baseline;
+    return {baselineTrace,diagnostics:{method:'centered-median-interpolated-v1',windowMs:1000,
+      stepMs:step/fs*1000,rapidChanges,edgeContext:'truncated-centered-window'}};
+  }
   function analyzeEJP(recording, options) {
     const info = recordingInfo(recording), { y, fs, dt, t0, n, end } = info;
     const settings = Object.assign({}, EJP_DEFAULTS, options || {});
@@ -216,21 +244,28 @@
     positive(settings.expectedCount, 'Expected EJP count'); positive(settings.stimulusInterval, 'Stimulus interval');
     positive(settings.pretriggerMs, 'Pretrigger', true); positive(settings.posttriggerMs, 'Posttrigger', true);
     if(settings.amplitudeMode!==0&&settings.amplitudeMode!==1)throw new Error('Unsupported EJP amplitude mode.');
+    if(settings.detectionMode!==0&&settings.detectionMode!==1)throw new Error('Unsupported EJP detection mode.');
     const start = settings.rangeStart == null ? t0 : finite(settings.rangeStart, 'EJP range start');
     const stop = settings.rangeEnd == null ? end : finite(settings.rangeEnd, 'EJP range end');
     if (start < t0 - dt / 10 || stop > end + dt / 10 || stop <= start) throw new Error('EJP search range lies outside the recording.');
     const first = clamp(Math.ceil((start - t0) * fs - 1e-7), 0, n - 1), last = clamp(Math.ceil((stop - t0) * fs - 1e-7), first + 1, n);
     const filtered = gaussianFilter(y, fs, settings.cutoffHz);
-    const threshold = settings.baseline + settings.trigger, warnings = [], events = [];
+    const tracking=settings.detectionMode===1?trackEJPBaseline(filtered,fs,settings.trigger):null;
+    const baselineTrace=tracking?.baselineTrace||null;
+    const threshold = baselineTrace?null:settings.baseline + settings.trigger, warnings = [], events = [];
+    const thresholdAt=i=>baselineTrace?baselineTrace[i]+settings.trigger:threshold;
+    if(tracking?.diagnostics.rapidChanges.some(change=>change.endIndex>=first&&change.startIndex<last))
+      warnings.push('Baseline이 급격히 변하는 구간이 있습니다. 추적 검출선 주변의 큰 전압 변화·artifact를 확인하고 필요하면 EJP 검색 구간을 지정하세요.');
+    if(baselineTrace&&n<fs)warnings.push('기록이 baseline 추적 창(1초)보다 짧습니다. 검출선과 이벤트를 직접 확인하세요.');
     let begun = null, peakIndex = null;
     // A crossing already underway at the search boundary has no observed start.
-    let armed = filtered[first] <= threshold;
+    let armed = filtered[first] <= thresholdAt(first);
     if (!armed) warnings.push('검색 구간 시작에 이미 threshold를 넘은 파형은 시작점이 없어 제외했습니다.');
     for (let i = first; i < last; i++) {
-      const above = filtered[i] > threshold;
+      const above = filtered[i] > thresholdAt(i);
       if (!armed) { if (!above) armed = true; continue; }
       if (begun == null && above) { begun = i; peakIndex = i; }
-      if (begun != null && filtered[i] > filtered[peakIndex]) peakIndex = i;
+      if (begun != null && above && filtered[i] > filtered[peakIndex]) peakIndex = i;
       if (begun != null && !above) {
         const flags = [], durationMs = (i - begun) * dt * 1000;
         if (durationMs < 2) flags.push('brief-transient-check-artifact');
@@ -241,6 +276,7 @@
           time: t0 + peakIndex * dt, peak: filtered[peakIndex], baseline: settings.baseline,
           amplitude: filtered[peakIndex] - settings.baseline, amplitudeSource: 'filtered',
           filteredPeak: filtered[peakIndex], filteredPeakIndex: peakIndex,
+          detectionBaseline: baselineTrace?baselineTrace[peakIndex]:settings.baseline,
           detectionTime: t0 + begun * dt, detectionPeakTime: t0 + peakIndex * dt,
           startTime: t0 + begun * dt, endTime: t0 + i * dt,
           startIndex: begun, endIndex: i, triggerTime: t0 + begun * dt,
@@ -265,8 +301,10 @@
     for(let i=0;i<events.length;i++)events[i]=measureEJP(recording,events[i],settings,{filtered});
     if(events.some(e=>e.flags.some(f=>['ejp-onset-ambiguous','ejp-onset-search-clipped','ejp-baseline-context-clipped','ejp-baseline-not-flat','ejp-nonpositive-local-amplitude'].includes(f))))warnings.push('일부 EJP의 시작점 또는 개별 baseline이 불확실합니다. 표시된 구간을 확인하고 필요하면 baseline을 직접 수정하세요.');
     return { events, filtered, mean: mean(events.filter(e=>e.accepted!==false).map(e => e.amplitude)), count: events.length,
-      warnings, settings, kernel: gaussianKernel(fs, settings.cutoffHz), threshold, intervalErrors,
-      version: VERSION, method: settings.amplitudeMode===0?'gaussian-positive-threshold-filtered-amplitude-global-baseline':'gaussian-positive-threshold-filtered-amplitude-local-onset-baseline' };
+      warnings, settings, kernel: gaussianKernel(fs, settings.cutoffHz), threshold, baselineTrace,
+      baselineTracking:tracking?.diagnostics||null, intervalErrors,
+      version: VERSION, method: settings.detectionMode===1?'gaussian-adaptive-threshold-filtered-amplitude-'+(settings.amplitudeMode===0?'global-baseline':'local-onset-baseline')
+        :settings.amplitudeMode===0?'gaussian-positive-threshold-filtered-amplitude-global-baseline':'gaussian-positive-threshold-filtered-amplitude-local-onset-baseline' };
   }
   function miniSettings(options) {
     const s = Object.assign({}, MINI_DEFAULTS, options || {});

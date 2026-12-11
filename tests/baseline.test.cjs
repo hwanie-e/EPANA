@@ -30,7 +30,7 @@ test('record-specific automatic baseline restores EJP detection at different res
     close(result.baseline, value);
     assert.equal(Analysis.analyzeEJP(rec, { baseline: result.baseline, trigger: 13.91 }).count, 30);
     assert.deepEqual(rec.voltage, before);
-    if (value === -90) assert.equal(Analysis.analyzeEJP(rec, { baseline: -67.06, trigger: 13.91 }).count, 0);
+    if (value === -90) assert.equal(Analysis.analyzeEJP(rec, { baseline: -67.06, trigger: 13.91, detectionMode:0 }).count, 0);
   }
 });
 

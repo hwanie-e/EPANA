@@ -5,7 +5,7 @@
   const S = {...emptyState(),busy:false};
   const B = {records:[],currentId:null,nextId:1,importing:false};
   const STATE_KEYS=Object.keys(emptyState());
-  const SETTING_IDS=['ejp-baseline','ejp-trigger','ejp-cutoff','ejp-start','ejp-end','mini-detector','mini-start','mini-end','mini-amplitude','mini-lookback','mini-baseline-average','mini-local','mini-decay','mini-fraction','mini-area','mini-shape','mini-radius'];
+  const SETTING_IDS=['ejp-detection-mode','ejp-baseline','ejp-trigger','ejp-cutoff','ejp-start','ejp-end','mini-detector','mini-start','mini-end','mini-amplitude','mini-lookback','mini-baseline-average','mini-local','mini-decay','mini-fraction','mini-area','mini-shape','mini-radius'];
   const DRAFT_IDS=[...SETTING_IDS,'event-filter','view-start','view-width','manual-time','baseline-value'];
   const fmt = (n, digits=4) => Number.isFinite(n) ? n.toFixed(digits) : '—';
   const copyEvents = items => items.map(e => ({...e,flags:Array.isArray(e.flags)?e.flags.slice():[]}));
@@ -95,7 +95,7 @@
   async function importFiles(files) {
     const selected=Array.from(files||[]);if(!selected.length)return;
     saveCurrentRecord();const originalId=B.currentId;
-    const draft=captureDraft(),importDraft={...draft,'ejp-start':'','ejp-end':'','mini-detector':'2','event-filter':'all','view-width':'5','view-start':draft['mini-start'],'manual-time':'','baseline-value':''};
+    const draft=captureDraft(),importDraft={...draft,'ejp-detection-mode':'1','ejp-start':'','ejp-end':'','mini-detector':'2','event-filter':'all','view-width':'5','view-start':draft['mini-start'],'manual-time':'','baseline-value':''};
     const added=[];let completed=0,failed=0;
     B.importing=true;$('batch-progress').hidden=false;updateButtons();
     try {
@@ -127,7 +127,8 @@
     finally { S.busy=false; $('status').classList.remove('busy'); renderEventList(); renderRecordingList(); updateButtons(); }
   }
   function settingsFromInputs() {
-    const ejp={baseline:numeric('ejp-baseline'),trigger:numeric('ejp-trigger'),cutoffHz:numeric('ejp-cutoff'),expectedCount:30,stimulusInterval:2,amplitudeMode:1};
+    const ejp={detectionMode:numeric('ejp-detection-mode'),baseline:numeric('ejp-baseline'),trigger:numeric('ejp-trigger'),cutoffHz:numeric('ejp-cutoff'),expectedCount:30,stimulusInterval:2,amplitudeMode:1};
+    if(![0,1].includes(ejp.detectionMode))throw new Error('지원하는 EJP 검출 방식을 선택하세요.');
     const hasStart=$('ejp-start').value.trim()!=='',hasEnd=$('ejp-end').value.trim()!=='';
     if(hasStart!==hasEnd)throw new Error('EJP 검색 시작과 끝을 함께 입력하거나 둘 다 비워 두세요.');
     if(hasStart){ejp.rangeStart=numeric('ejp-start');ejp.rangeEnd=numeric('ejp-end');if(ejp.rangeEnd<=ejp.rangeStart)throw new Error('EJP 검색 끝은 시작보다 뒤여야 합니다.');}
@@ -140,6 +141,7 @@
     return {ejp,mini};
   }
   function setInputs(settings) {
+    $('ejp-detection-mode').value=settings.ejp?.detectionMode===0?'0':'1';
     const map={baseline:'ejp-baseline',trigger:'ejp-trigger',cutoffHz:'ejp-cutoff'};
     for(const [key,id] of Object.entries(map)) if(Number.isFinite(settings.ejp?.[key])) $(id).value=settings.ejp[key];
     $('ejp-start').value=Number.isFinite(settings.ejp?.rangeStart)?settings.ejp.rangeStart:'';
@@ -177,7 +179,7 @@
     S.recording=normalizeRecording(recording); S.reference=reference; S.referenceName=referenceName;
     S.voltageOffsets={mini:0,ejp:0};
     S.fingerprint=fingerprint(S.recording); S.dirty=false; S.unsaved=false; S.undo=[]; S.audit=[]; S.ejp=null; S.mini=null; S.settings=null; S.autoMini=[]; S.autoEJP=[]; S.selectedId=null; S.selectedReference=null;
-    S.baselineEstimate=null;S.baselineOrigin='automatic';$('ejp-start').value='';$('ejp-end').value='';$('mini-detector').value='2';
+    S.baselineEstimate=null;S.baselineOrigin='automatic';$('ejp-detection-mode').value='1';$('ejp-start').value='';$('ejp-end').value='';$('mini-detector').value='2';
     estimateCurrentBaseline(false);
     $('recording-title').textContent=S.recording.name || '불러온 기록';
     $('file-info').textContent=`${S.recording.name}\n${S.recording.voltage.length.toLocaleString()} points · ${fmt(S.recording.sampleRate,0)} Hz · ${fmt(S.recording.duration,3)}초\n${continuityNote(S.recording)}`;
@@ -185,6 +187,10 @@
     clampView();renderAll();
   }
   function renderBaselineNote() {
+    if($('ejp-detection-mode').value==='1'){
+      $('ejp-baseline-note').textContent='검출선은 시간별 추적 baseline + Trigger Δ입니다. 고정 baseline 값은 파형 표시 기준으로 사용합니다. 방식 변경은 다시 분석할 때 적용됩니다.';
+      return;
+    }
     if(!S.recording){$('ejp-baseline-note').textContent='새 파일을 불러올 때마다 이 기록의 baseline을 자동으로 찾습니다.';return;}
     const current=Number($('ejp-baseline').value),estimate=S.baselineEstimate;
     if(estimate&&Math.abs(current-estimate.baseline)<1e-8&&S.baselineOrigin==='automatic'){
@@ -229,9 +235,11 @@
     $('export-mini-csv').disabled=!ready;
     $('export-ejp-abf').disabled=!ready||!accepted(S.ejp?.events||[]).length;
     $('run-analysis').disabled=!S.recording||blocked; $('export-abf').disabled=!S.recording||blocked;
-    $('auto-ejp-baseline').disabled=!S.recording||blocked;
     $('batch-abf').disabled=!B.records.length||blocked;
     for(const id of [...DRAFT_IDS,'recording-file','session-file','tab-mini','tab-ejp','apply-baseline'])$(id).disabled=blocked;
+    const adaptive=$('ejp-detection-mode').value==='1';
+    $('ejp-baseline').disabled=blocked||adaptive;
+    $('auto-ejp-baseline').disabled=!S.recording||blocked||adaptive;
     for (const button of $('recording-list').children) button.disabled = blocked;
     $('batch-summary').disabled=!B.records.length||blocked;
     $('add-at-time').disabled=!ready||S.mode!=='mini';
@@ -284,7 +292,7 @@
   }
   function renderWarnings() {
     const list=[...(S.recording?.warnings||[]),...(S.ejp?.warnings||[]),...(S.mini?.warnings||[])].map(w=>typeof w==='string'?w:JSON.stringify(w));
-    if(S.baselineOrigin==='automatic'&&S.baselineEstimate&&S.settings?.ejp.baseline===S.baselineEstimate.baseline)list.push(...S.baselineEstimate.warnings);
+    if(S.settings?.ejp.detectionMode===0&&S.baselineOrigin==='automatic'&&S.baselineEstimate&&S.settings.ejp.baseline===S.baselineEstimate.baseline)list.push(...S.baselineEstimate.warnings);
     if(S.settings?.ejp.amplitudeMode===0)list.push('이전 세션의 EJP 공통 baseline 계산 결과를 보존했습니다. 다시 분석하면 이벤트별 상승 시작 전압으로 진폭을 계산합니다.');
     if(S.ejp&&accepted(S.ejp.events).length!==30) list.push(`채택된 EJP는 ${accepted(S.ejp.events).length}개입니다. 기대한 30개와 다르므로 파형과 설정을 확인하세요.`);
     const below=S.mini?.events.filter(e=>e.accepted!==false&&e.amplitude<S.settings.mini.minAmplitude).length||0;if(below) list.push(`수동 검토로 채택된 이벤트 중 ${below}개는 최소 진폭 기준보다 작습니다. CSV와 세션에 이 상태가 그대로 저장됩니다.`);
@@ -396,7 +404,29 @@
     ctx.textAlign='left';ctx.fillText('mV',8,4);ctx.textAlign='right';ctx.fillText('s',w-3,h-bottom+8);
     ctx.save();ctx.beginPath();ctx.rect(left,top,pw,ph);ctx.clip();
     trace(ctx,data,first,last,x,y,pw,'#294a63');
-    if(S.mode==='ejp'&&S.settings){const detection=S.settings.ejp.baseline+S.settings.ejp.trigger;ctx.setLineDash([5,4]);ctx.strokeStyle='#94abae';ctx.beginPath();ctx.moveTo(left,y(detection));ctx.lineTo(w-right,y(detection));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#718e94';ctx.textAlign='right';ctx.textBaseline='bottom';if(y(detection)>top+14&&y(detection)<h-bottom)ctx.fillText('검출선',w-right-5,y(detection)-3);}
+    if (S.mode === 'ejp' && S.settings) {
+      const trigger = S.settings.ejp.trigger;
+      const baselineTrace = S.ejp?.baselineTrace;
+      let detection = S.settings.ejp.baseline + trigger;
+      ctx.setLineDash([5,4]);
+      ctx.strokeStyle = '#94abae';
+      if (baselineTrace) {
+        trace(ctx, baselineTrace, first, last, x, value => y(value + trigger), pw, '#94abae');
+        detection = baselineTrace[last] + trigger;
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(left,y(detection));
+        ctx.lineTo(w-right,y(detection));
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#718e94';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      if (y(detection)>top+14 && y(detection)<h-bottom) {
+        ctx.fillText(baselineTrace?'추적 검출선':'고정 검출선',w-right-5,y(detection)-3);
+      }
+    }
     if(selected&&selected.time>=start&&selected.time<=end){ctx.setLineDash([4,3]);ctx.strokeStyle='#b1a369';ctx.beginPath();ctx.moveTo(left,y(selected.baseline));ctx.lineTo(w-right,y(selected.baseline));ctx.stroke();ctx.setLineDash([]);if(Number.isFinite(selected.baselineStartIndex)&&Number.isFinite(selected.baselineEndIndex)&&!selected.baselineOverridden){ctx.fillStyle='rgba(213,180,82,.17)';const bs=S.recording.startTime+selected.baselineStartIndex*S.recording.dt,be=S.recording.startTime+selected.baselineEndIndex*S.recording.dt;ctx.fillRect(x(bs),top,x(be)-x(bs),ph);}}
     if(S.mode==='ejp'&&Number.isFinite(selected?.onsetTime)&&selected.onsetTime>=start&&selected.onsetTime<=end){const px=x(selected.onsetTime);ctx.setLineDash([3,3]);ctx.strokeStyle='#458ac0';ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,h-bottom);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#3275a9';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('상승 시작',Math.min(px+4,w-right-55),top+4);}
     for(const e of currentEvents()) {if(e.time<start||e.time>end)continue;const px=x(e.time),py=y(S.mode==='ejp'?data[eventIndex(e)]:peakValue(e));ctx.fillStyle=e.accepted===false?'#bd4855':'#087f88';ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1.4;if(e.accepted===false){ctx.beginPath();ctx.moveTo(px-4,py-5);ctx.lineTo(px+4,py+3);ctx.moveTo(px-4,py+3);ctx.lineTo(px+4,py-5);ctx.stroke();}else{ctx.beginPath();ctx.arc(px,py-2,String(e.id)===String(S.selectedId)?5:3.1,0,Math.PI*2);ctx.fill();}if(String(e.id)===String(S.selectedId)){ctx.strokeStyle='#59b6ba';ctx.beginPath();ctx.arc(px,py-2,8,0,Math.PI*2);ctx.stroke();}}
@@ -470,7 +500,7 @@
   const stem=()=>outputStem(S.recording);
   function csvCell(value) {let s=value===null||value===undefined?'':String(value);if(/^[=+@]/.test(s)||(/^-/.test(s)&&!Number.isFinite(Number(s))))s="'"+s;return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
   function csv(rows) {return '\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');}
-  function exportSummary() {const m=EphysAnalysis.summarize(S.ejp.events,S.mini.events,S.settings.mini.end-S.settings.mini.start);const rows=[['Recording','EJP (mV)','mEJP (mV)','mEJP freq (Hz)','EJP/mEJP (Quantal content)','EJP count','mEJP count','mEJP start (s)','mEJP end (s)','mEJP duration (s)','EJP detection baseline (mV)','EJP trigger delta (mV)','EJP Gaussian cutoff (Hz)','mEJP minimum amplitude (mV)','Review changed','Source fingerprint','Settings JSON'],[S.recording.name,m.ejp,m.mejp,m.frequency,m.quantalContent,m.ejpCount,m.miniCount,S.settings.mini.start,S.settings.mini.end,S.settings.mini.end-S.settings.mini.start,S.settings.ejp.baseline,S.settings.ejp.trigger,S.settings.ejp.cutoffHz,S.settings.mini.minAmplitude,S.dirty,S.fingerprint,JSON.stringify(S.settings)]];download(`${stem()}_summary.csv`,csv(rows),'text/csv;charset=utf-8');message('현재 채택 결과의 요약 CSV를 저장했습니다.');}
+  function exportSummary() {const m=EphysAnalysis.summarize(S.ejp.events,S.mini.events,S.settings.mini.end-S.settings.mini.start);const rows=[['Recording','EJP (mV)','mEJP (mV)','mEJP freq (Hz)','EJP/mEJP (Quantal content)','EJP count','mEJP count','mEJP start (s)','mEJP end (s)','mEJP duration (s)','EJP detection baseline (mV)','EJP trigger delta (mV)','EJP Gaussian cutoff (Hz)','mEJP minimum amplitude (mV)','Review changed','Source fingerprint','Settings JSON'],[S.recording.name,m.ejp,m.mejp,m.frequency,m.quantalContent,m.ejpCount,m.miniCount,S.settings.mini.start,S.settings.mini.end,S.settings.mini.end-S.settings.mini.start,S.settings.ejp.detectionMode===1?'':S.settings.ejp.baseline,S.settings.ejp.trigger,S.settings.ejp.cutoffHz,S.settings.mini.minAmplitude,S.dirty,S.fingerprint,JSON.stringify(S.settings)]];download(`${stem()}_summary.csv`,csv(rows),'text/csv;charset=utf-8');message('현재 채택 결과의 요약 CSV를 저장했습니다.');}
   function exportBatchSummary() {
     if(S.busy||B.importing||!B.records.length)return;
     saveCurrentRecord();
@@ -479,7 +509,7 @@
       const state=entry.state,settings=state?.settings,valid=entry.stage==='ready'&&state?.ejp&&state?.mini&&settings;
       const metrics=valid?EphysAnalysis.summarize(state.ejp.events,state.mini.events,settings.mini.end-settings.mini.start):{};
       const sourceTimeUnit=state?.recording?.timeUnit||(/^ABF/i.test(state?.recording?.sourceFormat||'')?'ABF metadata':entry.importTimeUnit);
-      rows.push([entry.name,metrics.ejp,metrics.mejp,metrics.frequency,metrics.quantalContent,metrics.ejpCount,metrics.miniCount,settings?.mini.start,settings?.mini.end,settings?settings.mini.end-settings.mini.start:null,settings?.ejp.baseline,settings?.ejp.trigger,settings?.ejp.cutoffHz,settings?.mini.minAmplitude,!!state?.dirty,state?.fingerprint,settings?JSON.stringify(settings):'',entry.stage,entry.error||'',sourceTimeUnit]);
+      rows.push([entry.name,metrics.ejp,metrics.mejp,metrics.frequency,metrics.quantalContent,metrics.ejpCount,metrics.miniCount,settings?.mini.start,settings?.mini.end,settings?settings.mini.end-settings.mini.start:null,settings?.ejp.detectionMode===1?'':settings?.ejp.baseline,settings?.ejp.trigger,settings?.ejp.cutoffHz,settings?.mini.minAmplitude,!!state?.dirty,state?.fingerprint,settings?JSON.stringify(settings):'',entry.stage,entry.error||'',sourceTimeUnit]);
     }
     download('EPANA_all_recordings_summary.csv',csv(rows),'text/csv;charset=utf-8');
     message(`전체 ${B.records.length}개 기록의 요약 CSV를 저장했습니다. 실패한 파일도 빈 결과와 오류 내용으로 포함했습니다.`);
@@ -535,7 +565,7 @@
         if(ready)entries.push({name:folder+base+'_analysis_info.json',data:JSON.stringify({recording:item.name,engineVersion:EphysAnalysis.VERSION,sourceContinuity:state.recording.continuity||null,settings:state.settings,summary:EphysAnalysis.summarize(state.ejp.events,state.mini.events,state.settings.mini.end-state.settings.mini.start),reviewChanged:state.dirty,sourceFingerprint:state.fingerprint,warnings:[...(state.recording.warnings||[]),...(state.ejp.warnings||[]),...(state.mini.warnings||[])]},null,2)});
       }
       entries.push({name:'manifest.csv',data:csv(rows)});
-      entries.push({name:'README.txt',data:'EPANA v1.1 분석 파일 묶음\r\n\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n샘플별 폴더\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\n기본 EJP 검출선은 baseline+5 mV입니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
+      entries.push({name:'README.txt',data:'EPANA v1.1 분석 파일 묶음\r\n\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n샘플별 폴더\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\nEJP 검출선은 선택한 방식의 baseline+Trigger Δ입니다. 기본 추적 방식은 시간별 baseline을 사용합니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
       download(archiveName,EphysZip.pack(entries),'application/zip');
       message(`분석 파일 ZIP 저장 · 주요 출력 ${saved}개, 생성 불가 ${missing}개. 샘플별 폴더와 manifest.csv를 확인하세요.`);
     });
@@ -586,7 +616,8 @@
     if(!['ephys-review-session','epana-review-session'].includes(session.format)||session.version!==1)throw new Error('지원하는 EPANA 검토 세션 파일이 아닙니다.');
     const legacy=session.engineVersion==='1.0.0';
     const priorEngine=['1.0.0','1.2.0','1.3.0'].includes(session.engineVersion);
-    if(!priorEngine&&session.engineVersion!==EphysAnalysis.VERSION)throw new Error('지원하지 않는 세션 분석 버전입니다. 이 세션을 만든 프로그램 버전으로 여세요.');
+    const fixedDetectionSession=priorEngine||session.engineVersion==='epana-1.0.0';
+    if(!fixedDetectionSession&&session.engineVersion!==EphysAnalysis.VERSION)throw new Error('지원하지 않는 세션 분석 버전입니다. 이 세션을 만든 프로그램 버전으로 여세요.');
     if(session.recording?.fingerprint!==S.fingerprint||session.recording.points!==S.recording.voltage.length||session.recording.sampleRate!==S.recording.sampleRate)throw new Error('세션의 원본 기록과 현재 파일이 일치하지 않습니다. 세션을 저장할 때 사용한 같은 파일을 선택하세요.');
     if(!confirmDiscard())return;
     // Stage validation before replacing the current review so a corrupt session cannot discard it.
@@ -599,13 +630,17 @@
       for(const [kind,defaults] of [['ejp',EphysAnalysis.EJP_DEFAULTS],['mini',EphysAnalysis.MINI_DEFAULTS]])for(const key of Object.keys(defaults)){
         if(legacy&&kind==='mini'&&newMiniKeys.includes(key))continue;
         if(priorEngine&&kind==='ejp'&&key==='amplitudeMode')continue;
+        if(fixedDetectionSession&&kind==='ejp'&&key==='detectionMode')continue;
         if(!Number.isFinite(session.settings[kind][key]))throw new Error('세션의 전체 분석 설정이 누락되었거나 올바르지 않습니다.');
       }
       if(legacy)session.settings.mini={...EphysAnalysis.MINI_DEFAULTS,...session.settings.mini,detectorVersion:1};
       if(priorEngine)session.settings.ejp={...session.settings.ejp,amplitudeMode:0};
+      if(fixedDetectionSession)session.settings.ejp={...session.settings.ejp,detectionMode:0};
+      if(![0,1].includes(session.settings.ejp.detectionMode))throw new Error('세션의 EJP 검출 방식이 올바르지 않습니다.');
       if(![1,2].includes(session.settings.mini.detectorVersion))throw new Error('세션의 mEJP 검출 방식이 올바르지 않습니다.');
       setInputs(session.settings);const visible=settingsFromInputs();settings={ejp:{...session.settings.ejp,...visible.ejp},mini:{...session.settings.mini,...visible.mini}};
       settings.ejp.amplitudeMode=session.settings.ejp.amplitudeMode;
+      settings.ejp.detectionMode=session.settings.ejp.detectionMode;
       stagedEJP=EphysAnalysis.analyzeEJP(S.recording,settings.ejp);stagedMini=EphysAnalysis.analyzeMini(S.recording,settings.mini);settings={ejp:{...stagedEJP.settings},mini:{...stagedMini.settings}};S.settings=settings;
       ejpEvents=validateSessionEvents(session.events?.ejp,'ejp',stagedEJP);miniEvents=validateSessionEvents(session.events?.mini,'mini',stagedMini);autoEJP=validateSessionEvents(session.automatic?.ejp,'ejp',stagedEJP);autoMini=validateSessionEvents(session.automatic?.mini,'mini',stagedMini);
       if(!session.reference||typeof session.reference.name!=='string'||!Array.isArray(session.reference.events)||session.reference.events.length>200000)throw new Error('세션의 수동 참조 정보가 올바르지 않습니다.');
@@ -625,12 +660,13 @@
       if(typeof session.reviewChanged!=='boolean')throw new Error('세션의 검토 상태가 올바르지 않습니다.');
     }catch(err){S.settings=previousSettings;for(const [id,value] of Object.entries(rawInputs))$(id).value=value;updateDuration();throw err;}
     S.settings=settings;S.ejp=stagedEJP;S.mini=stagedMini;S.ejp.events=ejpEvents;S.mini.events=miniEvents;S.autoEJP=autoEJP;S.autoMini=autoMini;
-    S.reference=stagedReference;S.referenceName=stagedReferenceName;S.audit=stagedAudit;S.dirty=session.reviewChanged;S.unsaved=false;S.undo=[];S.selectedId=currentEvents()[0]?.id||null;S.selectedReference=null;S.baselineEstimate=null;S.baselineOrigin='session';const entry=activeEntry();if(entry){entry.stage='ready';entry.error='';}saveCurrentRecord();renderAll();renderBaselineNote();message(priorEngine?'이전 검토 세션의 이벤트와 계산값을 복원했습니다. 다시 분석하면 EJP 진폭을 이벤트별 baseline으로 계산합니다.':'원본 일치를 확인하고 EPANA 검토 세션을 복원했습니다.');
+    S.reference=stagedReference;S.referenceName=stagedReferenceName;S.audit=stagedAudit;S.dirty=session.reviewChanged;S.unsaved=false;S.undo=[];S.selectedId=currentEvents()[0]?.id||null;S.selectedReference=null;S.baselineEstimate=null;S.baselineOrigin='session';const entry=activeEntry();if(entry){entry.stage='ready';entry.error='';}saveCurrentRecord();renderAll();renderBaselineNote();message(fixedDetectionSession?'이전 세션의 이벤트와 고정 baseline 검출 설정을 복원했습니다. 추적 검출을 사용하려면 방식을 바꾸고 다시 분석하세요.':'원본 일치를 확인하고 EPANA 검토 세션을 복원했습니다.');
   }
   $('recording-file').addEventListener('change',ev=>{const files=Array.from(ev.target.files||[]);ev.target.value='';if(!files.length||S.busy||B.importing)return;busy(`${files.length}개 기록을 차례로 분석하고 있습니다…`,()=>importFiles(files));});
   $('run-analysis').addEventListener('click',()=>{if(!S.recording||!confirmDiscard())return;busy('설정에 따라 이벤트를 다시 분석하고 있습니다…',analyze);});
   $('auto-ejp-baseline').addEventListener('click',()=>{if(S.recording&&!S.busy&&!B.importing)busy('이 파일의 EJP baseline을 찾고 있습니다…',()=>estimateCurrentBaseline());});
   $('ejp-baseline').addEventListener('input',()=>{S.baselineOrigin='manual';renderBaselineNote();});
+  $('ejp-detection-mode').addEventListener('change',()=>{renderBaselineNote();updateButtons();});
   $('session-file').addEventListener('change',ev=>{const file=ev.target.files[0];if(file)busy('검토 세션을 확인하고 있습니다…',()=>loadSession(file));ev.target.value='';});
   $('mini-start').addEventListener('change',()=>{const start=Number($('mini-start').value);if(Number.isFinite(start))$('mini-end').value=start+60;updateDuration();});$('mini-end').addEventListener('input',updateDuration);
   $('tab-mini').addEventListener('click',()=>{if(!S.busy&&!B.importing)setMode('mini');});$('tab-ejp').addEventListener('click',()=>{if(!S.busy&&!B.importing)setMode('ejp');});

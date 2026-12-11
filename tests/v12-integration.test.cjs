@@ -182,6 +182,7 @@ test('each imported recording gets its own automatic baseline, and manual overri
   const [a, b] = app.B.records;
   assert.ok(Math.abs(app.S.settings.ejp.baseline - (-45.06)) <= .02);
   assert.equal(app.S.ejp.events.length, 3);
+  element('ejp-detection-mode').value = '0';
   element('ejp-baseline').value = '-44.5'; app.analyze();
   const manualAmplitude = app.S.ejp.events[0].amplitude;
   app.switchRecording(b.id);
@@ -207,6 +208,7 @@ test('estimating detection baseline stages the input and leaves local EJP amplit
   const h = batchHarness(), {app, element} = h;
   await app.importFiles([txtFile('재추정.txt'), txtFile('유지.txt', {offset:15})]);
   const [a, b] = app.B.records;
+  element('ejp-detection-mode').value = '0';
   element('ejp-baseline').value = '-64.06'; app.analyze();
   const oldAmplitude = app.S.ejp.events[0].amplitude;
   app.estimateCurrentBaseline();
