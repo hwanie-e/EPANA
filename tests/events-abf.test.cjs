@@ -28,6 +28,12 @@ function validateSweepData(result,filtered){
   });
   return read;
 }
+function withoutCreationTime(buffer){
+  const bytes=Buffer.from(new Uint8Array(buffer));
+  // ABF creation date, second and millisecond fields vary between exports.
+  bytes.fill(0,20,28);bytes.fill(0,366,368);
+  return bytes;
+}
 test('Accepted EJP sweeps sort chronologically and preserve filtered samples plus baseline mapping',()=>{
   const {recording,filtered,events}=fixture();
   const rawBefore=recording.voltage.slice(),filteredBefore=filtered.slice(),eventsBefore=JSON.stringify(events);
@@ -47,6 +53,55 @@ test('Fixed sweeps extend with actual data and shift left at end without croppin
   assert.equal(v.getInt16(8,true),2);assert.equal(v.getInt32(16,true),3);assert.equal(v.getInt32(138,true),40);
   assert.equal(v.getInt32(96,true),3);assert.equal(v.getFloat32(130,true),0);
   result.sweeps.forEach((s,i)=>{assert.equal(v.getInt32(sync+8*i,true),s.sourceStartIndex);assert.equal(v.getInt32(sync+8*i+4,true),40);assert.equal(s.sourceStartTime_s,7+s.sourceStartIndex*.001);});
+});
+test('An exclusive source boundary keeps equal-length extensions before electrode removal',()=>{
+  const {recording,filtered,events}=fixture(),limit=110;
+  const selected=[events[2],events[3]],before=filtered.slice(),eventSnapshot=JSON.stringify(selected);
+  const unrestricted=io.writeEventABF(recording,filtered,selected);
+  assert.equal(unrestricted.sweeps[1].sourceEndIndex,120,'The original extension would reach beyond removal.');
+  const result=io.writeEventABF(recording,filtered,selected,{endExclusiveIndex:limit});
+  validateSweepData(result,filtered);
+  assert.deepEqual(result.sweeps.map(s=>[s.sourceStartIndex,s.sourceEndIndex,s.extensionBeforeSamples,s.extensionAfterSamples]),[[10,50,0,0],[70,110,10,0]]);
+  for(const sweep of result.sweeps){
+    assert.ok(sweep.sourceStartIndex>=0&&sweep.sourceEndIndex<=limit);
+    assert.ok(sweep.sourceStartIndex<=sweep.requiredStartIndex&&sweep.sourceEndIndex>=sweep.requiredEndIndex);
+  }
+  const header=new DataView(result.buffer),sync=header.getInt32(92,true)*512;
+  result.sweeps.forEach((s,i)=>{
+    assert.equal(header.getInt32(sync+8*i,true),s.sourceStartIndex);
+    assert.equal(header.getInt32(sync+8*i+4,true),s.validSamples);
+    assert.ok(s.sourceStartIndex+s.validSamples<=limit);
+  });
+  assert.equal(result.metadata.sourceSamples,recording.voltage.length);
+  assert.equal(result.metadata.endExclusiveIndex,limit);
+  assert.equal(result.metadata.endTimeExclusive_s,recording.startTime+limit*recording.dt);
+  const changedTail=filtered.slice();changedTail.fill(900,limit);
+  const unaffected=io.writeEventABF(recording,changedTail,selected,{endExclusiveIndex:limit});
+  assert.deepEqual(withoutCreationTime(unaffected.buffer),withoutCreationTime(result.buffer),'Excluded tail cannot affect exported samples or quantization.');
+  assert.deepEqual(filtered,before);assert.equal(JSON.stringify(selected),eventSnapshot);
+});
+test('Source boundary validation rejects invalid limits or requested windows crossing it',()=>{
+  const {recording,filtered,events}=fixture(),event=events[2];
+  for(const limit of [null,0,-1,1.5,201,NaN,Infinity,'110',true]) {
+    assert.throws(()=>io.writeEventABF(recording,filtered,[event],{endExclusiveIndex:limit}),/출력 끝 경계/);
+  }
+  assert.throws(()=>io.writeEventABF(recording,filtered,[event],{endExclusiveIndex:49}),/출력 끝 경계/);
+  const exact=io.writeEventABF(recording,filtered,[{...event,traceStartIndex:0}],{endExclusiveIndex:50});
+  validateSweepData(exact,filtered);
+  assert.equal(exact.sweeps[0].sourceStartIndex,0);assert.equal(exact.sweeps[0].sourceEndIndex,50);
+  const onlyAccepted=io.writeEventABF(recording,filtered,[event,{...events[0],accepted:false}],{endExclusiveIndex:50});
+  assert.equal(onlyAccepted.metadata.excludedCount,1,'Excluded events after the boundary do not block export.');
+});
+test('Omitting the optional source boundary preserves original output and a full-length limit preserves samples',()=>{
+  const {recording,filtered,events}=fixture();
+  const original=io.writeEventABF(recording,filtered,events);
+  const omitted=io.writeEventABF(recording,filtered,events,{endExclusiveIndex:undefined});
+  const full=io.writeEventABF(recording,filtered,events,{endExclusiveIndex:recording.voltage.length});
+  assert.deepEqual(omitted.metadata,original.metadata);assert.deepEqual(omitted.sweeps,original.sweeps);
+  assert.deepEqual(withoutCreationTime(omitted.buffer),withoutCreationTime(original.buffer));
+  assert.deepEqual(withoutCreationTime(full.buffer),withoutCreationTime(original.buffer));
+  assert.deepEqual(full.sweeps,original.sweeps);
+  assert.equal(Object.hasOwn(original.metadata,'endExclusiveIndex'),false);
 });
 test('Single sweep and start-boundary windows remain episodic real data',()=>{
   const {recording,filtered,events}=fixture();
@@ -77,6 +132,7 @@ test('Raw continuous ABF export remains unfiltered and unchanged after event exp
   const raw={...recording,startTime:0,time:Float64Array.from({length:200},(_,i)=>i*.001)};
   const before=io.parseABF(io.writeABF(raw));
   io.writeEventABF(recording,filtered,events);
+  io.writeEventABF(recording,filtered,events.filter(e=>e.traceEndIndex<=110),{endExclusiveIndex:110});
   const after=io.parseABF(io.writeABF(raw));
   assert.equal(after.isContinuous,true);assert.deepEqual(after.voltage,before.voltage);
   for(let i=0;i<200;i++) assert.ok(Math.abs(after.voltage[i]-raw.voltage[i])<=after.quantizationStep/2+1e-12);

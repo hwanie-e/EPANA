@@ -68,7 +68,7 @@ test('adaptive sessions preserve tracked detection baselines and reject missing 
   const h = harness();
   const {app, element} = h;
   const session = save(h);
-  assert.equal(session.engineVersion, 'epana-1.1.0');
+  assert.equal(session.engineVersion, 'epana-1.2.0');
   assert.equal(session.settings.ejp.detectionMode, 1);
   for (const event of session.events.ejp) {
     assert.ok(Number.isFinite(event.detectionBaseline));

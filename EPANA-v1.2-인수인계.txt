@@ -1,4 +1,4 @@
-EPANA v1.1 — baseline 추적 검출과 파형 검토
+EPANA v1.2 — 전극 이탈 자동 제외와 파형 검토
 최초 EPANA 배포 2026-12-07
 
 실행
@@ -7,7 +7,7 @@ EPANA.html 하나로 실행되며, 소스·검증·설명서도 ZIP에 함께 �
 기존 Ephys Review가 EPANA로 이름을 바꿨습니다.
 다른 컴퓨터에서 이어서 분석하려면 초(s) 단위 원본 TXT와 저장한 *_review.json도 옮기세요.
 
-v1.1의 화면과 조작
+v1.2의 화면과 조작
 1. 파일 불러오기 버튼으로 초(s) 단위 원본 TXT를 여러 개 불러옵니다.
 2. 왼쪽 파일 목록을 클릭해 기록을 전환합니다. 파일별 검토 내용과 표시 구간을 보관합니다.
 3. 파형의 기본 시간 표시 범위는 5초입니다. 좌우 버튼과 화살표 키는 표시 길이만큼 이동합니다.
@@ -40,6 +40,16 @@ v1.1의 화면과 조작
 폭이 넓거나 감쇠가 긴 EJP가 추적 baseline을 올리면 검출선에 가까운 반응이 빠질 수 있습니다.
 이런 peak는 원본 파형을 확인하고 고정 baseline 방식의 결과와도 비교합니다.
 진폭은 각 EJP의 상승 시작 전 baseline에서 필터 후 peak까지 측정합니다.
+
+v1.2 전극 이탈 구간 자동 제외
+새 EJP 분석에서는 이전 전압보다 30 mV 이상 빠르게 상승해 -20 mV 이상에서
+0.5초 이상 유지되고, 기록 끝까지 이전 baseline으로 지속적으로 회복하지 않는 구간을 찾습니다.
+전극 이탈로 추정한 상승 시작점부터 기록 끝까지 EJP 검색과 EJP Event ABF 파형에서 제외합니다.
+EJP 확인에서 회색으로 표시한 제외 구간과 경고에 나온 추정 시점을 함께 확인하세요.
+상승이 100 ms보다 느리거나 이후 기록이 0.5초 미만이면 놓칠 수 있습니다.
+이 경우 EJP 검색 구간을 지정하고 다시 분석하세요. 상세 기준은 README.md에 있습니다.
+원본 ABF는 보존된 연속 기록 전체를 출력하며, mEJP 분석·측정은 기존 설정을 그대로 사용합니다.
+이전 세션은 저장된 결과를 유지하고 설정으로 다시 분석할 때 자동 제외를 적용합니다.
 
 최초 배포의 분석 기능 변경
 1. EJP 검출과 진폭 측정 baseline을 분리했습니다.
@@ -99,9 +109,10 @@ EJP 파형길이를 맞출때 실제 원본샘플로 연장합니다. 임의padd
 이전 세션을 열면 당시 공통baseline 진폭(amplitudeMode0)을 보존했다는 안내가 나옵니다.
 명시적으로 다시 분석하면 이벤트별baseline(amplitudeMode1)을 사용합니다.
 재분석은 수동검토를 초기화하므로 이전 검토세션을 먼저 저장하세요.
-현재 세션format=epana-review-session,engineVersion=epana-1.1.0입니다.
+현재 세션format=epana-review-session,engineVersion=epana-1.2.0입니다.
 기존 Ephys Review 및 epana-1.0.0 세션은 저장된 이벤트와 고정 baseline 검출 방식으로 복원합니다.
 추적 검출로 바꾸려면 Baseline 변화 추적을 선택하고 설정으로 다시 분석을 누릅니다.
+epana-1.1.0 세션도 저장된 검출 방식과 결과를 보존하며, 재분석 전에는 전극 이탈 자동 제외를 적용하지 않습니다.
 파일명도 세션의 원본일치 확인에 사용됩니다. 예전_prefix이름 세션에는 당시 파일을 사용하세요.
 
 최초 배포 당시 검증과 한계
@@ -113,7 +124,7 @@ validation/epana-browser-report.json은 실제화면·저장파일 검사 결과
 과거v1.x검증보고서는 이전알고리즘의 이력입니다. EPANA기본값 결과와 혼용하지 마세요.
 
 개발 인수인계
-analysis.js: EJP detectionMode1(시간별 baseline 추적)/0(고정),amplitudeMode1(local)/0(legacy),measureEJP수동override
+analysis.js: EJP 전극 이탈 자동 제외,detectionMode1(시간별 baseline 추적)/0(고정),amplitudeMode1(local)/0(legacy),measureEJP수동override
 io.js: TXT first-contiguous-prefix,continuity메타데이터,원본/이벤트ABF
 app.js: EJP수동baseline/mEJP baseline드래그/undo/세션호환,검출선/onset/창표시,종류별ZIP출력
 baseline.js: 기록별검출baseline추정. zip.js: 로컬ZIP생성

@@ -126,7 +126,7 @@
     finally { S.busy=false; $('status').classList.remove('busy'); renderEventList(); renderRecordingList(); updateButtons(); }
   }
   function settingsFromInputs() {
-    const ejp={detectionMode:numeric('ejp-detection-mode'),baseline:numeric('ejp-baseline'),trigger:numeric('ejp-trigger'),cutoffHz:numeric('ejp-cutoff'),expectedCount:30,stimulusInterval:2,amplitudeMode:1};
+    const ejp={detectionMode:numeric('ejp-detection-mode'),baseline:numeric('ejp-baseline'),trigger:numeric('ejp-trigger'),cutoffHz:numeric('ejp-cutoff'),expectedCount:30,stimulusInterval:2,amplitudeMode:1,excludeElectrodeRemoval:1};
     if(![0,1].includes(ejp.detectionMode))throw new Error('지원하는 EJP 검출 방식을 선택하세요.');
     const hasStart=$('ejp-start').value.trim()!=='',hasEnd=$('ejp-end').value.trim()!=='';
     if(hasStart!==hasEnd)throw new Error('EJP 검색 시작과 끝을 함께 입력하거나 둘 다 비워 두세요.');
@@ -289,6 +289,7 @@
     const list=[...(S.recording?.warnings||[]),...(S.ejp?.warnings||[]),...(S.mini?.warnings||[])].map(w=>typeof w==='string'?w:JSON.stringify(w));
     if(S.settings?.ejp.detectionMode===0&&S.baselineOrigin==='automatic'&&S.baselineEstimate&&S.settings.ejp.baseline===S.baselineEstimate.baseline)list.push(...S.baselineEstimate.warnings);
     if(S.settings?.ejp.amplitudeMode===0)list.push('이전 세션의 EJP 공통 baseline 계산 결과를 보존했습니다. 다시 분석하면 이벤트별 상승 시작 전압으로 진폭을 계산합니다.');
+    if(S.settings?.ejp.excludeElectrodeRemoval===0)list.push('이전 세션의 EJP 검토 결과를 보존했습니다. 다시 분석하면 전극 제거 추정 구간을 자동으로 제외합니다.');
     if(S.ejp&&accepted(S.ejp.events).length!==30) list.push(`채택된 EJP는 ${accepted(S.ejp.events).length}개입니다. 기대한 30개와 다르므로 파형과 설정을 확인하세요.`);
     const below=S.mini?.events.filter(e=>e.accepted!==false&&e.amplitude<S.settings.mini.minAmplitude).length||0;if(below) list.push(`수동 검토로 채택된 이벤트 중 ${below}개는 최소 진폭 기준보다 작습니다. CSV와 세션에 이 상태가 그대로 저장됩니다.`);
     $('warnings-card').hidden=!list.length; $('warnings').replaceChildren();for(const w of [...new Set(list)]) { const li=document.createElement('li');li.textContent=w;$('warnings').append(li); }
@@ -409,27 +410,39 @@
     ctx.textAlign='left';ctx.fillText('mV',8,4);ctx.textAlign='right';ctx.fillText('s',w-3,h-bottom+8);
     ctx.save();ctx.beginPath();ctx.rect(left,top,pw,ph);ctx.clip();
     trace(ctx,data,first,last,x,y,pw,'#294a63');
-    if (S.mode === 'ejp' && S.settings) {
+    const removal = S.mode === 'ejp' ? S.ejp?.electrodeRemoval : null;
+    if (removal && removal.time < end) {
+      const edge = Math.max(left, x(removal.time));
+      ctx.fillStyle = 'rgba(110, 128, 146, 0.12)';
+      ctx.fillRect(edge, top, w-right-edge, ph);
+      if (w-right-edge > 148) {
+        ctx.fillStyle = '#52667a';
+        ctx.fillText('전극 제거 추정 · EJP 제외', w-right-6, top+5);
+      }
+    }
+    const detectionLast = removal ? Math.min(last, removal.index-1) : last;
+    if (S.mode === 'ejp' && S.settings && first <= detectionLast) {
       const trigger = S.settings.ejp.trigger;
       const baselineTrace = S.ejp?.baselineTrace;
+      const lineEnd = detectionLast < last ? x(removal.time) : w-right;
       let detection = S.settings.ejp.baseline + trigger;
       ctx.setLineDash([5,4]);
       ctx.strokeStyle = '#94abae';
       if (baselineTrace) {
-        trace(ctx, baselineTrace, first, last, x, value => y(value + trigger), pw, '#94abae');
-        detection = baselineTrace[last] + trigger;
+        trace(ctx, baselineTrace, first, detectionLast, x, value => y(value + trigger), lineEnd-left, '#94abae');
+        detection = baselineTrace[detectionLast] + trigger;
       } else {
         ctx.beginPath();
         ctx.moveTo(left,y(detection));
-        ctx.lineTo(w-right,y(detection));
+        ctx.lineTo(lineEnd,y(detection));
         ctx.stroke();
       }
       ctx.setLineDash([]);
       ctx.fillStyle = '#718e94';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      if (y(detection)>top+14 && y(detection)<h-bottom) {
-        ctx.fillText(baselineTrace?'추적 검출선':'고정 검출선',w-right-5,y(detection)-3);
+      if (lineEnd-left>70 && y(detection)>top+14 && y(detection)<h-bottom) {
+        ctx.fillText(baselineTrace?'추적 검출선':'고정 검출선',lineEnd-5,y(detection)-3);
       }
     }
     if (visibleSelection) {
@@ -609,7 +622,9 @@
   }
   function eventABFForState(state) {
     if(!state?.recording||!state.ejp?.filtered||!state.settings)throw new Error('EJP 분석 결과가 없습니다. 설정을 확인하고 다시 분석하세요.');
-    return EphysIO.writeEventABF(state.recording,state.ejp.filtered,state.ejp.events,{cutoffHz:state.settings.ejp.cutoffHz});
+    return EphysIO.writeEventABF(state.recording,state.ejp.filtered,state.ejp.events,{
+      cutoffHz:state.settings.ejp.cutoffHz, endExclusiveIndex:state.ejp.electrodeRemoval?.index
+    });
   }
   function safeOutputStem(name) {
     let base=String(name||'recording').replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/[ .]+$/,'')||'recording';
@@ -640,26 +655,27 @@
           eventOutput=eventABFForState(state);return eventOutput.buffer;
         },ready?accepted(state.ejp.events).length:'');
         write('mEJP time/amplitude','mEJP CSV','_mEJP.csv',()=>{if(!ready)throw new Error(item.error||'유효한 분석 결과가 없습니다.');return miniTimeAmplitudeCSV(state.mini.events);},ready?accepted(state.mini.events).length:'');
-        if(eventOutput)entries.push({name:outputPath('JSON','_EJP_mapping.json'),data:JSON.stringify({recording:item.name,settings:state.settings.ejp,...eventOutput.metadata,sweeps:eventOutput.sweeps},null,2)});
-        if(ready)entries.push({name:outputPath('JSON','_analysis_info.json'),data:JSON.stringify({recording:item.name,engineVersion:EphysAnalysis.VERSION,sourceContinuity:state.recording.continuity||null,settings:state.settings,summary:EphysAnalysis.summarize(state.ejp.events,state.mini.events,state.settings.mini.end-state.settings.mini.start),reviewChanged:state.dirty,sourceFingerprint:state.fingerprint,warnings:[...(state.recording.warnings||[]),...(state.ejp.warnings||[]),...(state.mini.warnings||[])]},null,2)});
+        if(eventOutput)entries.push({name:outputPath('JSON','_EJP_mapping.json'),data:JSON.stringify({recording:item.name,settings:state.settings.ejp,electrodeRemoval:state.ejp.electrodeRemoval,...eventOutput.metadata,sweeps:eventOutput.sweeps},null,2)});
+        if(ready)entries.push({name:outputPath('JSON','_analysis_info.json'),data:JSON.stringify({recording:item.name,engineVersion:EphysAnalysis.VERSION,sourceContinuity:state.recording.continuity||null,settings:state.settings,electrodeRemoval:state.ejp.electrodeRemoval,summary:EphysAnalysis.summarize(state.ejp.events,state.mini.events,state.settings.mini.end-state.settings.mini.start),reviewChanged:state.dirty,sourceFingerprint:state.fingerprint,warnings:[...(state.recording.warnings||[]),...(state.ejp.warnings||[]),...(state.mini.warnings||[])]},null,2)});
       }
       if(all)entries.push({name:'전체 기록 요약.csv',data:batchSummaryCSV(records)});
       entries.push({name:'manifest.csv',data:csv(rows)});
       const layout=all?'유형별 폴더: 원본 ABF / EJP Event ABF / mEJP CSV / JSON\r\n전체 기록 요약.csv: 각 기록의 현재 채택 결과, 적용 설정, 검토 여부와 실패 사유.\r\n':'샘플별 폴더\r\n';
-      entries.push({name:'README.txt',data:'EPANA v1.1 분석 파일 묶음\r\n\r\n'+layout+'동일한 이름은 번호를 붙여 구분하며 모든 출력에 같은 샘플 이름을 사용합니다.\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\nEJP 검출선은 선택한 방식의 baseline+Trigger Δ입니다. 기본 추적 방식은 시간별 baseline을 사용합니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
+      entries.push({name:'README.txt',data:'EPANA v1.2 분석 파일 묶음\r\n\r\n'+layout+'동일한 이름은 번호를 붙여 구분하며 모든 출력에 같은 샘플 이름을 사용합니다.\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\n전극 제거가 감지되면 해당 시점부터 EJP 검출과 Event ABF에서 제외합니다. 원본 ABF와 mEJP는 유지됩니다. 추정 시점(초)은 analysis_info.json의 electrodeRemoval.time에 기록됩니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\nEJP 검출선은 선택한 방식의 baseline+Trigger Δ입니다. 기본 추적 방식은 시간별 baseline을 사용합니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
       download(archiveName,EphysZip.pack(entries),'application/zip');
       message(`분석 파일 ZIP 저장 · 주요 출력 ${saved}개, 생성 불가 ${missing}개. ${all?'유형별 폴더·전체 기록 요약.csv':'샘플 폴더'}와 manifest.csv를 확인하세요.`);
     });
   }
-  function saveSession() {const session={format:'epana-review-session',version:1,engineVersion:EphysAnalysis.VERSION,savedAt:new Date().toISOString(),recording:{name:S.recording.name,fingerprint:S.fingerprint,points:S.recording.voltage.length,sampleRate:S.recording.sampleRate,startTime:S.recording.startTime,continuity:S.recording.continuity||null},settings:S.settings,events:{ejp:S.ejp.events,mini:S.mini.events},automatic:{ejp:S.autoEJP,mini:S.autoMini},reference:{name:S.referenceName,events:S.reference},audit:S.audit,reviewChanged:S.dirty};download(`${stem()}_review.json`,JSON.stringify(session,null,2),'application/json;charset=utf-8');S.unsaved=false;saveCurrentRecord();renderRecordingList();message('선택한 기록의 EPANA 검토 세션 다운로드를 시작했습니다. 파일이 저장되었는지 확인하세요. 다시 열 때 같은 원본 기록과 함께 사용하세요.');}
+  function saveSession() {const session={format:'epana-review-session',version:1,engineVersion:EphysAnalysis.VERSION,savedAt:new Date().toISOString(),recording:{name:S.recording.name,fingerprint:S.fingerprint,points:S.recording.voltage.length,sampleRate:S.recording.sampleRate,startTime:S.recording.startTime,continuity:S.recording.continuity||null},settings:S.settings,electrodeRemoval:S.ejp.electrodeRemoval,events:{ejp:S.ejp.events,mini:S.mini.events},automatic:{ejp:S.autoEJP,mini:S.autoMini},reference:{name:S.referenceName,events:S.reference},audit:S.audit,reviewChanged:S.dirty};download(`${stem()}_review.json`,JSON.stringify(session,null,2),'application/json;charset=utf-8');S.unsaved=false;saveCurrentRecord();renderRecordingList();message('선택한 기록의 EPANA 검토 세션 다운로드를 시작했습니다. 파일이 저장되었는지 확인하세요. 다시 열 때 같은 원본 기록과 함께 사용하세요.');}
   function validateSessionEvents(events,type,analysisResult) {
     if(!Array.isArray(events)||events.length>200000)throw new Error('세션 이벤트 목록이 올바르지 않습니다.');
+    const validEnd=type==='ejp'&&analysisResult.electrodeRemoval ? analysisResult.electrodeRemoval.index : S.recording.voltage.length;
     const ids=new Set();const allowed=['id','time','index','peakIndex','peak','baseline','amplitude','baselineStartIndex','baselineEndIndex','baselineIndex','riseMs','riseStartIndex','decayMs','decayIndex','decaySearchEndIndex','area','noise','drop','shapeScore','riseCoherence','riseSNR','riseContrast','manualOverride','accepted','source','flags','reviewed','baselineOverridden','amplitudeSource','filteredPeak','filteredPeakIndex','detectionTime','detectionPeakTime','startTime','endTime','startIndex','endIndex','triggerTime','durationMs','traceStartIndex','traceEndIndex','detectionBaseline','baselineMethod','onsetIndex','onsetTime','baselineStartTime','baselineEndTime','baselineNoise','baselineSlope'];
     return events.map(e=>{
       if(!e||!['string','number'].includes(typeof e.id)||!String(e.id).trim()||typeof e.accepted!=='boolean'||!Number.isFinite(e.time)||!Number.isFinite(e.amplitude)||(e.amplitude<=0&&(type!=='ejp'||e.accepted))||!Number.isFinite(e.baseline)||!Number.isFinite(e.peak)||e.time<S.recording.startTime||e.time>=S.recording.startTime+S.recording.duration||ids.has(String(e.id)))throw new Error('세션의 이벤트 값 또는 위치가 올바르지 않습니다.');
       for(const key of ['detectionBaseline','onsetTime','baselineStartTime','baselineEndTime','baselineNoise','baselineSlope'])if(e[key]!=null&&!Number.isFinite(e[key]))throw new Error('세션의 EJP 개별 baseline 정보가 올바르지 않습니다.');
       if(type==='mini'&&(e.time<S.settings.mini.start||e.time>=S.settings.mini.end))throw new Error('세션 mEJP 이벤트가 지정 분석 구간 밖에 있습니다.');
-      for(const key of allowed.filter(k=>k==='index'||k.endsWith('Index')))if(e[key]!==undefined&&e[key]!==null){const endExclusive=key==='baselineEndIndex'||key==='traceEndIndex';if(!Number.isInteger(e[key])||e[key]<0||e[key]>S.recording.voltage.length-(endExclusive?0:1))throw new Error('세션의 이벤트 표본 위치가 올바르지 않습니다.');}
+      for(const key of allowed.filter(k=>k==='index'||k.endsWith('Index')))if(e[key]!==undefined&&e[key]!==null){const endExclusive=key==='baselineEndIndex'||key==='traceEndIndex';if(!Number.isInteger(e[key])||e[key]<0||e[key]>validEnd-(endExclusive?0:1))throw new Error('세션의 이벤트 표본 위치가 올바르지 않습니다.');}
       if(!Number.isInteger(e.peakIndex)||Math.abs(e.time-(S.recording.startTime+e.peakIndex*S.recording.dt))>S.recording.dt*.001)throw new Error('세션의 peak 시간과 표본 위치가 서로 일치하지 않습니다.');
       if(Math.abs(e.peak-e.baseline-e.amplitude)>1e-5)throw new Error('세션의 peak, baseline, 진폭 값이 서로 일치하지 않습니다.');
       const actualPeak=(type==='ejp'?analysisResult.filtered:S.recording.voltage)[e.peakIndex];if(Math.abs(actualPeak-e.peak)>1e-5)throw new Error('세션의 peak 전압과 원본 파형이 일치하지 않습니다.');
@@ -673,7 +689,8 @@
     const legacy=session.engineVersion==='1.0.0';
     const priorEngine=['1.0.0','1.2.0','1.3.0'].includes(session.engineVersion);
     const fixedDetectionSession=priorEngine||session.engineVersion==='epana-1.0.0';
-    if(!fixedDetectionSession&&session.engineVersion!==EphysAnalysis.VERSION)throw new Error('지원하지 않는 세션 분석 버전입니다. 이 세션을 만든 프로그램 버전으로 여세요.');
+    const beforeRemovalDetection=fixedDetectionSession||session.engineVersion==='epana-1.1.0';
+    if(!beforeRemovalDetection&&session.engineVersion!==EphysAnalysis.VERSION)throw new Error('지원하지 않는 세션 분석 버전입니다. 이 세션을 만든 프로그램 버전으로 여세요.');
     if(session.recording?.fingerprint!==S.fingerprint||session.recording.points!==S.recording.voltage.length||session.recording.sampleRate!==S.recording.sampleRate)throw new Error('세션의 원본 기록과 현재 파일이 일치하지 않습니다. 세션을 저장할 때 사용한 같은 파일을 선택하세요.');
     if(!confirmDiscard())return;
     // Stage validation before replacing the current review so a corrupt session cannot discard it.
@@ -687,16 +704,19 @@
         if(legacy&&kind==='mini'&&newMiniKeys.includes(key))continue;
         if(priorEngine&&kind==='ejp'&&key==='amplitudeMode')continue;
         if(fixedDetectionSession&&kind==='ejp'&&key==='detectionMode')continue;
+        if(beforeRemovalDetection&&kind==='ejp'&&key==='excludeElectrodeRemoval')continue;
         if(!Number.isFinite(session.settings[kind][key]))throw new Error('세션의 전체 분석 설정이 누락되었거나 올바르지 않습니다.');
       }
       if(legacy)session.settings.mini={...EphysAnalysis.MINI_DEFAULTS,...session.settings.mini,detectorVersion:1};
       if(priorEngine)session.settings.ejp={...session.settings.ejp,amplitudeMode:0};
       if(fixedDetectionSession)session.settings.ejp={...session.settings.ejp,detectionMode:0};
+      if(beforeRemovalDetection)session.settings.ejp={...session.settings.ejp,excludeElectrodeRemoval:0};
       if(![0,1].includes(session.settings.ejp.detectionMode))throw new Error('세션의 EJP 검출 방식이 올바르지 않습니다.');
       if(![1,2].includes(session.settings.mini.detectorVersion))throw new Error('세션의 mEJP 검출 방식이 올바르지 않습니다.');
       setInputs(session.settings);const visible=settingsFromInputs();settings={ejp:{...session.settings.ejp,...visible.ejp},mini:{...session.settings.mini,...visible.mini}};
       settings.ejp.amplitudeMode=session.settings.ejp.amplitudeMode;
       settings.ejp.detectionMode=session.settings.ejp.detectionMode;
+      settings.ejp.excludeElectrodeRemoval=session.settings.ejp.excludeElectrodeRemoval;
       stagedEJP=EphysAnalysis.analyzeEJP(S.recording,settings.ejp);stagedMini=EphysAnalysis.analyzeMini(S.recording,settings.mini);settings={ejp:{...stagedEJP.settings},mini:{...stagedMini.settings}};S.settings=settings;
       ejpEvents=validateSessionEvents(session.events?.ejp,'ejp',stagedEJP);miniEvents=validateSessionEvents(session.events?.mini,'mini',stagedMini);autoEJP=validateSessionEvents(session.automatic?.ejp,'ejp',stagedEJP);autoMini=validateSessionEvents(session.automatic?.mini,'mini',stagedMini);
       if(!session.reference||typeof session.reference.name!=='string'||!Array.isArray(session.reference.events)||session.reference.events.length>200000)throw new Error('세션의 수동 참조 정보가 올바르지 않습니다.');

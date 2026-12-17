@@ -303,6 +303,8 @@
     if(!rec || !rec.voltage || rec.isContinuous===false) fail('EJP ABF 출력에는 원본 연속 기록이 필요합니다.');
     if(rec.units && rec.units!=='mV') fail('EJP ABF 출력 전압 단위는 mV여야 합니다.');
     const n=count(rec.voltage.length,'원본 표본 수');
+    const endExclusiveIndex=options.endExclusiveIndex===undefined?n:options.endExclusiveIndex;
+    if(!Number.isSafeInteger(endExclusiveIndex)||endExclusiveIndex<1||endExclusiveIndex>n) fail('EJP 출력 끝 경계는 원본 범위의 양의 정수 표본 번호여야 합니다.');
     const dt=positive(rec.dt || 1/rec.sampleRate,'샘플 간격');
     const t0=rec.startTime==null?0:finite(rec.startTime,'기록 시작 시간');
     const cutoffHz=positive(options.cutoffHz,'EJP 필터 주파수');
@@ -330,6 +332,7 @@
       const trigger=index(e.startIndex,'EJP trigger 표본'),peak=index(e.peakIndex,'EJP peak 표본');
       const stop=index(e.endIndex,'EJP threshold 종료 표본',true);
       if(end<=start || trigger<start || peak<trigger || peak>=stop || stop>end) fail('EJP 추출 구간이 trigger와 peak를 포함하지 않습니다.');
+      if(end>endExclusiveIndex) fail('EJP 추출 구간이 출력 끝 경계를 넘습니다. 다시 분석하세요.');
       if(e.amplitudeSource!=='filtered') fail('EJP Events ABF에는 필터 파형으로 측정한 이벤트가 필요합니다.');
       const baseline=finite(e.baseline,'EJP baseline'),amplitude=finite(e.amplitude,'EJP 진폭');
       if(Math.abs(filteredVoltage[peak]-baseline-amplitude)>1e-6) fail('EJP 측정값과 필터 파형이 일치하지 않습니다. 다시 분석하세요.');
@@ -338,12 +341,12 @@
     // Clampfit's reference Events file uses equal-length, first-sample-zeroed
     // sweeps. Keep every requested sample, but extend shorter windows with REAL
     // neighboring filtered data instead of repeating the last value as padding.
-    // At the recording end, extend left. Mapping records these extensions.
+    // At the allowed source end, extend left. Mapping records these extensions.
     const sweepSamples=selected.reduce((m,e)=>Math.max(m,e.traceEndIndex-e.traceStartIndex),0);
     const total=count(sweepSamples*selected.length,'EJP 출력 표본 수');
     const joined=new Float64Array(total),sweeps=[];
     selected.forEach((e,k)=>{
-      const start=Math.min(e.traceStartIndex,n-sweepSamples),end=start+sweepSamples;
+      const start=Math.min(e.traceStartIndex,endExclusiveIndex-sweepSamples),end=start+sweepSamples;
       const offset=filteredVoltage[start];
       for(let j=0;j<sweepSamples;j++) joined[k*sweepSamples+j]=filteredVoltage[start+j]-offset;
       sweeps.push({
@@ -395,10 +398,11 @@
       format:'ABF1.84',operationMode:2,sourceName:rec.name||'',sourceFormat:rec.sourceFormat||'',
       sourceContinuity:rec.continuity?JSON.parse(JSON.stringify(rec.continuity)):null,
       sourceStartTime_s:t0,sourceSamples:n,sampleRate_Hz:1/dt,dt_s:dt,units:'mV',
+      ...(options.endExclusiveIndex===undefined?{}:{endExclusiveIndex,endTimeExclusive_s:t0+endExclusiveIndex*dt}),
       filter:{type:'Gaussian normalized symmetric FIR',cutoffHz},sweepCount:sweeps.length,
       excludedCount:events.length-sweeps.length,samplesPerSweep:sweepSamples,
       sweepDuration_s:sweepSamples*dt,quantizationStep_mV,maximumQuantizationError_mV:quantizationStep_mV/2,
-      windowPolicy:'Keep each requested window; extend shorter windows with real filtered data to a common length, shifting left only at the recording end. No synthetic padding.',
+      windowPolicy:'Keep each requested window; extend shorter windows with real filtered data to a common length, shifting left only at the '+(options.endExclusiveIndex===undefined?'recording end':'allowed source end')+'. No synthetic padding.',
       zeroAlignment:'Subtract first filtered sample of each exported sweep; add zeroOffset_mV to recover filtered voltage.',
       amplitudeDefinition:'peakInSweep_mV - baselineInSweep_mV; zero-aligned peak alone is not the analysis amplitude.',
       timeMapping:'Synch starts are sample indices relative to source recording start. Use companion sweep mapping for original times; readers may display synthetic episodic times.',

@@ -24,7 +24,7 @@
   if (root) root.EphysAnalysis = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 'epana-1.1.0';
+  const VERSION = 'epana-1.2.0';
   const MINI_DEFAULTS = Object.freeze({
     start: 3, end: 63, minAmplitude: 0.25,
     baselineLookbackMs: 25, baselineAverageMs: 4,
@@ -38,7 +38,7 @@
     baseline: -67.06, trigger: 5, cutoffHz: 120,
     expectedCount: 30, stimulusInterval: 2,
     pretriggerMs: 100, posttriggerMs: 600,
-    amplitudeMode: 1, detectionMode: 1,
+    amplitudeMode: 1, detectionMode: 1, excludeElectrodeRemoval: 1,
   });
   function finite(v, name) {
     if (!Number.isFinite(v)) throw new Error(name + ' must be a finite number.');
@@ -83,13 +83,16 @@
     for (let j = 0; j < coefficients.length; j++) coefficients[j] /= sum;
     return { coefficients, radius, sigmaSamples, cutoffHz, sampleRate, type: 'Gaussian normalized symmetric FIR' };
   }
-  function gaussianFilter(values, sampleRate, cutoffHz) {
+  function gaussianFilter(values, sampleRate, cutoffHz, boundary = values.length) {
     const kernel = gaussianKernel(sampleRate, cutoffHz), { coefficients: w, radius } = kernel;
     const n = values.length, filtered = new Float64Array(n);
     for (let i = 0; i < n; i++) {
       if (!Number.isFinite(values[i])) throw new Error('The recording contains non-finite voltage values.');
+      // Treat the last valid sample as an endpoint so the symmetric kernel
+      // cannot smear the withdrawal back into an otherwise valid EJP sweep.
+      const right = i < boundary ? boundary - 1 : n - 1;
       let v = 0;
-      for (let j = -radius; j <= radius; j++) v += values[clamp(i + j, 0, n - 1)] * w[j + radius];
+      for (let j = -radius; j <= radius; j++) v += values[clamp(i + j, 0, right)] * w[j + radius];
       filtered[i] = v;
     }
     return filtered;
@@ -237,6 +240,52 @@
     return {baselineTrace,diagnostics:{method:'centered-median-interpolated-v1',windowMs:1000,
       stepMs:step/fs*1000,rapidChanges,edgeContext:'truncated-centered-window'}};
   }
+  function findElectrodeRemoval({y, fs, dt, t0, n}) {
+    // Work in raw sample coordinates, independent of the trigger, stimulus
+    // count, search range, or the centered baseline (which follows a step).
+    const highLevel = -20, minimumRise = 30, onsetMargin = 1; // mV
+    const rise = Math.ceil(.1 * fs), hold = Math.ceil(.5 * fs);
+    const block = Math.max(1, Math.round(.05 * fs));
+    const level = (start, end) => median(y.subarray ? y.subarray(start, end) : y.slice(start, end));
+    for (let i = rise + block; i + hold <= n; i++) {
+      if (y[i - 1] >= highLevel || y[i] < highLevel) continue;
+      // A crossing in noise near -20 mV cannot qualify without a large step.
+      // Check the possible voltage span before sorting a baseline window.
+      let low = y[i-1], high = y[i];
+      for (let j = i-rise-1; j<i; j++) low = Math.min(low, y[j]);
+      for (let j = i+1; j<i+block; j++) high = Math.max(high, y[j]);
+      if (high-low < minimumRise-onsetMargin) continue;
+      // Leave room for the rise, and use up to 400 ms of preceding data
+      // so a large last EJP doesn't dominate the holding level estimate.
+      const before = level(Math.max(0, i - hold), i - rise);
+      // Find the last departure from the local holding level within 100 ms.
+      let onset = i;
+      while (onset > i - rise && y[onset - 1] > before + onsetMargin) onset--;
+      if (y[onset - 1] > before + onsetMargin) continue;
+      const minimum = Math.max(highLevel, before + minimumRise);
+      let sustained = true;
+      for (let j = 0; j < 10; j++) {
+        const start = i + Math.round(j * hold / 10);
+        const end = i + Math.round((j + 1) * hold / 10);
+        if (level(start, end) < minimum) { sustained = false; break; }
+      }
+      if (!sustained) continue;
+      // If the trace settles back below -20 mV or near its old baseline
+      // even after a long response, keep looking. Ignore brief dips.
+      let recoveryBlocks = 0;
+      for (let j = i + hold; j + block <= n; j += block) {
+        const later = level(j, j + block);
+        recoveryBlocks = (later < highLevel || later <= before + 10) ? recoveryBlocks + 1 : 0;
+        if (recoveryBlocks === 2) {
+          i = j + block - 1;
+          break;
+        }
+      }
+      if (recoveryBlocks < 2) return {index:onset, time:t0 + onset * dt, baseline_mV:before,
+        postLevel_mV:level(i, i + hold), method:'sustained-voltage-step-v1'};
+    }
+    return null;
+  }
   function analyzeEJP(recording, options) {
     const info = recordingInfo(recording), { y, fs, dt, t0, n, end } = info;
     const settings = Object.assign({}, EJP_DEFAULTS, options || {});
@@ -245,21 +294,27 @@
     positive(settings.pretriggerMs, 'Pretrigger', true); positive(settings.posttriggerMs, 'Posttrigger', true);
     if(settings.amplitudeMode!==0&&settings.amplitudeMode!==1)throw new Error('Unsupported EJP amplitude mode.');
     if(settings.detectionMode!==0&&settings.detectionMode!==1)throw new Error('Unsupported EJP detection mode.');
+    if(![0,1].includes(settings.excludeElectrodeRemoval))throw new Error('Unsupported electrode removal mode.');
     const start = settings.rangeStart == null ? t0 : finite(settings.rangeStart, 'EJP range start');
     const stop = settings.rangeEnd == null ? end : finite(settings.rangeEnd, 'EJP range end');
     if (start < t0 - dt / 10 || stop > end + dt / 10 || stop <= start) throw new Error('EJP search range lies outside the recording.');
-    const first = clamp(Math.ceil((start - t0) * fs - 1e-7), 0, n - 1), last = clamp(Math.ceil((stop - t0) * fs - 1e-7), first + 1, n);
-    const filtered = gaussianFilter(y, fs, settings.cutoffHz);
-    const tracking=settings.detectionMode===1?trackEJPBaseline(filtered,fs,settings.trigger):null;
+    const electrodeRemoval = settings.excludeElectrodeRemoval ? findElectrodeRemoval(info) : null;
+    const validEnd = electrodeRemoval?.index ?? n;
+    const first = clamp(Math.ceil((start - t0) * fs - 1e-7), 0, n - 1);
+    const last = Math.min(validEnd, clamp(Math.ceil((stop - t0) * fs - 1e-7), first + 1, n));
+    const filtered = gaussianFilter(y, fs, settings.cutoffHz, validEnd);
+    const tracking=settings.detectionMode===1?trackEJPBaseline(filtered.subarray(0,validEnd),fs,settings.trigger):null;
     const baselineTrace=tracking?.baselineTrace||null;
     const threshold = baselineTrace?null:settings.baseline + settings.trigger, warnings = [], events = [];
     const thresholdAt=i=>baselineTrace?baselineTrace[i]+settings.trigger:threshold;
+    if(electrodeRemoval)warnings.push('전극 제거로 추정되어 '+electrodeRemoval.time.toFixed(4)+'초부터 기록 끝까지 EJP 검출에서 제외했습니다. 원본 파형에서 시점을 확인하세요.');
+    if(first>=last)warnings.push('지정한 EJP 검색 구간 전체가 전극 제거 추정 시점 이후입니다.');
     if(tracking?.diagnostics.rapidChanges.some(change=>change.endIndex>=first&&change.startIndex<last))
       warnings.push('Baseline이 급격히 변하는 구간이 있습니다. 추적 검출선 주변의 큰 전압 변화·artifact를 확인하고 필요하면 EJP 검색 구간을 지정하세요.');
-    if(baselineTrace&&n<fs)warnings.push('기록이 baseline 추적 창(1초)보다 짧습니다. 검출선과 이벤트를 직접 확인하세요.');
+    if(baselineTrace&&validEnd<fs)warnings.push('기록이 baseline 추적 창(1초)보다 짧습니다. 검출선과 이벤트를 직접 확인하세요.');
     let begun = null, peakIndex = null;
     // A crossing already underway at the search boundary has no observed start.
-    let armed = filtered[first] <= thresholdAt(first);
+    let armed = first >= last || filtered[first] <= thresholdAt(first);
     if (!armed) warnings.push('검색 구간 시작에 이미 threshold를 넘은 파형은 시작점이 없어 제외했습니다.');
     for (let i = first; i < last; i++) {
       const above = filtered[i] > thresholdAt(i);
@@ -302,7 +357,7 @@
     if(events.some(e=>e.flags.some(f=>['ejp-onset-ambiguous','ejp-onset-search-clipped','ejp-baseline-context-clipped','ejp-baseline-not-flat','ejp-nonpositive-local-amplitude'].includes(f))))warnings.push('일부 EJP의 시작점 또는 개별 baseline이 불확실합니다. 표시된 구간을 확인하고 필요하면 baseline을 직접 수정하세요.');
     return { events, filtered, mean: mean(events.filter(e=>e.accepted!==false).map(e => e.amplitude)), count: events.length,
       warnings, settings, kernel: gaussianKernel(fs, settings.cutoffHz), threshold, baselineTrace,
-      baselineTracking:tracking?.diagnostics||null, intervalErrors,
+      baselineTracking:tracking?.diagnostics||null, intervalErrors, electrodeRemoval,
       version: VERSION, method: settings.detectionMode===1?'gaussian-adaptive-threshold-filtered-amplitude-'+(settings.amplitudeMode===0?'global-baseline':'local-onset-baseline')
         :settings.amplitudeMode===0?'gaussian-positive-threshold-filtered-amplitude-global-baseline':'gaussian-positive-threshold-filtered-amplitude-local-onset-baseline' };
   }
