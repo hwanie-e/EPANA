@@ -4,6 +4,74 @@ const assert = require('node:assert/strict');
 const Analysis = require('../analysis.js');
 const {harness, syntheticRecording, save, asFile, clone, archiveEntries} = require('./app-harness.cjs');
 
+test('EJP rejection uses the detection baseline and keeps exactly -50 mV in both detection modes', () => {
+  for (const detectionMode of [0,1]) {
+    for (const baseline of [-70,-50.001,-50,-49.999,-45]) {
+      const fs=4000;
+      const voltage=Float64Array.from({length:2*fs},(_,i)=>baseline+25*Math.exp(-.5*((i/fs-1)/.01)**2));
+      const result=Analysis.analyzeEJP({voltage,sampleRate:fs},{
+        detectionMode,baseline:detectionMode===1?-80:baseline,expectedCount:1
+      });
+      assert.equal(result.events.length,1);
+      const e=result.events[0];
+      assert.ok(e.peak>-50);
+      assert.ok(Math.abs(e.detectionBaseline-baseline)<1e-9);
+      assert.equal(e.accepted,baseline<=-50);
+      assert.equal(e.flags.includes('ejp-high-detection-baseline'),baseline>-50);
+      assert.equal(result.mean,baseline<=-50?e.amplitude:null);
+      const changed=Analysis.measureEJP({voltage,sampleRate:fs},e,result.settings,{
+        filtered:result.filtered,baselineOverride:baseline>-50?-75:-49
+      });
+      assert.equal(changed.accepted,e.accepted);
+      assert.equal(changed.detectionBaseline,e.detectionBaseline);
+    }
+  }
+});
+
+test('v1.2 reviews keep previous decisions until reanalysis, then flagged EJPs stay out of Event ABF', async () => {
+  const h=harness({recording:false,expose:['eventABFForState']});
+  const {app,element}=h;
+  const r=syntheticRecording();
+  for(let i=0;i<r.voltage.length;i++)r.voltage[i]+=20*Math.max(0,Math.min(1,i*r.dt-66.3));
+  app.installRecording(r);
+  app.analyze();
+  const current=save(h);
+  assert.deepEqual(current.events.ejp.map(e=>e.accepted),[true,true,false]);
+  assert.equal(current.settings.ejp.rejectHighDetectionBaseline,1);
+  assert.equal(app.S.ejp.intervalErrors.length,0);
+  assert.ok(app.S.ejp.warnings.some(w=>w.includes('1개를 자동 기각')));
+  const old=clone(current);
+  old.engineVersion='epana-1.2.0';
+  delete old.settings.ejp.rejectHighDetectionBaseline;
+  const previous=Analysis.analyzeEJP(r,{...old.settings.ejp,rejectHighDetectionBaseline:0});
+  old.events.ejp=clone(previous.events);
+  old.automatic.ejp=clone(previous.events);
+  await app.loadSession(asFile(old));
+  const resaved=save(h);
+  assert.equal(resaved.settings.ejp.rejectHighDetectionBaseline,0);
+  await app.loadSession(asFile(resaved));
+  assert.equal(app.eventABFForState(app.S).sweeps.length,3);
+  app.analyze();
+  assert.deepEqual(clone(app.S.ejp.events),current.events.ejp);
+  assert.deepEqual(clone(app.S.mini.events),current.events.mini);
+  app.S.mode='ejp';
+  const last=app.S.ejp.events.at(-1);
+  app.S.selectedId=last.id;
+  app.updateButtons();
+  assert.equal(element('toggle-selected').disabled,true);
+  app.toggleEvent(last.id,true);
+  app.applyBaseline(-75);
+  assert.equal(last.accepted,false);
+  assert.ok(last.detectionBaseline>-50);
+  assert.equal(app.eventABFForState(app.S).sweeps.length,2);
+  const changed=save(h);
+  await app.loadSession(asFile(changed));
+  assert.deepEqual(clone(app.S.ejp.events),changed.events.ejp);
+  changed.events.ejp.at(-1).accepted=true;
+  await assert.rejects(app.loadSession(asFile(changed)),/자동 기각/);
+  assert.equal(app.S.ejp.events.at(-1).accepted,false);
+});
+
 test('EJP mode controls apply on reanalysis and adaptive mode disables the fixed baseline controls', () => {
   const h = harness({expose:['renderBaselineNote']});
   const {app, element} = h;
@@ -68,7 +136,7 @@ test('adaptive sessions preserve tracked detection baselines and reject missing 
   const h = harness();
   const {app, element} = h;
   const session = save(h);
-  assert.equal(session.engineVersion, 'epana-1.2.0');
+  assert.equal(session.engineVersion, 'epana-1.2.1');
   assert.equal(session.settings.ejp.detectionMode, 1);
   for (const event of session.events.ejp) {
     assert.ok(Number.isFinite(event.detectionBaseline));

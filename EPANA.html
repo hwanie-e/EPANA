@@ -4,22 +4,128 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>EPANA v1.2 · EJP / mEJP 분석</title>
-  <style>:root{font-family:"Segoe UI","Malgun Gothic",Arial,sans-serif;color:#172b42;background:#f3f6fa;font-synthesis:none;--navy:#162d46;--teal:#087f88;--teal-light:#e4f3f2;--border:#dce4eb;--muted:#5c7084;--red:#bd4855;--purple:#8a63bc}*{box-sizing:border-box}body{margin:0;font-size:15px;line-height:1.55}button,input,select{font:inherit}button,label.file-button{cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #6abec6;outline-offset:2px}input[type=number],select{width:100%;height:38px;border:1px solid #cbd7e1;background:#fff;color:var(--navy);border-radius:6px;padding:6px 9px}select{padding-right:27px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M2 2l4 4 4-4' fill='none' stroke='%235c7084' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}h1,h2,p{margin:0}h2{font-size:16px;font-weight:700}.topbar{min-height:80px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:16px 34px;gap:20px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{display:flex;align-items:center;justify-content:center;background:#2c5b73;border:1px solid #42738a;border-radius:10px;width:44px;height:44px;font-size:38px;line-height:1;color:#8be2df}.brand strong{font-size:22px;letter-spacing:-.4px;display:block}.brand div>span{font-size:13px;color:#b7cbdc;display:block}.local-label{font-size:14px;color:#c3d7e7}.app-layout{display:grid;grid-template-columns:230px minmax(0,1fr) 280px;max-width:2200px;margin:auto;align-items:start}.sidebar{background:#fff;padding:8px 18px 28px;min-width:0}.side-section{padding:20px 0;border-bottom:1px solid var(--border)}.side-section h2{margin-bottom:12px}.field{margin:10px 0}.field label{display:block;font-size:14px;margin-bottom:4px;color:#4c6174}.field-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.button{display:inline-flex;align-items:center;justify-content:center;min-height:39px;border-radius:6px;border:1px solid transparent;font-weight:600;font-size:14px;padding:8px 14px;gap:6px;white-space:nowrap;transition:background .14s}.button.primary{color:#fff;background:var(--teal);border-color:var(--teal)}.button.primary:hover:not(:disabled){background:#066972}.button.secondary{color:#214156;background:#fff;border-color:#c9d8e2}.button.secondary:hover:not(:disabled){background:#eef5f8}.button.quiet{background:transparent;color:#4a6477;border-color:transparent}.button.quiet:hover:not(:disabled){background:#edf3f7}.button.compact{font-size:13px;padding:5px 10px;min-height:32px}.button.full,.file-button{width:100%}.file-button{position:relative;overflow:hidden;text-align:center}.file-button input{position:absolute;width:100%;height:100%;inset:0;opacity:0;cursor:pointer}.hint{font-size:13px;color:var(--muted);line-height:1.65;margin:9px 0}.file-info{font-size:13px;margin-top:13px;padding:10px;background:#f4f7fa;color:#536c80;border-radius:6px;overflow-wrap:anywhere}.small-note{font-size:13px;color:var(--teal);margin-top:-4px}.small-note.invalid{color:var(--red)}.advanced{margin:14px 0}.advanced summary{font-size:14px;color:#3a5970;cursor:pointer}.advanced .field{margin:10px 0 10px 8px}.checkbox-label{display:flex;align-items:flex-start;gap:7px;font-size:13px;margin:9px 0;color:#50687b}.checkbox-label input{margin-top:4px;accent-color:var(--teal)}.workspace{padding:26px 24px 24px;min-width:0}.workspace-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.6px;color:var(--teal);margin-bottom:6px}h1{font-size:23px;line-height:1.4;font-weight:700;letter-spacing:-.5px;overflow-wrap:anywhere}.badge{font-size:12px;padding:5px 10px;border-radius:99px;background:#e8eff5;color:#4a6277;white-space:nowrap}.badge.dirty{background:#fff1d6;color:#805c12}.status{font-size:13px;color:#5c7286;margin:9px 0 17px}.status.busy{color:var(--teal);font-weight:600}.error{background:#fff0f0;color:#9a2a37;border:1px solid #edc0c3;padding:12px 15px;border-radius:7px;margin-bottom:14px;font-size:14px}.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}.metric{padding:17px 18px;background:#fff;border:1px solid var(--border);border-top:3px solid #bdd8df;border-radius:8px}.metric>span{color:#4a6379;font-weight:600;font-size:14px}.metric>div{display:flex;align-items:baseline;gap:6px;min-height:49px}.metric strong{font-size:29px;letter-spacing:-.9px;font-variant-numeric:tabular-nums}.metric small{font-size:13px;color:#6f8294}.metric p{font-size:12px;color:#75879a}.review-card,.warnings-card{background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:18px;overflow:hidden}.review-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--border)}.tabs{display:flex;gap:4px}.tab{border:0;background:transparent;color:#758398;border-radius:5px;padding:8px 16px;font-weight:700;font-size:14px}.tab.active{color:var(--teal);background:var(--teal-light)}.toolbar-actions{display:flex;gap:6px}.overview-wrap{padding:12px 18px 0;border-bottom:1px solid #e7edf3}.overview-wrap canvas{width:100%;height:82px;display:block;cursor:crosshair}.plot-hint{font-size:11px;text-align:right;color:#8795a3;margin:2px 0 7px}.waveform-layout{display:grid;grid-template-columns:minmax(0,1fr) 275px}.plot-column{min-width:0;padding:12px 18px 18px}.plot-controls{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 8px}.navigation{display:flex;align-items:center;gap:7px;white-space:nowrap}.icon-button{width:30px;height:30px;border:1px solid #d5dfe7;border-radius:5px;background:#fff;color:#4a6175;font-size:23px;line-height:1;padding:0}.navigation span{font-size:12px;color:#6e8192}.range-controls{display:flex;align-items:center;gap:6px;font-size:12px;color:#738496}.range-controls input{width:84px;height:30px;font-size:12px;padding:4px}.range-controls select{width:86px;height:30px;font-size:12px;padding:3px 22px 3px 6px}.waveform-wrap{position:relative;height:315px;border:1px solid #e4ebf1;border-radius:5px;background:#fff;overflow:hidden}.waveform-wrap canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}.empty-plot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#fbfcfe;pointer-events:none;color:#7f93a5;text-align:center;padding:20px}.empty-plot[hidden]{display:none}.empty-wave{font-size:70px;color:#b1c9d6;line-height:1}.empty-plot strong{font-size:15px;font-weight:500;margin:12px 0 5px}.empty-plot p{font-size:12px}.plot-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 1px;font-size:11px;color:#718498}.legend{display:flex;align-items:center;gap:11px;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:4px}.legend-dot:before{content:"";width:6px;height:6px;border-radius:50%;display:inline-block;background:var(--teal)}.legend-dot.excluded:before{background:var(--red)}.legend-line:before{content:"";width:13px;height:1.5px;background:#294a63;display:inline-block}.selected-event{padding:13px;background:#f3f7fa;border-radius:6px;margin-top:7px}.selected-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:30px}.selected-heading strong{font-size:13px;color:#2e4b61}.selected-measures{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}.selected-measures span{display:block;font-size:11px;color:#7c8e9f}.selected-measures strong{font-size:13px;font-weight:600;display:block;font-variant-numeric:tabular-nums}.selected-event .hint{font-size:11px;margin-bottom:0}.baseline-editor{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12px;color:#5d7487}.baseline-editor[hidden]{display:none}.baseline-editor input{width:105px;height:31px;font-size:12px}.manual-add{display:flex;align-items:center;gap:8px;margin-top:12px;color:#597186;font-size:12px}.manual-add input{width:115px;max-width:35%;height:32px;font-size:12px}.event-panel{border-left:1px solid var(--border);background:#fcfdfe;min-width:0}.event-list-heading{display:flex;justify-content:space-between;align-items:center;padding:14px 12px 10px;gap:10px}.event-list-heading strong{font-size:13px}.event-list-heading select{width:74px;height:29px;font-size:12px;padding:3px 20px 3px 7px}.event-list-scroll{max-height:535px;overflow:auto;scrollbar-width:thin}.event-table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}.event-table th{position:sticky;top:0;z-index:1;background:#edf3f7;color:#647a8d;font-size:11px;font-weight:500;text-align:right;padding:8px 10px;border-top:1px solid #e2eaf0;border-bottom:1px solid #e2eaf0}.event-table th:first-child{text-align:center;width:42px}.event-table td{text-align:right;padding:8px 10px;border-bottom:1px solid #e9eff4;cursor:pointer}.event-table td:first-child{text-align:center}.event-table input{accent-color:var(--teal);cursor:pointer}.event-table tr.selected td{background:#e0f0f0}.event-table tr.excluded td{color:#99a7b4;background:#fafbfc}.event-table tr.selected.excluded td{background:#f2e9e9}.event-table tr.manual td:last-child:after{content:" +";color:var(--teal);font-weight:bold}.event-table tr:hover td{background:#eef5f7}.event-table .empty-row{text-align:center!important;padding:26px 12px;color:#91a1af;font-size:12px}.event-count{padding:12px;font-size:12px;color:#7b8b9c;border-top:1px solid #e4ebf1}.warnings-card{padding:15px 20px;border-color:#ead9b4;background:#fffaf0}.warnings-card h2{font-size:14px;color:#7f621f}.warnings-card ul{margin:8px 0 0;padding-left:20px;color:#816e43;font-size:13px}.warnings-card li{margin:4px 0}.export-bar{display:flex;justify-content:space-between;align-items:center;gap:15px;background:#e8eff5;border:1px solid #dce6ed;border-radius:8px;padding:18px 20px;margin-top:20px}.export-bar h2{font-size:15px}.export-bar p{font-size:12px;color:#6a8195;margin-top:4px}.export-actions{display:flex;gap:7px;flex-wrap:wrap}.workspace-footer{margin-top:16px;font-size:12px;color:#7f91a1;text-align:center}[hidden]{display:none!important}/* Keep event measurements readable during prolonged review. */
-.brand small{font-size:15px}
-.baseline-hint { color: #866406; font-size: 12px; }
-.event-table{font-size:14px}.selected-measures strong{font-size:14px}.range-controls input{width:96px;font-size:14px}.range-controls select{font-size:14px}.baseline-editor input,.manual-add input{font-size:14px}.baseline-editor label,.manual-add label{font-size:13px}
-
-
-.batch-records{margin-top:16px;padding-top:13px;border-top:1px solid var(--border)}.batch-records .small-note{margin-top:7px;line-height:1.6}.batch-progress{padding:9px 10px;background:#e9f4f4;color:#286b75;border-radius:5px;margin-top:12px;font-size:13px}.batch-errors{margin-top:10px;font-size:13px;color:#916334}.batch-errors summary{cursor:pointer}.batch-errors ul{padding-left:17px;max-height:150px;overflow:auto;margin:8px 0}.batch-errors li{overflow-wrap:anywhere;margin:5px 0}.export-actions{justify-content:flex-end}.export-bar{align-items:flex-start}.export-bar>div:first-child{min-width:170px}.export-actions .button{font-size:13px}
-
-
-.files-sidebar {
-  border-right: 1px solid var(--border);
+  <title>EPANA v1.2.1 · EJP / mEJP 분석</title>
+  <style>/* Base and form controls */
+:root {
+  font-family: "Segoe UI","Malgun Gothic","Noto Sans CJK KR",Arial,sans-serif;
+  color: #172b42;
+  background: #f3f6fa;
+  font-synthesis: none;
+  --navy: #162d46;
+  --teal: #087f88;
+  --teal-light: #e4f3f2;
+  --border: #dce4eb;
+  --muted: #5c7084;
+  --red: #bd4855;
 }
-.settings-sidebar {
-  border-left: 1px solid var(--border);
+* { box-sizing: border-box; }
+body { margin: 0; font-size: 15px; line-height: 1.55; }
+button, input, select { font: inherit; }
+button, label.file-button { cursor: pointer; }
+button:disabled { opacity: .42; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 3px solid #6abec6;
+  outline-offset: 2px;
 }
+input[type=number], select {
+  width: 100%;
+  height: 38px;
+  border: 1px solid #cbd7e1;
+  background: #fff;
+  color: var(--navy);
+  border-radius: 6px;
+  padding: 6px 9px;
+}
+select {
+  padding-right: 27px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M2 2l4 4 4-4' fill='none' stroke='%235c7084' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+}
+h1, h2, p { margin: 0; }
+h2 { font-size: 16px; font-weight: 700; }
+.field { margin: 10px 0; }
+.field label { display: block; font-size: 14px; margin-bottom: 4px; color: #4c6174; }
+.field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 39px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 8px 14px;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background .14s;
+}
+.button.primary { color: #fff; background: var(--teal); border-color: var(--teal); }
+.button.primary:hover:not(:disabled) { background: #066972; }
+.button.secondary { color: #214156; background: #fff; border-color: #c9d8e2; }
+.button.secondary:hover:not(:disabled) { background: #eef5f8; }
+.button.quiet { background: transparent; color: #4a6477; border-color: transparent; }
+.button.quiet:hover:not(:disabled) { background: #edf3f7; }
+.button.compact { font-size: 13px; padding: 5px 10px; min-height: 32px; }
+.button.full, .file-button { width: 100%; }
+.file-button { position: relative; overflow: hidden; text-align: center; }
+.file-button input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.hint { font-size: 13px; color: var(--muted); line-height: 1.65; margin: 9px 0; }
+.small-note { font-size: 13px; color: var(--teal); margin-top: -4px; }
+.small-note.invalid { color: var(--red); }
+.advanced { margin: 14px 0; }
+.advanced summary { font-size: 14px; color: #3a5970; cursor: pointer; }
+.advanced .field { margin: 10px 0 10px 8px; }
+[hidden] { display: none !important; }
+.field-pair .field { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.field-pair .field label { font-size: 13px; }
+.field input { min-width: 0; }
+
+/* Workspace and file list */
+.app-layout {
+  display: grid;
+  grid-template-columns: clamp(205px, 12.65vw, 252px) minmax(0, 1fr) clamp(254px, 15.3vw, 296px);
+  max-width: 2200px;
+  margin: auto;
+  align-items: start;
+}
+.sidebar { background: #fff; padding: 0 16px 22px; min-width: 0; }
+.side-section { padding: 15px 0; border-bottom: 1px solid var(--border); }
+.side-section h2 { margin-bottom: 10px; font-size: 15px; line-height: 1.45; }
+.file-info {
+  font-size: 13px;
+  margin-top: 13px;
+  padding: 10px;
+  background: #f4f7fa;
+  color: #536c80;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.batch-records { margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--border); }
+.batch-records .small-note { margin-top: 7px; line-height: 1.6; }
+.batch-progress {
+  padding: 9px 10px;
+  background: #e9f4f4;
+  color: #286b75;
+  border-radius: 5px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.batch-errors { margin-top: 10px; font-size: 13px; color: #916334; }
+.batch-errors summary { cursor: pointer; }
+.batch-errors ul { padding-left: 17px; max-height: 150px; overflow: auto; margin: 8px 0; }
+.batch-errors li { overflow-wrap: anywhere; margin: 5px 0; }
+.files-sidebar { border-right: 1px solid var(--border); }
+.settings-sidebar { border-left: 1px solid var(--border); }
 .recording-list-heading {
   display: flex;
   justify-content: space-between;
@@ -28,10 +134,7 @@
   font-size: 14px;
   font-weight: 600;
 }
-.recording-list-heading > span:last-child {
-  font-size: 12px;
-  color: var(--teal);
-}
+.recording-list-heading > span:last-child { font-size: 12px; color: var(--teal); }
 .recording-list {
   display: flex;
   flex-direction: column;
@@ -56,35 +159,219 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.recording-item:hover:not(:disabled) {
-  background: #eef5f8;
+.recording-item:hover:not(:disabled) { background: #eef5f8; }
+.recording-item.active { border-color: var(--teal); background: var(--teal-light); }
+.recording-name { display: block; font-size: 13px; font-weight: 600; line-height: 1.5; }
+.recording-status { display: block; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.recording-item.active .recording-status { color: var(--teal); }
+.layout-identity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.3;
+  padding-top: 15px;
+  white-space: nowrap;
 }
-.recording-item.active {
-  border-color: var(--teal);
-  background: var(--teal-light);
-}
-.recording-name {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-.recording-status {
-  display: block;
-  font-size: 12px;
-  line-height: 1.5;
+.layout-identity svg { width: 28px; height: 28px; flex: none; }
+.layout-identity strong { font-size: 18px; letter-spacing: -.5px; }
+.layout-identity small { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.files-sidebar .side-section { border-bottom: 0; padding-top: 16px; }
+.pc-notice { color: var(--muted); font-size: 12px; padding: 12px 0 0; border-top: 1px solid var(--border); }
+.session-section .file-button { min-height: 33px; padding: 5px; }
+.recording-status, .batch-progress, .small-note { word-break: keep-all; overflow-wrap: anywhere; }
+.batch-records:has(.recording-item:only-child) #recording-review-status { display: none; }
+
+.settings-sidebar .hint {
+  font-size: 12.5px;
+  line-height: 1.6;
   color: var(--muted);
+  margin: 7px 0 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
-.recording-item.active .recording-status {
-  color: var(--teal);
+.export-bar { padding: 16px 0 14px; }
+.export-bar .hint { font-size: 12px; }
+.export-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+.export-actions .button {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px;
+  line-height: 1.4;
+  white-space: normal;
 }
-.plot-controls,
+.export-actions .button::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' stroke='black' stroke-width='1.65' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2V12M6 8L10 12L14 8M3 12V16A1 1 0 0 0 4 17H16A1 1 0 0 0 17 16V12'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Recording title and results */
+.workspace { padding: 14px 18px 22px; min-width: 0; }
+.workspace-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 4px;
+  line-height: 1.3;
+}
+h1 {
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: -.5px;
+  overflow-wrap: anywhere;
+  color: var(--navy);
+  min-width: 0;
+}
+.badge {
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: #e6eef5;
+  color: #4a6277;
+  white-space: nowrap;
+}
+.badge.dirty { background: #fff1d6; color: #805c12; }
+.status { font-size: 12.5px; color: #5c7286; margin: 0 0 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.status.busy { color: var(--teal); font-weight: 600; }
+.error {
+  background: #fff0f0;
+  color: #9a2a37;
+  border: 1px solid #edc0c3;
+  padding: 12px 15px;
+  border-radius: 7px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+.metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.metric {
+  padding: 9px 15px 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: 3px solid #bdd8df;
+  border-radius: 8px;
+  border-top-width: 3px;
+}
+.metric > span { color: #4a6379; font-weight: 600; font-size: 13px; display: block; line-height: 1.4; }
+.metric > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1.35;
+  margin: 1px 0 2px;
+}
+.metric strong { font-size: 27px; letter-spacing: -.65px; font-variant-numeric: tabular-nums; }
+.metric small { font-size: 13px; color: #6f8294; }
+.metric p { font-size: 12px; color: #60788d; line-height: 1.45; }
+.workspace-footer { margin-top: 16px; font-size: 12px; color: #7f91a1; text-align: center; }
+
+/* Review and waveform */
+.review-card, .warnings-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.review-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.tabs { display: flex; gap: 4px; }
+.tab {
+  border: 0;
+  background: transparent;
+  color: #758398;
+  border-radius: 5px;
+  padding: 6px 15px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.tab.active { color: var(--teal); background: var(--teal-light); }
+.toolbar-actions { display: flex; gap: 6px; }
+.overview-wrap { padding: 8px 15px 0; border-bottom: 1px solid #e7edf3; }
+.overview-wrap canvas { width: 100%; height: clamp(62px, 8vh, 84px); display: block; cursor: crosshair; }
+.plot-hint { font-size: 11px; text-align: right; color: #8795a3; margin: 0 0 4px; line-height: 1.2; }
+.waveform-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(216px, 14.7vw, 280px);
+  --plot-h: clamp(245px, calc(100vh - 544px), 500px);
+}
+.plot-column { min-width: 0; padding: 10px 14px 12px; }
+.plot-controls { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin: 0 0 8px; }
+.navigation { display: flex; align-items: center; gap: 7px; white-space: nowrap; flex-wrap: wrap; }
+.icon-button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #d5dfe7;
+  border-radius: 5px;
+  background: #fff;
+  color: #4a6175;
+  font-size: 23px;
+  line-height: 1;
+  padding: 0;
+}
+.navigation span { font-size: 12px; color: #6e8192; }
+.range-controls { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #738496; }
+.range-controls input { width: 96px; height: 30px; font-size: 14px; padding: 4px; }
+.range-controls select { width: 86px; height: 30px; font-size: 14px; padding: 3px 22px 3px 6px; }
+.waveform-wrap {
+  position: relative;
+  height: var(--plot-h);
+  border: 1px solid #e4ebf1;
+  border-radius: 5px;
+  background: #fff;
+  overflow: hidden;
+}
+.waveform-wrap canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.empty-plot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: #fbfcfe;
+  pointer-events: none;
+  color: #7f93a5;
+  text-align: center;
+  padding: 20px;
+}
+.empty-plot[hidden] { display: none; }
+.empty-wave { font-size: 70px; color: #b1c9d6; line-height: 1; }
+.empty-plot strong { font-size: 15px; font-weight: 500; margin: 12px 0 5px; }
+.empty-plot p { font-size: 12px; }
 .plot-footer {
-  flex-wrap: wrap;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px 10px;
+  padding: 6px 1px;
+  font-size: 11px;
+  color: #718498;
 }
-.navigation {
-  flex-wrap: wrap;
+.legend { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+.legend span { display: flex; align-items: center; gap: 4px; }
+.legend-dot:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--teal);
 }
+.legend-dot.excluded:before { background: var(--red); }
+.legend-line:before { content: ""; width: 13px; height: 1.5px; background: #294a63; display: inline-block; }
+.baseline-hint { color: #866406; font-size: 12px; }
+.plot-controls, .plot-footer { flex-wrap: wrap; }
 .voltage-controls {
   display: flex;
   align-items: center;
@@ -93,38 +380,178 @@
   font-size: 12px;
   white-space: nowrap;
 }
-.export-bar {
+
+/* Selected event and manual measurements */
+.selected-event { padding: 10px 12px; background: #f3f7fa; border-radius: 6px; margin: 2px 0 0; }
+.selected-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 24px; }
+.selected-heading strong { font-size: 13px; color: #2e4b61; }
+.selected-measures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 6px; }
+.selected-measures span { display: block; font-size: 11px; color: #7c8e9f; }
+.selected-measures strong { font-size: 14px; font-weight: 600; display: block; font-variant-numeric: tabular-nums; }
+.selected-event .hint { font-size: 11px; margin-bottom: 0; margin-top: 5px; }
+.baseline-editor {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: #5d7487;
+}
+.baseline-editor[hidden] { display: none; }
+.baseline-editor input { width: 105px; height: 31px; font-size: 12px; }
+.manual-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: #597186;
+  font-size: 12px;
+}
+.manual-add input { width: 115px; max-width: 35%; height: 32px; font-size: 12px; }
+.baseline-editor input, .manual-add input { font-size: 14px; }
+.baseline-editor label, .manual-add label { font-size: 13px; }
+
+/* Event list and alerts */
+.event-panel {
+  border-left: 1px solid var(--border);
+  background: #fcfdfe;
+  min-width: 0;
+  display: flex;
   flex-direction: column;
+  min-height: 0;
 }
-.export-actions {
-  justify-content: flex-start;
+.event-list-heading { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px 9px; gap: 10px; }
+.event-list-heading strong { font-size: 13px; }
+.event-list-heading select { width: 74px; height: 29px; font-size: 12px; padding: 3px 20px 3px 7px; }
+.event-list-scroll { overflow: auto; scrollbar-width: thin; flex: 1 1 0; min-height: 0; height: 0; }
+.event-table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.event-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #edf3f7;
+  color: #647a8d;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: right;
+  padding: 8px 10px;
+  border-top: 1px solid #e2eaf0;
+  border-bottom: 1px solid #e2eaf0;
+  white-space: nowrap;
 }
-@media (min-width: 1700px) {
-  .workspace { padding: 30px; }
-  .waveform-layout { grid-template-columns: minmax(0, 1fr) 275px; }
-  .waveform-wrap { height: 370px; }
-  .event-list-scroll { max-height: 590px; }
+.event-table th:first-child { text-align: center; width: 42px; }
+.event-table td { text-align: right; padding: 7px 10px; border-bottom: 1px solid #e9eff4; cursor: pointer; }
+.event-table td:first-child { text-align: center; }
+.event-table input { accent-color: var(--teal); cursor: pointer; }
+.event-table tr.selected td { background: #e0f0f0; }
+.event-table tr.excluded td { color: #99a7b4; background: #fafbfc; }
+.event-table tr.selected.excluded td { background: #f2e9e9; }
+.event-table tr.manual td:last-child:after { content: " +"; color: var(--teal); font-weight: bold; }
+.event-table tr:hover td { background: #eef5f7; }
+.event-table .empty-row { text-align: center!important; padding: 26px 12px; color: #91a1af; font-size: 12px; }
+.event-count { padding: 9px 12px; font-size: 12px; color: var(--muted); border-top: 1px solid #e4ebf1; }
+.warnings-card { padding: 15px 20px; border-color: #ead9b4; background: #fffaf0; }
+.warnings-card h2 { font-size: 14px; color: #7f621f; }
+.warnings-card ul { margin: 8px 0 0; padding-left: 20px; color: #816e43; font-size: 13px; }
+.warnings-card li { margin: 4px 0; }
+.event-table input:disabled { cursor: not-allowed; }
+
+/* The file list and settings can scroll without moving the result cards. */
+@media (min-width: 1200px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    overscroll-behavior-y: contain;
+  }
+  .recording-list { max-height: calc(100dvh - 215px); }
 }
-@media (max-width: 1599px) {
+
+/* Keep the measurements and their editing controls together under the trace. */
+@media (min-width: 801px) {
+  .selected-event {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px 16px;
+  }
+  .selected-measures { grid-area: 1 / 1 / 2 / -1; margin: 0; }
+  .selected-heading { grid-area: 2 / 1 / 3 / 2; }
+  .selected-heading strong { font-size: 12px; }
+  .baseline-editor { grid-area: 2 / 2 / 3 / 3; margin: 0; }
+  .selected-event .hint { grid-column: 1 / -1; margin-top: 0; }
+}
+
+@media (min-width: 1540px) {
+  .waveform-layout { --plot-h: clamp(240px, calc(100vh - 584px), 495px); }
+  .selected-event {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 5px 14px;
+    padding: 8px 12px;
+  }
+  .selected-heading { display: contents; }
+  .selected-heading strong { grid-area: 1 / 1 / 2 / -1; font-size: 13px; }
+  .selected-heading .button { grid-area: 2 / 3 / 3 / 4; }
+  .selected-measures { grid-area: 2 / 1 / 3 / 2; }
+  .selected-event .hint { line-height: 1.35; }
+  .baseline-editor { border-left: 1px solid var(--border); padding-left: 14px; }
+}
+
+@media (max-width: 1349px) {
   .waveform-layout { grid-template-columns: minmax(0, 1fr); }
-  .event-panel { border-left: 0; border-top: 1px solid var(--border); }
-  .event-list-scroll { max-height: 230px; }
+  .event-panel { display: block; border-left: 0; border-top: 1px solid var(--border); }
+  .event-list-scroll { height: auto; max-height: 230px; }
   .event-table th, .event-table td { text-align: left; }
   .event-table th:first-child { width: 55px; }
-  .event-count { padding: 7px 12px; }
-  .metric-grid { gap: 8px; }
-  .metric { padding: 12px; }
-  .metric strong { font-size: 25px; }
 }
-@media (min-width: 1200px) and (max-width: 1399px) {
-  .app-layout { grid-template-columns: 210px minmax(0, 1fr) 260px; }
-  .sidebar { padding-left: 14px; padding-right: 14px; }
-  .workspace { padding: 22px 16px; }
-  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@media (min-width: 1200px) and (max-width: 1530px) {
+  .sidebar { padding-left: 12px; padding-right: 12px; }
+  .workspace { padding: 11px 12px 18px; }
+  .metric-grid { gap: 8px; margin-bottom: 10px; }
+  .metric { padding: 8px 11px; }
+  .metric strong { font-size: 24px; }
+  .metric p { font-size: 11.5px; }
+  .plot-column { padding: 9px 10px; }
+  .plot-controls { gap: 5px; }
+  .range-controls, .navigation, .voltage-controls { gap: 4px; }
+  .range-controls input { width: 82px; }
+  .range-controls select { width: 75px; }
+  .event-table td { padding: 6px; font-size: 13px; }
+  .event-table th { padding: 7px 6px; }
+  .event-list-heading { padding: 10px 9px; gap: 4px; }
+  .event-count { font-size: 11px; padding: 8px 6px; }
 }
+
+@media (min-width: 801px) and (max-height: 840px) {
+  .waveform-layout { --plot-h: clamp(217px, calc(100vh - 506px), 350px); }
+}
+@media (min-width: 801px) and (max-height: 820px) {
+  .workspace { padding-top: 10px; }
+  h1 { font-size: 18px; }
+  .status { margin-bottom: 8px; font-size: 12px; }
+  .metric-grid { margin-bottom: 8px; }
+  .metric { padding: 6px 10px; }
+  .metric strong { font-size: 23px; }
+  .review-toolbar { padding: 5px 10px; }
+  .overview-wrap { padding: 6px 12px 0; }
+  .overview-wrap canvas { height: 57px; }
+  .plot-hint { margin-bottom: 3px; }
+  .plot-controls { margin-bottom: 6px; }
+}
+
+/* Below desktop width the export controls lead the settings below the trace. */
 @media (max-width: 1199px) {
-  .app-layout { grid-template-columns: 230px minmax(0, 1fr); }
-  .workspace { padding: 22px 20px; }
+  .app-layout { grid-template-columns: 205px minmax(0, 1fr); }
+  .workspace { padding-left: 12px; padding-right: 12px; }
+  .metric-grid { gap: 6px; }
+  .metric { padding: 7px; }
+  .metric > span { font-size: 12px; }
+  .metric strong { font-size: 21px; }
+  .metric p { font-size: 11px; }
   .settings-sidebar {
     grid-column: 1 / -1;
     display: grid;
@@ -133,41 +560,73 @@
     border-left: 0;
     border-top: 1px solid var(--border);
   }
-  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .export-bar { grid-column: 1 / -1; }
+  .export-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 800px) {
-  .topbar { padding: 14px 18px; }
-  .local-label { display: none; }
   .app-layout { display: block; }
-  .files-sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
-  .recording-list { max-height: 260px; }
-  .settings-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
-  .settings-sidebar .session-section { grid-column: 1 / -1; }
-  .side-section { padding: 16px 0; }
-  .workspace { padding: 20px 16px; }
-  h1 { font-size: 20px; }
-  .workspace-heading > .badge { display: none; }
-  .review-toolbar { padding: 10px; }
-  .tab { padding: 7px 10px; }
-  .plot-column { padding: 12px; }
-  .plot-footer { align-items: flex-start; flex-direction: column; }
-  .selected-measures { grid-template-columns: repeat(2, 1fr); }
-  .manual-add, .baseline-editor { flex-wrap: wrap; }
-  .range-controls label { font-size: 11px; }
-  .toolbar-actions { gap: 1px; }
+  .files-sidebar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 8px;
+    align-items: center;
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .layout-identity { padding: 0; }
+  .files-sidebar .side-section { display: contents; }
+  .files-sidebar .file-button { min-height: 34px; padding: 6px 11px; font-size: 13px; }
+  .file-info, .pc-notice { display: none; }
+  .batch-records:has(.recording-item:only-child) {
+    border: 0;
+    margin-top: 6px;
+    padding: 0;
+  }
+  .batch-records:has(.recording-item:only-child) .recording-list-heading,
+  .batch-records:has(.recording-item:only-child) .recording-list { display: none; }
+  .batch-records:has(.recording-item:only-child) #recording-review-status { display: block; margin: 0; }
+  .batch-records, .batch-progress, .batch-errors { grid-column: 1 / -1; }
+  .batch-records { margin-top: 9px; padding-top: 7px; }
+  .recording-list-heading { margin: 0 3px 4px; }
+  .recording-list { max-height: 115px; }
+  .recording-item { padding: 6px 9px; gap: 1px; }
+  .workspace { padding: 8px; }
+  h1 { font-size: 17px; }
+  .badge { display: none; }
+  .status { margin-bottom: 8px; }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .metric { padding: 7px 9px; }
+  .metric strong { font-size: 22px; }
+  .review-toolbar { padding: 6px 10px; gap: 6px; flex-wrap: wrap; }
+  .tab { padding: 6px 9px; }
   .button.compact { padding: 5px 7px; }
-  .waveform-wrap { height: 280px; }
+  .overview-wrap { padding: 5px 8px 0; }
+  .overview-wrap canvas { height: 55px; }
+  .waveform-layout { --plot-h: clamp(230px, 31vh, 290px); }
+  .plot-column { padding: 8px; }
+  .plot-controls, .voltage-controls { gap: 4px; }
+  .navigation { flex-wrap: nowrap; }
+  .range-controls { order: 2; }
+  .range-controls input { width: 85px; }
+  .range-controls select { width: 74px; }
+  .range-controls label { font-size: 11px; }
+  .plot-footer { align-items: flex-start; flex-direction: column; }
+  .selected-measures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .manual-add, .baseline-editor, .range-controls { flex-wrap: wrap; }
+  .settings-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+  .export-actions { grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); }
 }
 @media (max-width: 500px) {
   .settings-sidebar { display: block; }
-  .metric strong { font-size: 26px; }
-  .brand strong { font-size: 20px; }
-  .review-toolbar { flex-wrap: wrap; }
-  .export-actions { width: 100%; }
-  .export-actions .button { flex: 1; white-space: normal; }
-  .export-bar > div:first-child { min-width: 0; }
   .workspace-footer { text-align: left; }
-  .metric p { font-size: 11px; }
+}
+@media (max-width: 375px) {
+  .metric strong { font-size: 20px; }
+  .metric-grid { gap: 6px; }
+  .metric > span { font-size: 11px; }
+  .navigation { gap: 3px; }
+  .tab { font-size: 13px; padding: 5px 6px; }
 }
 </style>
   
@@ -177,12 +636,15 @@
   
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">∿</span><div><strong>EPANA <small>v1.2</small></strong><span>EJP / mEJP 분석과 파형 검토</span></div></div>
-    <div class="local-label">로컬 분석 · 파일은 이 PC에서 처리됩니다</div>
-  </header>
   <main class="app-layout">
     <aside class="sidebar files-sidebar" aria-label="기록 파일">
+      <div class="layout-identity">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#e0f3f2"/>
+          <path d="M4 17 H9 L12 10 L17 23 L21 14 L23 17 H28" stroke="#087f88" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <strong>EPANA</strong><small>v1.2.1</small>
+      </div>
       <section class="side-section">
         <label class="button primary file-button">파일 불러오기<input id="recording-file" type="file" accept=".txt" multiple></label>
         <div id="batch-records" class="batch-records" hidden>
@@ -192,18 +654,22 @@
         </div>
         <div id="batch-progress" role="status" aria-live="polite" class="batch-progress" hidden></div>
         <details id="batch-errors" class="batch-errors" hidden><summary id="batch-error-count">파일 확인 필요</summary><ul id="batch-error-list"></ul></details>
-        <div id="file-info" class="file-info">아직 기록을 불러오지 않았습니다.</div>
+        <div id="file-info" class="file-info">불러온 기록이 없습니다.</div>
       </section>
+      <p class="pc-notice">파일은 이 PC에서만 처리됩니다.</p>
     </aside>
     <section class="workspace">
-      <div class="workspace-heading"><div><p class="eyebrow">RECORDING WORKSPACE</p><h1 id="recording-title">파형을 확인하고, 분석 결과를 완성하세요.</h1></div><div id="review-badge" class="badge">기록 선택 대기</div></div>
+      <div class="workspace-heading">
+        <h1 id="recording-title">파형을 확인하고, 분석 결과를 완성하세요.</h1>
+        <div id="review-badge" class="badge">기록 선택 대기</div>
+      </div>
       <div id="status" role="status" aria-live="polite" class="status">TXT 파일을 불러와 분석을 시작하세요.</div>
       <div id="error" role="alert" class="error" hidden></div>
       <div class="metric-grid" aria-label="분석 결과">
         <article class="metric"><span>EJP</span><div><strong id="metric-ejp">—</strong><small>mV</small></div><p id="metric-ejp-count">30개 이벤트 평균</p></article>
         <article class="metric"><span>mEJP</span><div><strong id="metric-mini">—</strong><small>mV</small></div><p id="metric-mini-count">채택 이벤트의 진폭 평균</p></article>
         <article class="metric"><span>mEJP freq</span><div><strong id="metric-frequency">—</strong><small>Hz</small></div><p id="metric-frequency-note">채택 개수 / 60초</p></article>
-        <article class="metric"><span>EJP / mEJP</span><div><strong id="metric-quantal">—</strong></div><p>Quantal content</p></article>
+        <article class="metric"><span>Quantal content (QC)</span><div><strong id="metric-quantal">—</strong></div><p>EJP / mEJP</p></article>
       </div>
       <section class="review-card" aria-label="파형 검토">
         <div class="review-toolbar"><div class="tabs" role="tablist" aria-label="검토 종류"><button id="tab-mini" role="tab" aria-selected="true" class="tab active">mEJP 검토</button><button id="tab-ejp" role="tab" aria-selected="false" class="tab">EJP 확인</button></div><div class="toolbar-actions"><button id="undo" class="button quiet compact" disabled>되돌리기</button></div></div>
@@ -224,12 +690,18 @@
         </div>
       </section>
       <section id="warnings-card" class="warnings-card" hidden><h2>확인할 사항</h2><ul id="warnings"></ul></section>
-      <section class="export-bar"><div><h2>분석 파일 묶음</h2><p>원본 ABF · 채택한 EJP 파형 ABF · 채택한 mEJP 시간/진폭 CSV를 저장합니다. 전체 저장은 유형별 폴더와 전체 기록 요약 CSV를 포함합니다.</p></div><div class="export-actions"><button id="batch-analysis-files" class="button primary" disabled>전체 샘플 분석 파일 (ZIP)</button><button id="export-analysis-files" class="button secondary" disabled>선택 샘플 분석 파일 (ZIP)</button></div></section>
-
       <footer class="workspace-footer">자동 검출 결과를 검토한 후 저장하세요. 원본 ABF 출력에는 EJP용 필터가 적용되지 않습니다.</footer>
     </section>
 
-    <aside class="sidebar settings-sidebar" aria-label="검토 저장과 분석 설정">
+    <aside class="sidebar settings-sidebar" aria-label="분석 파일 묶음, 검토 저장과 분석 설정">
+      <section class="side-section export-bar">
+        <h2>분석 파일 묶음</h2>
+        <div class="export-actions">
+          <button id="batch-analysis-files" class="button primary" disabled>전체 샘플 분석 파일 (ZIP)</button>
+          <button id="export-analysis-files" class="button secondary" disabled>선택 샘플 분석 파일 (ZIP)</button>
+        </div>
+        <p class="hint">원본 ABF · EJP ABF · mEJP CSV · JSON<br>전체 ZIP은 기록별 요약 CSV 포함</p>
+      </section>
       <section class="side-section session-section">
         <h2>검토 저장</h2>
         <button id="save-session" class="button secondary full" disabled>검토 세션 저장</button>
@@ -239,8 +711,8 @@
       <section class="side-section">
         <h2>EJP 설정</h2>
         <div class="field"><label for="ejp-detection-mode">검출 방식</label><select id="ejp-detection-mode"><option value="1" selected>Baseline 변화 추적</option><option value="0">고정 baseline</option></select></div>
-        <div class="field-pair"><div class="field"><label for="ejp-baseline">고정 Baseline (mV)</label><input id="ejp-baseline" type="number" step="0.01" placeholder="파일별 자동 설정"></div><div class="field"><label for="ejp-trigger">Trigger Δ (mV)</label><input id="ejp-trigger" type="number" min="0.001" step="0.01" value="5"></div></div>
-        <p class="hint">검출선 = 선택한 방식의 baseline + Trigger Δ</p>
+        <div class="field-pair"><div class="field"><label for="ejp-baseline">고정 Baseline (mV)</label><input id="ejp-baseline" type="number" step="0.01" placeholder="자동 설정"></div><div class="field"><label for="ejp-trigger">Trigger Δ (mV)</label><input id="ejp-trigger" type="number" min="0.001" step="0.01" value="5"></div></div>
+        <p class="hint">검출선 = 선택한 방식의 baseline + Trigger Δ<br>검출용 baseline이 −50 mV를 초과하면 EJP를 자동 기각합니다.</p>
         <button id="auto-ejp-baseline" class="button secondary full" disabled>고정 baseline 자동 찾기</button>
         <p id="ejp-baseline-note" class="hint">검출선은 시간별 추적 baseline + Trigger Δ입니다. 고정 baseline 값은 파형 표시 기준으로 사용합니다.</p>
         <div class="field"><label for="ejp-cutoff">Gaussian low-pass (Hz)</label><input id="ejp-cutoff" type="number" min="1" step="1" value="120"></div>
@@ -698,7 +1170,7 @@
   if (root) root.EphysAnalysis = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 'epana-1.2.0';
+  const VERSION = 'epana-1.2.1';
   const MINI_DEFAULTS = Object.freeze({
     start: 3, end: 63, minAmplitude: 0.25,
     baselineLookbackMs: 25, baselineAverageMs: 4,
@@ -712,7 +1184,7 @@
     baseline: -67.06, trigger: 5, cutoffHz: 120,
     expectedCount: 30, stimulusInterval: 2,
     pretriggerMs: 100, posttriggerMs: 600,
-    amplitudeMode: 1, detectionMode: 1, excludeElectrodeRemoval: 1,
+    amplitudeMode: 1, detectionMode: 1, excludeElectrodeRemoval: 1, rejectHighDetectionBaseline: 1,
   });
   function finite(v, name) {
     if (!Number.isFinite(v)) throw new Error(name + ' must be a finite number.');
@@ -771,6 +1243,12 @@
     }
     return filtered;
   }
+  function exceedsEJPBaselineLimit(detectionBaseline, settings) {
+    // Filtering a constant -50 mV can produce -49.99999999999999 mV.
+    // Apply roundoff tolerance only to the computed, tracked baseline.
+    const tolerance = settings.detectionMode === 1 ? 1e-10 : 0;
+    return settings.rejectHighDetectionBaseline === 1 && detectionBaseline > -50 + tolerance;
+  }
   function measureEJP(recording, event, options, extra) {
     const info = recordingInfo(recording), {y, fs, dt, t0, n} = info;
     const settings = Object.assign({}, EJP_DEFAULTS, options || {});
@@ -780,12 +1258,16 @@
     const filtered = extra.filtered || gaussianFilter(y, fs, settings.cutoffHz);
     if (filtered.length !== n) throw new Error('EJP filtered signal length does not match the recording.');
     const peakIndex = event.peakIndex, peak = finite(filtered[peakIndex], 'EJP peak');
-    const flags = (event.flags || []).filter(f => !/^ejp-(onset|baseline|overlap|nonpositive)/.test(f) && f !== 'manual-baseline');
+    const flags = (event.flags || []).filter(f => !/^ejp-(onset|baseline|overlap|nonpositive)/.test(f) && f !== 'manual-baseline' && f !== 'ejp-high-detection-baseline');
     const detectionBaseline = settings.detectionMode === 1 && Number.isFinite(event.detectionBaseline)
       ? event.detectionBaseline : finite(settings.baseline, 'EJP detection baseline');
     const out = {...event, peak, filteredPeak:peak, amplitudeSource:'filtered', detectionBaseline, flags,
       onsetIndex:null, onsetTime:null, baselineStartIndex:null, baselineEndIndex:null,
       baselineStartTime:null, baselineEndTime:null, baselineNoise:null, baselineSlope:null};
+    if (exceedsEJPBaselineLimit(detectionBaseline, settings)) {
+      out.accepted = false;
+      flags.push('ejp-high-detection-baseline');
+    }
     if (Object.prototype.hasOwnProperty.call(extra, 'baselineOverride')) {
       out.baseline = finite(extra.baselineOverride, 'EJP manual baseline');
       out.amplitude = peak - out.baseline; out.baselineMethod = 'manual'; out.flags.push('manual-baseline');
@@ -969,6 +1451,7 @@
     if(settings.amplitudeMode!==0&&settings.amplitudeMode!==1)throw new Error('Unsupported EJP amplitude mode.');
     if(settings.detectionMode!==0&&settings.detectionMode!==1)throw new Error('Unsupported EJP detection mode.');
     if(![0,1].includes(settings.excludeElectrodeRemoval))throw new Error('Unsupported electrode removal mode.');
+    if(![0,1].includes(settings.rejectHighDetectionBaseline))throw new Error('Unsupported EJP detection baseline limit mode.');
     const start = settings.rangeStart == null ? t0 : finite(settings.rangeStart, 'EJP range start');
     const stop = settings.rangeEnd == null ? end : finite(settings.rangeEnd, 'EJP range end');
     if (start < t0 - dt / 10 || stop > end + dt / 10 || stop <= start) throw new Error('EJP search range lies outside the recording.');
@@ -1016,19 +1499,24 @@
       }
     }
     if (begun != null) warnings.push('검색 구간 끝까지 threshold 아래로 돌아오지 않은 미완료 파형을 제외했습니다. 끝부분 artifact 여부를 확인하세요.');
-    if (events.length !== settings.expectedCount) warnings.push('EJP가 ' + events.length + '개 검출되었습니다. 예상 ' + settings.expectedCount + '개와 다르며, 개수를 강제로 맞추지 않았습니다.');
+    for(let i=0;i<events.length;i++)events[i]=measureEJP(recording,events[i],settings,{filtered});
+    // Keep rejected candidates visible for review. They do not participate
+    // in stimulus interval checks or count warnings for the retained set.
+    const eligible = events.filter(e => !e.flags.includes('ejp-high-detection-baseline'));
+    const rejected = events.length - eligible.length;
+    if (rejected) warnings.push('검출용 baseline이 −50 mV를 초과한 EJP 후보 ' + rejected + '개를 자동 기각했습니다. 제외 목록에서 확인할 수 있습니다.');
+    if (eligible.length !== settings.expectedCount) warnings.push('EJP가 ' + eligible.length + '개 검출되었습니다. 예상 ' + settings.expectedCount + '개와 다르며, 개수를 강제로 맞추지 않았습니다.');
     const intervalErrors = [];
-    for (let i = 1; i < events.length; i++) {
-      const interval = events[i].time - events[i - 1].time;
+    for (let i = 1; i < eligible.length; i++) {
+      const interval = eligible[i].time - eligible[i - 1].time;
       if (Math.abs(interval - settings.stimulusInterval) > Math.max(0.02, settings.stimulusInterval * 0.05)) {
-        intervalErrors.push({ previousId: events[i - 1].id, id: events[i].id, interval });
-        events[i].flags.push('stimulus-interval-mismatch');
+        intervalErrors.push({ previousId: eligible[i - 1].id, id: eligible[i].id, interval });
+        eligible[i].flags.push('stimulus-interval-mismatch');
       }
     }
     if (intervalErrors.length) warnings.push('일부 EJP 간격이 예상 자극 간격(' + settings.stimulusInterval + '초)과 다릅니다. 중복·누락·artifact를 확인하세요.');
-    if (events.some(e => e.flags.includes('brief-transient-check-artifact'))) warnings.push('매우 짧은 threshold 통과가 있습니다. artifact인지 확인하세요.');
-    for(let i=0;i<events.length;i++)events[i]=measureEJP(recording,events[i],settings,{filtered});
-    if(events.some(e=>e.flags.some(f=>['ejp-onset-ambiguous','ejp-onset-search-clipped','ejp-baseline-context-clipped','ejp-baseline-not-flat','ejp-nonpositive-local-amplitude'].includes(f))))warnings.push('일부 EJP의 시작점 또는 개별 baseline이 불확실합니다. 표시된 구간을 확인하고 필요하면 baseline을 직접 수정하세요.');
+    if (eligible.some(e => e.flags.includes('brief-transient-check-artifact'))) warnings.push('매우 짧은 threshold 통과가 있습니다. artifact인지 확인하세요.');
+    if(eligible.some(e=>e.flags.some(f=>['ejp-onset-ambiguous','ejp-onset-search-clipped','ejp-baseline-context-clipped','ejp-baseline-not-flat','ejp-nonpositive-local-amplitude'].includes(f))))warnings.push('일부 EJP의 시작점 또는 개별 baseline이 불확실합니다. 표시된 구간을 확인하고 필요하면 baseline을 직접 수정하세요.');
     return { events, filtered, mean: mean(events.filter(e=>e.accepted!==false).map(e => e.amplitude)), count: events.length,
       warnings, settings, kernel: gaussianKernel(fs, settings.cutoffHz), threshold, baselineTrace,
       baselineTracking:tracking?.diagnostics||null, intervalErrors, electrodeRemoval,
@@ -1310,7 +1798,7 @@
       rmse: matched.length ? Math.sqrt(mean(matched.map(x => x.amplitudeError * x.amplitudeError))) : null,
       meanAbsoluteTimeErrorMs: mean(matched.map(x => Math.abs(x.timeErrorMs))), toleranceMs, matchingStrategy };
   }
-  return { VERSION, MINI_DEFAULTS, EJP_DEFAULTS, gaussianKernel, gaussianFilter, analyzeEJP, measureEJP,
+  return { VERSION, MINI_DEFAULTS, EJP_DEFAULTS, gaussianKernel, gaussianFilter, analyzeEJP, measureEJP, exceedsEJPBaselineLimit,
     analyzeMini, measureMini, summarize, compareEvents };
 });
 </script>
@@ -1633,6 +2121,7 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
   Object.assign(flagLabels,{'ejp-onset-ambiguous':'상승 시작 추정 불확실','ejp-onset-search-clipped':'상승 탐색 구간 경계 · 확인 필요','ejp-baseline-context-clipped':'baseline 평균 구간 부족','ejp-baseline-before-artifact':'자극 artifact 앞에서 baseline 측정','ejp-baseline-not-flat':'baseline 구간 전압이 변하는 중','ejp-overlap-or-decay-baseline':'다른 반응의 감쇠와 겹침 가능','ejp-nonpositive-local-amplitude':'개별 진폭이 양수가 아님 · baseline 수정 필요'});
   const currentEvents = () => (S.mode === 'mini' ? S.mini : S.ejp)?.events || [];
   const selectedEvent = () => currentEvents().find(e => String(e.id) === String(S.selectedId));
+  const rejectedByBaseline = e => S.mode==='ejp' && !!e && EphysAnalysis.exceedsEJPBaselineLimit(e.detectionBaseline,S.settings.ejp);
   const eventIndex = e => Number.isFinite(e.peakIndex) ? e.peakIndex : Number.isFinite(e.index) ? e.index : Math.round((e.time-S.recording.startTime)*S.recording.sampleRate);
   const peakValue = e => Number.isFinite(e.peak) ? e.peak : S.recording?.voltage[eventIndex(e)];
   function message(text) { $('status').textContent = text; }
@@ -1745,7 +2234,7 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
     finally { S.busy=false; $('status').classList.remove('busy'); renderEventList(); renderRecordingList(); updateButtons(); }
   }
   function settingsFromInputs() {
-    const ejp={detectionMode:numeric('ejp-detection-mode'),baseline:numeric('ejp-baseline'),trigger:numeric('ejp-trigger'),cutoffHz:numeric('ejp-cutoff'),expectedCount:30,stimulusInterval:2,amplitudeMode:1,excludeElectrodeRemoval:1};
+    const ejp={detectionMode:numeric('ejp-detection-mode'),baseline:numeric('ejp-baseline'),trigger:numeric('ejp-trigger'),cutoffHz:numeric('ejp-cutoff'),expectedCount:30,stimulusInterval:2,amplitudeMode:1,excludeElectrodeRemoval:1,rejectHighDetectionBaseline:1};
     if(![0,1].includes(ejp.detectionMode))throw new Error('지원하는 EJP 검출 방식을 선택하세요.');
     const hasStart=$('ejp-start').value.trim()!=='',hasEnd=$('ejp-end').value.trim()!=='';
     if(hasStart!==hasEnd)throw new Error('EJP 검색 시작과 끝을 함께 입력하거나 둘 다 비워 두세요.');
@@ -1841,7 +2330,7 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
     S.viewStart=selectedEvent()?selectedEvent().time-S.viewWidth*.35:settings.mini.start;
     const entry=activeEntry();if(entry){entry.stage='ready';entry.error='';}saveCurrentRecord();
     clampView(); renderAll();renderBaselineNote();
-    message(`분석 완료 · EJP ${ejp.events.length}개, mEJP ${mini.events.length}개 후보. 파형을 확인하고 채택·제외 또는 추가하세요.`);
+    message(`분석 완료 · EJP 후보 ${ejp.events.length}개 중 ${accepted(ejp.events).length}개 채택, mEJP ${mini.events.length}개 후보. 파형을 확인하세요.`);
     }catch(err){markAnalysisFailure(err);throw err;}
   }
   function updateButtons() {
@@ -1858,7 +2347,8 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
     for (const button of $('recording-list').children) button.disabled = blocked;
     $('add-at-time').disabled=!ready||S.mode!=='mini';
     $('undo').disabled=!ready||!S.undo.length;
-    $('toggle-selected').disabled=!ready||!selectedEvent();
+    const selected=selectedEvent();
+    $('toggle-selected').disabled=!ready||!selected||rejectedByBaseline(selected);
     $('previous-event').disabled=blocked||!S.recording||S.viewStart<=S.recording.startTime;
     $('next-event').disabled=blocked||!S.recording||S.viewStart>=S.recording.startTime+S.recording.duration-S.viewWidth;
     for (const id of ['voltage-up','voltage-down']) $(id).disabled=blocked||!S.recording;
@@ -1879,7 +2369,7 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
     const body=$('event-rows'); body.replaceChildren();
     for(const e of visible) {
       const tr=document.createElement('tr'); tr.dataset.eventId=String(e.id); tr.classList.toggle('selected',String(e.id)===String(S.selectedId)); tr.classList.toggle('excluded',e.accepted===false); tr.classList.toggle('manual',e.source==='manual');
-      const tdCheck=document.createElement('td'), check=document.createElement('input'); check.type='checkbox'; check.checked=e.accepted!==false; check.disabled=S.busy||B.importing; check.setAttribute('aria-label',`${fmt(e.time,4)}초 이벤트 채택`); check.addEventListener('click',ev=>ev.stopPropagation()); check.addEventListener('change',()=>toggleEvent(e.id,check.checked)); tdCheck.append(check);
+      const tdCheck=document.createElement('td'), check=document.createElement('input'); check.type='checkbox'; check.checked=e.accepted!==false; check.disabled=S.busy||B.importing||rejectedByBaseline(e); check.setAttribute('aria-label',`${fmt(e.time,4)}초 이벤트 채택`); check.addEventListener('click',ev=>ev.stopPropagation()); check.addEventListener('change',()=>toggleEvent(e.id,check.checked)); tdCheck.append(check);
       const tdTime=document.createElement('td'); tdTime.textContent=fmt(e.time,4);
       const tdAmp=document.createElement('td'); tdAmp.textContent=fmt(e.amplitude,3);
       tr.append(tdCheck,tdTime,tdAmp); tr.addEventListener('click',()=>selectEvent(e.id)); body.append(tr);
@@ -1896,12 +2386,14 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
     $('selected-amplitude').textContent=item?`${fmt(item.amplitude,4)} mV`:'—';
     $('selected-baseline').textContent=item?`${fmt(item.baseline,4)} mV`:'—';
     $('selected-peak').textContent=item?`${fmt(peakValue(e),4)} mV`:'—';
-    $('toggle-selected').textContent=e?.accepted===false?'다시 채택':'제외';
+    $('toggle-selected').textContent=rejectedByBaseline(e)?'자동 기각':e?.accepted===false?'다시 채택':'제외';
     $('baseline-editor').hidden=!e;
     if(e) $('baseline-value').value=Number.isFinite(e.baseline)?e.baseline.toFixed(6):'';
     const flags=e?.flags?.length?`확인: ${e.flags.map(f=>flagLabels[f]||f).join(', ')}. `:'';
     const measurement=S.mode==='ejp'&&e?(e.baselineOverridden?'이 EJP의 baseline을 직접 지정했습니다. ':Number.isFinite(e.onsetTime)?`상승 시작 ${fmt(e.onsetTime,4)} s · 노란 구간의 전압으로 이 EJP 진폭을 계산합니다. `:S.settings?.ejp.amplitudeMode===0?'이전 세션의 공통 baseline 계산입니다. 재분석하면 이벤트별로 측정합니다. ':'이 EJP의 개별 baseline을 확인하세요. '):'';
-    $('selected-note').textContent=measurement+flags+'← → 표시 구간 이동 · Space 채택/제외 · Z 되돌리기';
+    $('selected-note').textContent=rejectedByBaseline(e)
+      ? `검출용 baseline ${fmt(e.detectionBaseline,4)} mV가 −50 mV를 초과해 자동 기각했습니다. 진폭 측정용 baseline 수정은 기각 여부를 바꾸지 않습니다.`
+      : measurement+flags+'← → 표시 구간 이동 · Space 채택/제외 · Z 되돌리기';
     updateButtons();
   }
   function renderWarnings() {
@@ -1909,6 +2401,7 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
     if(S.settings?.ejp.detectionMode===0&&S.baselineOrigin==='automatic'&&S.baselineEstimate&&S.settings.ejp.baseline===S.baselineEstimate.baseline)list.push(...S.baselineEstimate.warnings);
     if(S.settings?.ejp.amplitudeMode===0)list.push('이전 세션의 EJP 공통 baseline 계산 결과를 보존했습니다. 다시 분석하면 이벤트별 상승 시작 전압으로 진폭을 계산합니다.');
     if(S.settings?.ejp.excludeElectrodeRemoval===0)list.push('이전 세션의 EJP 검토 결과를 보존했습니다. 다시 분석하면 전극 제거 추정 구간을 자동으로 제외합니다.');
+    if(S.settings?.ejp.rejectHighDetectionBaseline===0)list.push('이전 검토 결과를 유지했습니다. 다시 분석하면 검출용 baseline이 −50 mV를 초과한 EJP를 자동 기각합니다.');
     if(S.ejp&&accepted(S.ejp.events).length!==30) list.push(`채택된 EJP는 ${accepted(S.ejp.events).length}개입니다. 기대한 30개와 다르므로 파형과 설정을 확인하세요.`);
     const below=S.mini?.events.filter(e=>e.accepted!==false&&e.amplitude<S.settings.mini.minAmplitude).length||0;if(below) list.push(`수동 검토로 채택된 이벤트 중 ${below}개는 최소 진폭 기준보다 작습니다. CSV와 세션에 이 상태가 그대로 저장됩니다.`);
     $('warnings-card').hidden=!list.length; $('warnings').replaceChildren();for(const w of [...new Set(list)]) { const li=document.createElement('li');li.textContent=w;$('warnings').append(li); }
@@ -1924,7 +2417,9 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
     const prior=S.undo.pop();if(!prior)return;
     S.mini.events=prior.mini;S.ejp.events=prior.ejp;S.selectedId=prior.selectedId;S.dirty=prior.dirty;S.unsaved=true;S.audit.length=prior.auditLength;S.selectedReference=null; setMode(prior.mode,false);renderAll();message('마지막 검토 변경을 되돌렸습니다.');
   }
-  function toggleEvent(id,value) {if(S.busy||B.importing)return;const e=currentEvents().find(e=>String(e.id)===String(id));if(!e)return;if(value&&(!Number.isFinite(e.amplitude)||e.amplitude<=0)){renderEventList();message('양의 진폭을 측정할 수 있도록 이 이벤트의 baseline을 먼저 수정하세요.');return;}pushUndo(value?'accept':'exclude',e.id);e.accepted=value;e.reviewed=true;S.selectedId=e.id;S.selectedReference=null;renderAll();}
+  function toggleEvent(id,value) {if(S.busy||B.importing)return;const e=currentEvents().find(e=>String(e.id)===String(id));if(!e)return;
+    if(value&&rejectedByBaseline(e)){message('검출용 baseline이 −50 mV를 초과해 자동 기각한 EJP입니다.');return;}
+    if(value&&(!Number.isFinite(e.amplitude)||e.amplitude<=0)){renderEventList();message('양의 진폭을 측정할 수 있도록 이 이벤트의 baseline을 먼저 수정하세요.');return;}pushUndo(value?'accept':'exclude',e.id);e.accepted=value;e.reviewed=true;S.selectedId=e.id;S.selectedReference=null;renderAll();}
   function selectEvent(id) {if(S.busy||B.importing)return;S.selectedId=id;S.selectedReference=null;const e=selectedEvent();if(e){S.viewStart=e.time-S.viewWidth*.35;clampView();$('manual-time').value=e.time.toFixed(4);}renderEventList();renderSelected();drawPlots();}
   function moveView(direction) {
     if (!S.recording || S.busy || B.importing) return;
@@ -2280,7 +2775,7 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
       if(all)entries.push({name:'전체 기록 요약.csv',data:batchSummaryCSV(records)});
       entries.push({name:'manifest.csv',data:csv(rows)});
       const layout=all?'유형별 폴더: 원본 ABF / EJP Event ABF / mEJP CSV / JSON\r\n전체 기록 요약.csv: 각 기록의 현재 채택 결과, 적용 설정, 검토 여부와 실패 사유.\r\n':'샘플별 폴더\r\n';
-      entries.push({name:'README.txt',data:'EPANA v1.2 분석 파일 묶음\r\n\r\n'+layout+'동일한 이름은 번호를 붙여 구분하며 모든 출력에 같은 샘플 이름을 사용합니다.\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\n전극 제거가 감지되면 해당 시점부터 EJP 검출과 Event ABF에서 제외합니다. 원본 ABF와 mEJP는 유지됩니다. 추정 시점(초)은 analysis_info.json의 electrodeRemoval.time에 기록됩니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\nEJP 검출선은 선택한 방식의 baseline+Trigger Δ입니다. 기본 추적 방식은 시간별 baseline을 사용합니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
+      entries.push({name:'README.txt',data:'EPANA v1.2.1 분석 파일 묶음\r\n\r\n'+layout+'동일한 이름은 번호를 붙여 구분하며 모든 출력에 같은 샘플 이름을 사용합니다.\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\n전극 제거가 감지되면 해당 시점부터 EJP 검출과 Event ABF에서 제외합니다. 원본 ABF와 mEJP는 유지됩니다. 추정 시점(초)은 analysis_info.json의 electrodeRemoval.time에 기록됩니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\n새 분석에서 검출용 baseline이 −50 mV를 초과한 EJP는 자동 기각합니다. EJP 검출선은 선택한 방식의 baseline+Trigger Δ입니다. 기본 추적 방식은 시간별 baseline을 사용합니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
       download(archiveName,EphysZip.pack(entries),'application/zip');
       message(`분석 파일 ZIP 저장 · 주요 출력 ${saved}개, 생성 불가 ${missing}개. ${all?'유형별 폴더·전체 기록 요약.csv':'샘플 폴더'}와 manifest.csv를 확인하세요.`);
     });
@@ -2296,6 +2791,12 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
       if(type==='mini'&&(e.time<S.settings.mini.start||e.time>=S.settings.mini.end))throw new Error('세션 mEJP 이벤트가 지정 분석 구간 밖에 있습니다.');
       for(const key of allowed.filter(k=>k==='index'||k.endsWith('Index')))if(e[key]!==undefined&&e[key]!==null){const endExclusive=key==='baselineEndIndex'||key==='traceEndIndex';if(!Number.isInteger(e[key])||e[key]<0||e[key]>validEnd-(endExclusive?0:1))throw new Error('세션의 이벤트 표본 위치가 올바르지 않습니다.');}
       if(!Number.isInteger(e.peakIndex)||Math.abs(e.time-(S.recording.startTime+e.peakIndex*S.recording.dt))>S.recording.dt*.001)throw new Error('세션의 peak 시간과 표본 위치가 서로 일치하지 않습니다.');
+      if(type==='ejp'&&analysisResult.settings.rejectHighDetectionBaseline===1){
+        const detectionBaseline=analysisResult.baselineTrace?.[e.peakIndex]??analysisResult.settings.baseline;
+        if(!Number.isFinite(e.detectionBaseline)||Math.abs(e.detectionBaseline-detectionBaseline)>1e-6||
+          (e.accepted&&EphysAnalysis.exceedsEJPBaselineLimit(detectionBaseline,analysisResult.settings)))
+          throw new Error('세션의 EJP 검출용 baseline 또는 자동 기각 상태가 분석 결과와 일치하지 않습니다.');
+      }
       if(Math.abs(e.peak-e.baseline-e.amplitude)>1e-5)throw new Error('세션의 peak, baseline, 진폭 값이 서로 일치하지 않습니다.');
       const actualPeak=(type==='ejp'?analysisResult.filtered:S.recording.voltage)[e.peakIndex];if(Math.abs(actualPeak-e.peak)>1e-5)throw new Error('세션의 peak 전압과 원본 파형이 일치하지 않습니다.');
       ids.add(String(e.id));const out={};for(const key of allowed)if(Object.prototype.hasOwnProperty.call(e,key))out[key]=e[key];out.id=String(e.id);out.flags=Array.isArray(e.flags)?e.flags.filter(x=>typeof x==='string'):[];if(Array.isArray(e.rejectionReasons))out.rejectionReasons=e.rejectionReasons.filter(x=>typeof x==='string');return out;
@@ -2309,7 +2810,8 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
     const priorEngine=['1.0.0','1.2.0','1.3.0'].includes(session.engineVersion);
     const fixedDetectionSession=priorEngine||session.engineVersion==='epana-1.0.0';
     const beforeRemovalDetection=fixedDetectionSession||session.engineVersion==='epana-1.1.0';
-    if(!beforeRemovalDetection&&session.engineVersion!==EphysAnalysis.VERSION)throw new Error('지원하지 않는 세션 분석 버전입니다. 이 세션을 만든 프로그램 버전으로 여세요.');
+    const beforeBaselineLimit=beforeRemovalDetection||session.engineVersion==='epana-1.2.0';
+    if(!beforeBaselineLimit&&session.engineVersion!==EphysAnalysis.VERSION)throw new Error('지원하지 않는 세션 분석 버전입니다. 이 세션을 만든 프로그램 버전으로 여세요.');
     if(session.recording?.fingerprint!==S.fingerprint||session.recording.points!==S.recording.voltage.length||session.recording.sampleRate!==S.recording.sampleRate)throw new Error('세션의 원본 기록과 현재 파일이 일치하지 않습니다. 세션을 저장할 때 사용한 같은 파일을 선택하세요.');
     if(!confirmDiscard())return;
     // Stage validation before replacing the current review so a corrupt session cannot discard it.
@@ -2324,6 +2826,7 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
         if(priorEngine&&kind==='ejp'&&key==='amplitudeMode')continue;
         if(fixedDetectionSession&&kind==='ejp'&&key==='detectionMode')continue;
         if(beforeRemovalDetection&&kind==='ejp'&&key==='excludeElectrodeRemoval')continue;
+        if(beforeBaselineLimit&&kind==='ejp'&&key==='rejectHighDetectionBaseline')continue;
         if(!Number.isFinite(session.settings[kind][key]))throw new Error('세션의 전체 분석 설정이 누락되었거나 올바르지 않습니다.');
       }
       if(legacy)session.settings.mini={...EphysAnalysis.MINI_DEFAULTS,...session.settings.mini,detectorVersion:1};
@@ -2336,6 +2839,7 @@ root.EphysExample={recording:root.EphysIO.parseABF(decode(rawABFBase64),{name:"P
       settings.ejp.amplitudeMode=session.settings.ejp.amplitudeMode;
       settings.ejp.detectionMode=session.settings.ejp.detectionMode;
       settings.ejp.excludeElectrodeRemoval=session.settings.ejp.excludeElectrodeRemoval;
+      settings.ejp.rejectHighDetectionBaseline=beforeBaselineLimit?0:session.settings.ejp.rejectHighDetectionBaseline;
       stagedEJP=EphysAnalysis.analyzeEJP(S.recording,settings.ejp);stagedMini=EphysAnalysis.analyzeMini(S.recording,settings.mini);settings={ejp:{...stagedEJP.settings},mini:{...stagedMini.settings}};S.settings=settings;
       ejpEvents=validateSessionEvents(session.events?.ejp,'ejp',stagedEJP);miniEvents=validateSessionEvents(session.events?.mini,'mini',stagedMini);autoEJP=validateSessionEvents(session.automatic?.ejp,'ejp',stagedEJP);autoMini=validateSessionEvents(session.automatic?.mini,'mini',stagedMini);
       if(!session.reference||typeof session.reference.name!=='string'||!Array.isArray(session.reference.events)||session.reference.events.length>200000)throw new Error('세션의 수동 참조 정보가 올바르지 않습니다.');

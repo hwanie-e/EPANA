@@ -24,7 +24,7 @@
   if (root) root.EphysAnalysis = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 'epana-1.2.0';
+  const VERSION = 'epana-1.2.1';
   const MINI_DEFAULTS = Object.freeze({
     start: 3, end: 63, minAmplitude: 0.25,
     baselineLookbackMs: 25, baselineAverageMs: 4,
@@ -38,7 +38,7 @@
     baseline: -67.06, trigger: 5, cutoffHz: 120,
     expectedCount: 30, stimulusInterval: 2,
     pretriggerMs: 100, posttriggerMs: 600,
-    amplitudeMode: 1, detectionMode: 1, excludeElectrodeRemoval: 1,
+    amplitudeMode: 1, detectionMode: 1, excludeElectrodeRemoval: 1, rejectHighDetectionBaseline: 1,
   });
   function finite(v, name) {
     if (!Number.isFinite(v)) throw new Error(name + ' must be a finite number.');
@@ -97,6 +97,12 @@
     }
     return filtered;
   }
+  function exceedsEJPBaselineLimit(detectionBaseline, settings) {
+    // Filtering a constant -50 mV can produce -49.99999999999999 mV.
+    // Apply roundoff tolerance only to the computed, tracked baseline.
+    const tolerance = settings.detectionMode === 1 ? 1e-10 : 0;
+    return settings.rejectHighDetectionBaseline === 1 && detectionBaseline > -50 + tolerance;
+  }
   function measureEJP(recording, event, options, extra) {
     const info = recordingInfo(recording), {y, fs, dt, t0, n} = info;
     const settings = Object.assign({}, EJP_DEFAULTS, options || {});
@@ -106,12 +112,16 @@
     const filtered = extra.filtered || gaussianFilter(y, fs, settings.cutoffHz);
     if (filtered.length !== n) throw new Error('EJP filtered signal length does not match the recording.');
     const peakIndex = event.peakIndex, peak = finite(filtered[peakIndex], 'EJP peak');
-    const flags = (event.flags || []).filter(f => !/^ejp-(onset|baseline|overlap|nonpositive)/.test(f) && f !== 'manual-baseline');
+    const flags = (event.flags || []).filter(f => !/^ejp-(onset|baseline|overlap|nonpositive)/.test(f) && f !== 'manual-baseline' && f !== 'ejp-high-detection-baseline');
     const detectionBaseline = settings.detectionMode === 1 && Number.isFinite(event.detectionBaseline)
       ? event.detectionBaseline : finite(settings.baseline, 'EJP detection baseline');
     const out = {...event, peak, filteredPeak:peak, amplitudeSource:'filtered', detectionBaseline, flags,
       onsetIndex:null, onsetTime:null, baselineStartIndex:null, baselineEndIndex:null,
       baselineStartTime:null, baselineEndTime:null, baselineNoise:null, baselineSlope:null};
+    if (exceedsEJPBaselineLimit(detectionBaseline, settings)) {
+      out.accepted = false;
+      flags.push('ejp-high-detection-baseline');
+    }
     if (Object.prototype.hasOwnProperty.call(extra, 'baselineOverride')) {
       out.baseline = finite(extra.baselineOverride, 'EJP manual baseline');
       out.amplitude = peak - out.baseline; out.baselineMethod = 'manual'; out.flags.push('manual-baseline');
@@ -295,6 +305,7 @@
     if(settings.amplitudeMode!==0&&settings.amplitudeMode!==1)throw new Error('Unsupported EJP amplitude mode.');
     if(settings.detectionMode!==0&&settings.detectionMode!==1)throw new Error('Unsupported EJP detection mode.');
     if(![0,1].includes(settings.excludeElectrodeRemoval))throw new Error('Unsupported electrode removal mode.');
+    if(![0,1].includes(settings.rejectHighDetectionBaseline))throw new Error('Unsupported EJP detection baseline limit mode.');
     const start = settings.rangeStart == null ? t0 : finite(settings.rangeStart, 'EJP range start');
     const stop = settings.rangeEnd == null ? end : finite(settings.rangeEnd, 'EJP range end');
     if (start < t0 - dt / 10 || stop > end + dt / 10 || stop <= start) throw new Error('EJP search range lies outside the recording.');
@@ -342,19 +353,24 @@
       }
     }
     if (begun != null) warnings.push('검색 구간 끝까지 threshold 아래로 돌아오지 않은 미완료 파형을 제외했습니다. 끝부분 artifact 여부를 확인하세요.');
-    if (events.length !== settings.expectedCount) warnings.push('EJP가 ' + events.length + '개 검출되었습니다. 예상 ' + settings.expectedCount + '개와 다르며, 개수를 강제로 맞추지 않았습니다.');
+    for(let i=0;i<events.length;i++)events[i]=measureEJP(recording,events[i],settings,{filtered});
+    // Keep rejected candidates visible for review. They do not participate
+    // in stimulus interval checks or count warnings for the retained set.
+    const eligible = events.filter(e => !e.flags.includes('ejp-high-detection-baseline'));
+    const rejected = events.length - eligible.length;
+    if (rejected) warnings.push('검출용 baseline이 −50 mV를 초과한 EJP 후보 ' + rejected + '개를 자동 기각했습니다. 제외 목록에서 확인할 수 있습니다.');
+    if (eligible.length !== settings.expectedCount) warnings.push('EJP가 ' + eligible.length + '개 검출되었습니다. 예상 ' + settings.expectedCount + '개와 다르며, 개수를 강제로 맞추지 않았습니다.');
     const intervalErrors = [];
-    for (let i = 1; i < events.length; i++) {
-      const interval = events[i].time - events[i - 1].time;
+    for (let i = 1; i < eligible.length; i++) {
+      const interval = eligible[i].time - eligible[i - 1].time;
       if (Math.abs(interval - settings.stimulusInterval) > Math.max(0.02, settings.stimulusInterval * 0.05)) {
-        intervalErrors.push({ previousId: events[i - 1].id, id: events[i].id, interval });
-        events[i].flags.push('stimulus-interval-mismatch');
+        intervalErrors.push({ previousId: eligible[i - 1].id, id: eligible[i].id, interval });
+        eligible[i].flags.push('stimulus-interval-mismatch');
       }
     }
     if (intervalErrors.length) warnings.push('일부 EJP 간격이 예상 자극 간격(' + settings.stimulusInterval + '초)과 다릅니다. 중복·누락·artifact를 확인하세요.');
-    if (events.some(e => e.flags.includes('brief-transient-check-artifact'))) warnings.push('매우 짧은 threshold 통과가 있습니다. artifact인지 확인하세요.');
-    for(let i=0;i<events.length;i++)events[i]=measureEJP(recording,events[i],settings,{filtered});
-    if(events.some(e=>e.flags.some(f=>['ejp-onset-ambiguous','ejp-onset-search-clipped','ejp-baseline-context-clipped','ejp-baseline-not-flat','ejp-nonpositive-local-amplitude'].includes(f))))warnings.push('일부 EJP의 시작점 또는 개별 baseline이 불확실합니다. 표시된 구간을 확인하고 필요하면 baseline을 직접 수정하세요.');
+    if (eligible.some(e => e.flags.includes('brief-transient-check-artifact'))) warnings.push('매우 짧은 threshold 통과가 있습니다. artifact인지 확인하세요.');
+    if(eligible.some(e=>e.flags.some(f=>['ejp-onset-ambiguous','ejp-onset-search-clipped','ejp-baseline-context-clipped','ejp-baseline-not-flat','ejp-nonpositive-local-amplitude'].includes(f))))warnings.push('일부 EJP의 시작점 또는 개별 baseline이 불확실합니다. 표시된 구간을 확인하고 필요하면 baseline을 직접 수정하세요.');
     return { events, filtered, mean: mean(events.filter(e=>e.accepted!==false).map(e => e.amplitude)), count: events.length,
       warnings, settings, kernel: gaussianKernel(fs, settings.cutoffHz), threshold, baselineTrace,
       baselineTracking:tracking?.diagnostics||null, intervalErrors, electrodeRemoval,
@@ -636,6 +652,6 @@
       rmse: matched.length ? Math.sqrt(mean(matched.map(x => x.amplitudeError * x.amplitudeError))) : null,
       meanAbsoluteTimeErrorMs: mean(matched.map(x => Math.abs(x.timeErrorMs))), toleranceMs, matchingStrategy };
   }
-  return { VERSION, MINI_DEFAULTS, EJP_DEFAULTS, gaussianKernel, gaussianFilter, analyzeEJP, measureEJP,
+  return { VERSION, MINI_DEFAULTS, EJP_DEFAULTS, gaussianKernel, gaussianFilter, analyzeEJP, measureEJP, exceedsEJPBaselineLimit,
     analyzeMini, measureMini, summarize, compareEvents };
 });

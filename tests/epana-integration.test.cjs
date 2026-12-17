@@ -32,7 +32,7 @@ function setManualEJP(h,id,baseline){h.app.S.mode='ejp';h.app.S.selectedId=id;h.
 test('new analysis measures each EJP from its own baseline while the common baseline controls detection only',async()=>{
   const h=batch(),{app,element}=h;await app.importFiles([file('drifting.txt',{drift:true})]);
   element('ejp-detection-mode').value='0';app.analyze();
-  assert.equal(A.VERSION,'epana-1.2.0');assert.equal(app.S.settings.ejp.amplitudeMode,1);assert.equal(app.S.ejp.events.length,3);
+  assert.equal(A.VERSION,'epana-1.2.1');assert.equal(app.S.settings.ejp.amplitudeMode,1);assert.equal(app.S.ejp.events.length,3);
   const before=clone(app.S.ejp.events),mini=clone(app.S.mini.events);
   assert.ok(Math.abs(before[0].baseline-before[2].baseline)>2,'Three distinct local baselines follow drift');
   for(const event of before){

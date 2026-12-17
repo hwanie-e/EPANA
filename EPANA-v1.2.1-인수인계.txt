@@ -1,15 +1,18 @@
-EPANA v1.2 — 전극 이탈 자동 제외와 파형 검토
+EPANA v1.2.1 — EJP 검출 baseline 기준과 파형 검토
 최초 EPANA 배포 2026-12-07
 
 실행
 EPANA.html을 Edge/Chrome에서 엽니다. 설치나 서버는 필요 없습니다.
 EPANA.html 하나로 실행되며, 소스·검증·설명서도 ZIP에 함께 있습니다.
+프로그램은 기록이 없는 초기 화면에서 시작합니다.
 기존 Ephys Review가 EPANA로 이름을 바꿨습니다.
 다른 컴퓨터에서 이어서 분석하려면 초(s) 단위 원본 TXT와 저장한 *_review.json도 옮기세요.
 
-v1.2의 화면과 조작
+v1.2.1의 화면과 조작
 1. 파일 불러오기 버튼으로 초(s) 단위 원본 TXT를 여러 개 불러옵니다.
-2. 왼쪽 파일 목록을 클릭해 기록을 전환합니다. 파일별 검토 내용과 표시 구간을 보관합니다.
+2. 데스크톱에서는 왼쪽 파일 목록 위에 작은 EPANA 표시가 있습니다.
+   파일 목록을 클릭해 기록을 전환하며, 파일별 검토 내용과 표시 구간을 보관합니다.
+   파형 위 결과 카드는 EJP / mEJP / mEJP freq / Quantal content (QC) 순서입니다.
 3. 파형의 기본 시간 표시 범위는 5초입니다. 좌우 버튼과 화살표 키는 표시 길이만큼 이동합니다.
    세로축의 초기 범위는 파일의 고정 Baseline 값을 기준으로 정합니다.
    mEJP는 baseline - 1 mV부터 baseline + 4 mV까지 총 5 mV입니다.
@@ -23,7 +26,8 @@ v1.2의 화면과 조작
    화면 안의 mEJP peak를 선택한 뒤 노란 baseline 점선을 위아래로 드래그하고 놓으면
    해당 이벤트의 baseline과 진폭이 수정됩니다. Baseline은 peak보다 낮아야 합니다.
    숫자로 Baseline 수정도 가능하며, 변경은 되돌리기·검토 세션·출력에 반영됩니다.
-5. 오른쪽 설정은 검토 저장, EJP 설정, mEJP 설정 순서입니다.
+5. 오른쪽 패널은 분석 파일 묶음 → 검토 저장 → EJP 설정 → mEJP 설정 순서입니다.
+   파형 영역과 별도로 스크롤하며, 창 너비가 1200px 미만이면 본문 아래로 이동합니다.
 6. 분석 결과 저장 버튼은 전체 샘플 분석 파일 (ZIP), 선택 샘플 분석 파일 (ZIP) 두 개입니다.
    전체 ZIP은 최상위 요약 CSV와 파일 종류별 네 폴더로 정리합니다.
    선택 ZIP은 샘플 폴더 구성을 유지합니다. 검토 세션 저장·다시 열기는 그대로 사용합니다.
@@ -41,7 +45,16 @@ v1.2의 화면과 조작
 이런 peak는 원본 파형을 확인하고 고정 baseline 방식의 결과와도 비교합니다.
 진폭은 각 EJP의 상승 시작 전 baseline에서 필터 후 peak까지 측정합니다.
 
-v1.2 전극 이탈 구간 자동 제외
+v1.2.1 검출 baseline에 따른 EJP 제외
+새 분석에서는 검출 baseline(detectionBaseline)이 -50 mV보다 높은 EJP를 모두 제외합니다.
+추적 방식은 필터 후 peak 시각의 추적 baseline, 고정 방식은 설정한 고정 baseline으로 판정합니다.
+진폭 계산용 baseline이나 peak 전압으로 판정하지 않으며, 정확히 -50 mV인 이벤트는 이 기준으로 제외하지 않습니다.
+자동 기각된 후보는 검토 목록에 제외 상태로 남고, EJP 평균·quantal content·EJP Event ABF에 포함되지 않습니다.
+체크박스나 Space로 다시 채택할 수 없으며 진폭 측정용 baseline을 수정해도 기각 상태를 유지합니다.
+원본 ABF와 mEJP 분석·측정은 그대로 유지합니다.
+v1.2 및 이전 세션은 복원·재저장할 때 원래 규칙과 결과를 보존하고, 재분석할 때 새 기준을 적용합니다.
+
+전극 이탈 구간 자동 제외 (v1.2 기준 유지)
 새 EJP 분석에서는 이전 전압보다 30 mV 이상 빠르게 상승해 -20 mV 이상에서
 0.5초 이상 유지되고, 기록 끝까지 이전 baseline으로 지속적으로 회복하지 않는 구간을 찾습니다.
 전극 이탈로 추정한 상승 시작점부터 기록 끝까지 EJP 검색과 EJP Event ABF 파형에서 제외합니다.
@@ -49,7 +62,7 @@ EJP 확인에서 회색으로 표시한 제외 구간과 경고에 나온 추정
 상승이 100 ms보다 느리거나 이후 기록이 0.5초 미만이면 놓칠 수 있습니다.
 이 경우 EJP 검색 구간을 지정하고 다시 분석하세요. 상세 기준은 README.md에 있습니다.
 원본 ABF는 보존된 연속 기록 전체를 출력하며, mEJP 분석·측정은 기존 설정을 그대로 사용합니다.
-이전 세션은 저장된 결과를 유지하고 설정으로 다시 분석할 때 자동 제외를 적용합니다.
+이전 세션은 저장된 결과와 당시 기준을 유지하고 설정으로 다시 분석할 때 현 버전의 분석 기준을 적용합니다.
 
 최초 배포의 분석 기능 변경
 1. EJP 검출과 진폭 측정 baseline을 분리했습니다.
@@ -109,10 +122,12 @@ EJP 파형길이를 맞출때 실제 원본샘플로 연장합니다. 임의padd
 이전 세션을 열면 당시 공통baseline 진폭(amplitudeMode0)을 보존했다는 안내가 나옵니다.
 명시적으로 다시 분석하면 이벤트별baseline(amplitudeMode1)을 사용합니다.
 재분석은 수동검토를 초기화하므로 이전 검토세션을 먼저 저장하세요.
-현재 세션format=epana-review-session,engineVersion=epana-1.2.0입니다.
+현재 세션format=epana-review-session,engineVersion=epana-1.2.1입니다.
 기존 Ephys Review 및 epana-1.0.0 세션은 저장된 이벤트와 고정 baseline 검출 방식으로 복원합니다.
 추적 검출로 바꾸려면 Baseline 변화 추적을 선택하고 설정으로 다시 분석을 누릅니다.
 epana-1.1.0 세션도 저장된 검출 방식과 결과를 보존하며, 재분석 전에는 전극 이탈 자동 제외를 적용하지 않습니다.
+EPANA v1.2(epana-1.2.0) 및 이전 세션은 복원·재저장해도 원래 규칙과 결과를 유지합니다.
+설정으로 다시 분석을 눌러야 검출 baseline이 -50 mV보다 높은 EJP를 제외하는 새 기준을 적용합니다.
 파일명도 세션의 원본일치 확인에 사용됩니다. 예전_prefix이름 세션에는 당시 파일을 사용하세요.
 
 최초 배포 당시 검증과 한계
@@ -124,7 +139,7 @@ validation/epana-browser-report.json은 실제화면·저장파일 검사 결과
 과거v1.x검증보고서는 이전알고리즘의 이력입니다. EPANA기본값 결과와 혼용하지 마세요.
 
 개발 인수인계
-analysis.js: EJP 전극 이탈 자동 제외,detectionMode1(시간별 baseline 추적)/0(고정),amplitudeMode1(local)/0(legacy),measureEJP수동override
+analysis.js: EJP 검출 baseline > -50 mV 제외,전극 이탈 자동 제외,detectionMode1(시간별 baseline 추적)/0(고정),amplitudeMode1(local)/0(legacy),measureEJP수동override
 io.js: TXT first-contiguous-prefix,continuity메타데이터,원본/이벤트ABF
 app.js: EJP수동baseline/mEJP baseline드래그/undo/세션호환,검출선/onset/창표시,종류별ZIP출력
 baseline.js: 기록별검출baseline추정. zip.js: 로컬ZIP생성

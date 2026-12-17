@@ -80,6 +80,27 @@ test('results offer only all-sample and selected-sample ZIP downloads while revi
   }
 });
 
+test('both entry points place results above the trace and export actions first in the settings sidebar', () => {
+  for (const file of ['index.html', 'EPANA.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+    const [files, workspace, settings] = main.split(/<section class="workspace">|<aside class="sidebar settings-sidebar"/);
+    assert.match(files, /EPANA[\s\S]+id="recording-file"/);
+    const waveform = workspace.indexOf('id="waveform"');
+    assert.ok(waveform > 0);
+    for (const id of ['metric-ejp', 'metric-mini', 'metric-frequency', 'metric-quantal']) {
+      assert.ok(workspace.slice(0, waveform).includes('id="' + id + '"'), id);
+    }
+    assert.deepEqual([...settings.matchAll(/<h2>([^<]+)<\/h2>/g)].map(m => m[1]),
+      ['분석 파일 묶음', '검토 저장', 'EJP 설정', 'mEJP 설정']);
+    const exports = settings.split('</section>')[0];
+    for (const id of ['batch-analysis-files', 'export-analysis-files']) {
+      assert.ok(exports.includes('id="' + id + '"'), id);
+      assert.equal(main.split('id="' + id + '"').length, 2);
+    }
+  }
+});
+
 test('default trigger is 5 mV and detects an 8 mV EJP that the old 13.91 mV setting misses', async () => {
   assert.equal(Analysis.EJP_DEFAULTS.trigger, 5);
   const h = batchHarness(); await h.app.importFiles([txtFile('small-EJP.txt', {weakEJP:true})]);
@@ -171,7 +192,8 @@ test('a selected-record bundle exports raw ABF, reviewed mEJP CSV and only the s
 
 test('all-record bundle keeps separate duplicate Korean names and uses each inactive reviewed result', async () => {
   const h = batchHarness(), {app} = h;
-  await app.importFiles([txtFile('동일 이름.txt'), txtFile('동일 이름.txt', {offset:18})]);
+  // Keep both recordings eligible so this checks duplicate Event ABF names.
+  await app.importFiles([txtFile('동일 이름.txt'), txtFile('동일 이름.txt', {offset:17})]);
   app.toggleEvent(app.S.mini.events[0].id, false); app.switchRecording(app.B.records[1].id);
   app.toggleEvent(app.S.mini.events[1].id, false); app.toggleEvent(app.S.mini.events[2].id, false);
   const before = stateDigest(h); await app.exportAnalysisBundle(true);
@@ -195,6 +217,27 @@ test('all-record bundle keeps separate duplicate Korean names and uses each inac
   assert.deepEqual(summary.map(row => Number(row['mEJP count'])), [2, 1]);
   for (const folder of ['원본 ABF', 'EJP Event ABF', 'mEJP CSV', 'JSON']) assert.ok(entries.get('README.txt').toString('utf8').includes(folder));
   assert.equal(stateDigest(h), before);
+});
+
+test('a recording above the EJP baseline limit retains every mini and all raw samples in a batch', async () => {
+  const h = batchHarness(), {app} = h;
+  await app.importFiles([txtFile('대조.txt'),txtFile('높은 전압.txt',{offset:18})]);
+  const high = app.B.records[1].state;
+  assert.equal(high.ejp.events.length,3);
+  assert.ok(high.ejp.events.every(e=>e.detectionBaseline>-50 && !e.accepted));
+  assert.equal(high.mini.events.filter(e=>e.accepted).length,3);
+  await app.exportAnalysisBundle(true);
+  const entries = archiveEntries(h.downloads.at(-1));
+  assert.equal(findBySuffix(entries,'_EJP_Events.abf').length,1);
+  assert.ok(entries.has('EJP Event ABF/대조_EJP_Events.abf'));
+  assert.equal(parseABF(entries.get('원본 ABF/높은 전압.abf')).voltage.length,high.recording.voltage.length);
+  assertMiniCSV(entries.get('mEJP CSV/높은 전압_mEJP.csv'),high.mini.events);
+  const info = JSON.parse(entries.get('JSON/높은 전압_analysis_info.json'));
+  assert.equal(info.summary.ejpCount,0);
+  assert.equal(info.summary.ejp,null);
+  assert.equal(info.summary.quantalContent,null);
+  assert.equal(info.summary.miniCount,3);
+  assert.deepEqual(csvRecords(entries.get('전체 기록 요약.csv')).map(row=>row['EJP count']),['3','0']);
 });
 
 test('partial bundle failures preserve good raw and mini outputs and record every failed component', async () => {

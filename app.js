@@ -14,6 +14,7 @@
   Object.assign(flagLabels,{'ejp-onset-ambiguous':'상승 시작 추정 불확실','ejp-onset-search-clipped':'상승 탐색 구간 경계 · 확인 필요','ejp-baseline-context-clipped':'baseline 평균 구간 부족','ejp-baseline-before-artifact':'자극 artifact 앞에서 baseline 측정','ejp-baseline-not-flat':'baseline 구간 전압이 변하는 중','ejp-overlap-or-decay-baseline':'다른 반응의 감쇠와 겹침 가능','ejp-nonpositive-local-amplitude':'개별 진폭이 양수가 아님 · baseline 수정 필요'});
   const currentEvents = () => (S.mode === 'mini' ? S.mini : S.ejp)?.events || [];
   const selectedEvent = () => currentEvents().find(e => String(e.id) === String(S.selectedId));
+  const rejectedByBaseline = e => S.mode==='ejp' && !!e && EphysAnalysis.exceedsEJPBaselineLimit(e.detectionBaseline,S.settings.ejp);
   const eventIndex = e => Number.isFinite(e.peakIndex) ? e.peakIndex : Number.isFinite(e.index) ? e.index : Math.round((e.time-S.recording.startTime)*S.recording.sampleRate);
   const peakValue = e => Number.isFinite(e.peak) ? e.peak : S.recording?.voltage[eventIndex(e)];
   function message(text) { $('status').textContent = text; }
@@ -126,7 +127,7 @@
     finally { S.busy=false; $('status').classList.remove('busy'); renderEventList(); renderRecordingList(); updateButtons(); }
   }
   function settingsFromInputs() {
-    const ejp={detectionMode:numeric('ejp-detection-mode'),baseline:numeric('ejp-baseline'),trigger:numeric('ejp-trigger'),cutoffHz:numeric('ejp-cutoff'),expectedCount:30,stimulusInterval:2,amplitudeMode:1,excludeElectrodeRemoval:1};
+    const ejp={detectionMode:numeric('ejp-detection-mode'),baseline:numeric('ejp-baseline'),trigger:numeric('ejp-trigger'),cutoffHz:numeric('ejp-cutoff'),expectedCount:30,stimulusInterval:2,amplitudeMode:1,excludeElectrodeRemoval:1,rejectHighDetectionBaseline:1};
     if(![0,1].includes(ejp.detectionMode))throw new Error('지원하는 EJP 검출 방식을 선택하세요.');
     const hasStart=$('ejp-start').value.trim()!=='',hasEnd=$('ejp-end').value.trim()!=='';
     if(hasStart!==hasEnd)throw new Error('EJP 검색 시작과 끝을 함께 입력하거나 둘 다 비워 두세요.');
@@ -222,7 +223,7 @@
     S.viewStart=selectedEvent()?selectedEvent().time-S.viewWidth*.35:settings.mini.start;
     const entry=activeEntry();if(entry){entry.stage='ready';entry.error='';}saveCurrentRecord();
     clampView(); renderAll();renderBaselineNote();
-    message(`분석 완료 · EJP ${ejp.events.length}개, mEJP ${mini.events.length}개 후보. 파형을 확인하고 채택·제외 또는 추가하세요.`);
+    message(`분석 완료 · EJP 후보 ${ejp.events.length}개 중 ${accepted(ejp.events).length}개 채택, mEJP ${mini.events.length}개 후보. 파형을 확인하세요.`);
     }catch(err){markAnalysisFailure(err);throw err;}
   }
   function updateButtons() {
@@ -239,7 +240,8 @@
     for (const button of $('recording-list').children) button.disabled = blocked;
     $('add-at-time').disabled=!ready||S.mode!=='mini';
     $('undo').disabled=!ready||!S.undo.length;
-    $('toggle-selected').disabled=!ready||!selectedEvent();
+    const selected=selectedEvent();
+    $('toggle-selected').disabled=!ready||!selected||rejectedByBaseline(selected);
     $('previous-event').disabled=blocked||!S.recording||S.viewStart<=S.recording.startTime;
     $('next-event').disabled=blocked||!S.recording||S.viewStart>=S.recording.startTime+S.recording.duration-S.viewWidth;
     for (const id of ['voltage-up','voltage-down']) $(id).disabled=blocked||!S.recording;
@@ -260,7 +262,7 @@
     const body=$('event-rows'); body.replaceChildren();
     for(const e of visible) {
       const tr=document.createElement('tr'); tr.dataset.eventId=String(e.id); tr.classList.toggle('selected',String(e.id)===String(S.selectedId)); tr.classList.toggle('excluded',e.accepted===false); tr.classList.toggle('manual',e.source==='manual');
-      const tdCheck=document.createElement('td'), check=document.createElement('input'); check.type='checkbox'; check.checked=e.accepted!==false; check.disabled=S.busy||B.importing; check.setAttribute('aria-label',`${fmt(e.time,4)}초 이벤트 채택`); check.addEventListener('click',ev=>ev.stopPropagation()); check.addEventListener('change',()=>toggleEvent(e.id,check.checked)); tdCheck.append(check);
+      const tdCheck=document.createElement('td'), check=document.createElement('input'); check.type='checkbox'; check.checked=e.accepted!==false; check.disabled=S.busy||B.importing||rejectedByBaseline(e); check.setAttribute('aria-label',`${fmt(e.time,4)}초 이벤트 채택`); check.addEventListener('click',ev=>ev.stopPropagation()); check.addEventListener('change',()=>toggleEvent(e.id,check.checked)); tdCheck.append(check);
       const tdTime=document.createElement('td'); tdTime.textContent=fmt(e.time,4);
       const tdAmp=document.createElement('td'); tdAmp.textContent=fmt(e.amplitude,3);
       tr.append(tdCheck,tdTime,tdAmp); tr.addEventListener('click',()=>selectEvent(e.id)); body.append(tr);
@@ -277,12 +279,14 @@
     $('selected-amplitude').textContent=item?`${fmt(item.amplitude,4)} mV`:'—';
     $('selected-baseline').textContent=item?`${fmt(item.baseline,4)} mV`:'—';
     $('selected-peak').textContent=item?`${fmt(peakValue(e),4)} mV`:'—';
-    $('toggle-selected').textContent=e?.accepted===false?'다시 채택':'제외';
+    $('toggle-selected').textContent=rejectedByBaseline(e)?'자동 기각':e?.accepted===false?'다시 채택':'제외';
     $('baseline-editor').hidden=!e;
     if(e) $('baseline-value').value=Number.isFinite(e.baseline)?e.baseline.toFixed(6):'';
     const flags=e?.flags?.length?`확인: ${e.flags.map(f=>flagLabels[f]||f).join(', ')}. `:'';
     const measurement=S.mode==='ejp'&&e?(e.baselineOverridden?'이 EJP의 baseline을 직접 지정했습니다. ':Number.isFinite(e.onsetTime)?`상승 시작 ${fmt(e.onsetTime,4)} s · 노란 구간의 전압으로 이 EJP 진폭을 계산합니다. `:S.settings?.ejp.amplitudeMode===0?'이전 세션의 공통 baseline 계산입니다. 재분석하면 이벤트별로 측정합니다. ':'이 EJP의 개별 baseline을 확인하세요. '):'';
-    $('selected-note').textContent=measurement+flags+'← → 표시 구간 이동 · Space 채택/제외 · Z 되돌리기';
+    $('selected-note').textContent=rejectedByBaseline(e)
+      ? `검출용 baseline ${fmt(e.detectionBaseline,4)} mV가 −50 mV를 초과해 자동 기각했습니다. 진폭 측정용 baseline 수정은 기각 여부를 바꾸지 않습니다.`
+      : measurement+flags+'← → 표시 구간 이동 · Space 채택/제외 · Z 되돌리기';
     updateButtons();
   }
   function renderWarnings() {
@@ -290,6 +294,7 @@
     if(S.settings?.ejp.detectionMode===0&&S.baselineOrigin==='automatic'&&S.baselineEstimate&&S.settings.ejp.baseline===S.baselineEstimate.baseline)list.push(...S.baselineEstimate.warnings);
     if(S.settings?.ejp.amplitudeMode===0)list.push('이전 세션의 EJP 공통 baseline 계산 결과를 보존했습니다. 다시 분석하면 이벤트별 상승 시작 전압으로 진폭을 계산합니다.');
     if(S.settings?.ejp.excludeElectrodeRemoval===0)list.push('이전 세션의 EJP 검토 결과를 보존했습니다. 다시 분석하면 전극 제거 추정 구간을 자동으로 제외합니다.');
+    if(S.settings?.ejp.rejectHighDetectionBaseline===0)list.push('이전 검토 결과를 유지했습니다. 다시 분석하면 검출용 baseline이 −50 mV를 초과한 EJP를 자동 기각합니다.');
     if(S.ejp&&accepted(S.ejp.events).length!==30) list.push(`채택된 EJP는 ${accepted(S.ejp.events).length}개입니다. 기대한 30개와 다르므로 파형과 설정을 확인하세요.`);
     const below=S.mini?.events.filter(e=>e.accepted!==false&&e.amplitude<S.settings.mini.minAmplitude).length||0;if(below) list.push(`수동 검토로 채택된 이벤트 중 ${below}개는 최소 진폭 기준보다 작습니다. CSV와 세션에 이 상태가 그대로 저장됩니다.`);
     $('warnings-card').hidden=!list.length; $('warnings').replaceChildren();for(const w of [...new Set(list)]) { const li=document.createElement('li');li.textContent=w;$('warnings').append(li); }
@@ -305,7 +310,9 @@
     const prior=S.undo.pop();if(!prior)return;
     S.mini.events=prior.mini;S.ejp.events=prior.ejp;S.selectedId=prior.selectedId;S.dirty=prior.dirty;S.unsaved=true;S.audit.length=prior.auditLength;S.selectedReference=null; setMode(prior.mode,false);renderAll();message('마지막 검토 변경을 되돌렸습니다.');
   }
-  function toggleEvent(id,value) {if(S.busy||B.importing)return;const e=currentEvents().find(e=>String(e.id)===String(id));if(!e)return;if(value&&(!Number.isFinite(e.amplitude)||e.amplitude<=0)){renderEventList();message('양의 진폭을 측정할 수 있도록 이 이벤트의 baseline을 먼저 수정하세요.');return;}pushUndo(value?'accept':'exclude',e.id);e.accepted=value;e.reviewed=true;S.selectedId=e.id;S.selectedReference=null;renderAll();}
+  function toggleEvent(id,value) {if(S.busy||B.importing)return;const e=currentEvents().find(e=>String(e.id)===String(id));if(!e)return;
+    if(value&&rejectedByBaseline(e)){message('검출용 baseline이 −50 mV를 초과해 자동 기각한 EJP입니다.');return;}
+    if(value&&(!Number.isFinite(e.amplitude)||e.amplitude<=0)){renderEventList();message('양의 진폭을 측정할 수 있도록 이 이벤트의 baseline을 먼저 수정하세요.');return;}pushUndo(value?'accept':'exclude',e.id);e.accepted=value;e.reviewed=true;S.selectedId=e.id;S.selectedReference=null;renderAll();}
   function selectEvent(id) {if(S.busy||B.importing)return;S.selectedId=id;S.selectedReference=null;const e=selectedEvent();if(e){S.viewStart=e.time-S.viewWidth*.35;clampView();$('manual-time').value=e.time.toFixed(4);}renderEventList();renderSelected();drawPlots();}
   function moveView(direction) {
     if (!S.recording || S.busy || B.importing) return;
@@ -661,7 +668,7 @@
       if(all)entries.push({name:'전체 기록 요약.csv',data:batchSummaryCSV(records)});
       entries.push({name:'manifest.csv',data:csv(rows)});
       const layout=all?'유형별 폴더: 원본 ABF / EJP Event ABF / mEJP CSV / JSON\r\n전체 기록 요약.csv: 각 기록의 현재 채택 결과, 적용 설정, 검토 여부와 실패 사유.\r\n':'샘플별 폴더\r\n';
-      entries.push({name:'README.txt',data:'EPANA v1.2 분석 파일 묶음\r\n\r\n'+layout+'동일한 이름은 번호를 붙여 구분하며 모든 출력에 같은 샘플 이름을 사용합니다.\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\n전극 제거가 감지되면 해당 시점부터 EJP 검출과 Event ABF에서 제외합니다. 원본 ABF와 mEJP는 유지됩니다. 추정 시점(초)은 analysis_info.json의 electrodeRemoval.time에 기록됩니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\nEJP 검출선은 선택한 방식의 baseline+Trigger Δ입니다. 기본 추적 방식은 시간별 baseline을 사용합니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
+      entries.push({name:'README.txt',data:'EPANA v1.2.1 분석 파일 묶음\r\n\r\n'+layout+'동일한 이름은 번호를 붙여 구분하며 모든 출력에 같은 샘플 이름을 사용합니다.\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\n전극 제거가 감지되면 해당 시점부터 EJP 검출과 Event ABF에서 제외합니다. 원본 ABF와 mEJP는 유지됩니다. 추정 시점(초)은 analysis_info.json의 electrodeRemoval.time에 기록됩니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\n새 분석에서 검출용 baseline이 −50 mV를 초과한 EJP는 자동 기각합니다. EJP 검출선은 선택한 방식의 baseline+Trigger Δ입니다. 기본 추적 방식은 시간별 baseline을 사용합니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
       download(archiveName,EphysZip.pack(entries),'application/zip');
       message(`분석 파일 ZIP 저장 · 주요 출력 ${saved}개, 생성 불가 ${missing}개. ${all?'유형별 폴더·전체 기록 요약.csv':'샘플 폴더'}와 manifest.csv를 확인하세요.`);
     });
@@ -677,6 +684,12 @@
       if(type==='mini'&&(e.time<S.settings.mini.start||e.time>=S.settings.mini.end))throw new Error('세션 mEJP 이벤트가 지정 분석 구간 밖에 있습니다.');
       for(const key of allowed.filter(k=>k==='index'||k.endsWith('Index')))if(e[key]!==undefined&&e[key]!==null){const endExclusive=key==='baselineEndIndex'||key==='traceEndIndex';if(!Number.isInteger(e[key])||e[key]<0||e[key]>validEnd-(endExclusive?0:1))throw new Error('세션의 이벤트 표본 위치가 올바르지 않습니다.');}
       if(!Number.isInteger(e.peakIndex)||Math.abs(e.time-(S.recording.startTime+e.peakIndex*S.recording.dt))>S.recording.dt*.001)throw new Error('세션의 peak 시간과 표본 위치가 서로 일치하지 않습니다.');
+      if(type==='ejp'&&analysisResult.settings.rejectHighDetectionBaseline===1){
+        const detectionBaseline=analysisResult.baselineTrace?.[e.peakIndex]??analysisResult.settings.baseline;
+        if(!Number.isFinite(e.detectionBaseline)||Math.abs(e.detectionBaseline-detectionBaseline)>1e-6||
+          (e.accepted&&EphysAnalysis.exceedsEJPBaselineLimit(detectionBaseline,analysisResult.settings)))
+          throw new Error('세션의 EJP 검출용 baseline 또는 자동 기각 상태가 분석 결과와 일치하지 않습니다.');
+      }
       if(Math.abs(e.peak-e.baseline-e.amplitude)>1e-5)throw new Error('세션의 peak, baseline, 진폭 값이 서로 일치하지 않습니다.');
       const actualPeak=(type==='ejp'?analysisResult.filtered:S.recording.voltage)[e.peakIndex];if(Math.abs(actualPeak-e.peak)>1e-5)throw new Error('세션의 peak 전압과 원본 파형이 일치하지 않습니다.');
       ids.add(String(e.id));const out={};for(const key of allowed)if(Object.prototype.hasOwnProperty.call(e,key))out[key]=e[key];out.id=String(e.id);out.flags=Array.isArray(e.flags)?e.flags.filter(x=>typeof x==='string'):[];if(Array.isArray(e.rejectionReasons))out.rejectionReasons=e.rejectionReasons.filter(x=>typeof x==='string');return out;
@@ -690,7 +703,8 @@
     const priorEngine=['1.0.0','1.2.0','1.3.0'].includes(session.engineVersion);
     const fixedDetectionSession=priorEngine||session.engineVersion==='epana-1.0.0';
     const beforeRemovalDetection=fixedDetectionSession||session.engineVersion==='epana-1.1.0';
-    if(!beforeRemovalDetection&&session.engineVersion!==EphysAnalysis.VERSION)throw new Error('지원하지 않는 세션 분석 버전입니다. 이 세션을 만든 프로그램 버전으로 여세요.');
+    const beforeBaselineLimit=beforeRemovalDetection||session.engineVersion==='epana-1.2.0';
+    if(!beforeBaselineLimit&&session.engineVersion!==EphysAnalysis.VERSION)throw new Error('지원하지 않는 세션 분석 버전입니다. 이 세션을 만든 프로그램 버전으로 여세요.');
     if(session.recording?.fingerprint!==S.fingerprint||session.recording.points!==S.recording.voltage.length||session.recording.sampleRate!==S.recording.sampleRate)throw new Error('세션의 원본 기록과 현재 파일이 일치하지 않습니다. 세션을 저장할 때 사용한 같은 파일을 선택하세요.');
     if(!confirmDiscard())return;
     // Stage validation before replacing the current review so a corrupt session cannot discard it.
@@ -705,6 +719,7 @@
         if(priorEngine&&kind==='ejp'&&key==='amplitudeMode')continue;
         if(fixedDetectionSession&&kind==='ejp'&&key==='detectionMode')continue;
         if(beforeRemovalDetection&&kind==='ejp'&&key==='excludeElectrodeRemoval')continue;
+        if(beforeBaselineLimit&&kind==='ejp'&&key==='rejectHighDetectionBaseline')continue;
         if(!Number.isFinite(session.settings[kind][key]))throw new Error('세션의 전체 분석 설정이 누락되었거나 올바르지 않습니다.');
       }
       if(legacy)session.settings.mini={...EphysAnalysis.MINI_DEFAULTS,...session.settings.mini,detectorVersion:1};
@@ -717,6 +732,7 @@
       settings.ejp.amplitudeMode=session.settings.ejp.amplitudeMode;
       settings.ejp.detectionMode=session.settings.ejp.detectionMode;
       settings.ejp.excludeElectrodeRemoval=session.settings.ejp.excludeElectrodeRemoval;
+      settings.ejp.rejectHighDetectionBaseline=beforeBaselineLimit?0:session.settings.ejp.rejectHighDetectionBaseline;
       stagedEJP=EphysAnalysis.analyzeEJP(S.recording,settings.ejp);stagedMini=EphysAnalysis.analyzeMini(S.recording,settings.mini);settings={ejp:{...stagedEJP.settings},mini:{...stagedMini.settings}};S.settings=settings;
       ejpEvents=validateSessionEvents(session.events?.ejp,'ejp',stagedEJP);miniEvents=validateSessionEvents(session.events?.mini,'mini',stagedMini);autoEJP=validateSessionEvents(session.automatic?.ejp,'ejp',stagedEJP);autoMini=validateSessionEvents(session.automatic?.mini,'mini',stagedMini);
       if(!session.reference||typeof session.reference.name!=='string'||!Array.isArray(session.reference.events)||session.reference.events.length>200000)throw new Error('세션의 수동 참조 정보가 올바르지 않습니다.');
