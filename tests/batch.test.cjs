@@ -2,9 +2,9 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const Analysis=require('../analysis.js');
-const {harness,syntheticRecording,save}=require('./app-harness.cjs');
+const {harness,syntheticRecording,save,archiveEntries}=require('./app-harness.cjs');
 
-const batchApis=['B','saveCurrentRecord','switchRecording','importFiles','exportBatchSummary','moveVoltageView'];
+const batchApis=['B','saveCurrentRecord','switchRecording','importFiles','exportAnalysisBundle','moveVoltageView'];
 const fixtures=new Map();
 function txtFile(name,options={}) {
   const key=JSON.stringify(options);
@@ -45,8 +45,8 @@ test('batch import continues after a malformed TXT and preserves input order',as
   assert.notEqual(records[0].state.fingerprint,records[2].state.fingerprint);
   app.switchRecording(records[1].id);app.updateButtons();
   assert.equal(app.S.recording,null);assert.equal(app.S.ejp,null);assert.equal(app.S.mini,null);
-  assert.equal(h.element('export-summary').disabled,true);
-  assert.equal(h.element('export-abf').disabled,true);
+  assert.equal(h.element('save-session').disabled,true);
+  assert.equal(h.element('export-analysis-files').disabled,true);
 });
 
 test('a wholly invalid batch leaves no stale results and a later valid file still loads',async()=>{
@@ -54,7 +54,7 @@ test('a wholly invalid batch leaves no stale results and a later valid file stil
   await app.importFiles([{name:'broken-1.txt',text:async()=>''},{name:'broken-2.txt',text:async()=>'garbage'}]);
   assert.equal(app.B.records.length,2);assert.ok(app.B.records.every(r=>r.stage==='parse-failed'));
   assert.equal(app.S.recording,null);assert.equal(app.S.ejp,null);assert.equal(app.S.mini,null);
-  app.updateButtons();assert.equal(h.element('export-summary').disabled,true);
+  app.updateButtons();assert.equal(h.element('save-session').disabled,true);
   await app.importFiles([txtFile('valid-after-errors.txt')]);
   const recovered=app.B.records[2];assert.equal(recovered.stage,'ready');
   app.switchRecording(recovered.id);assert.equal(app.S.recording.name,'valid-after-errors.txt');assert.ok(app.S.mini);
@@ -168,7 +168,7 @@ test('failed analysis retains a parsed recording and can be repaired without rel
   const [short,good]=app.B.records;
   assert.equal(short.stage,'analysis-failed');assert.ok(short.state.recording);assert.ok(short.error);
   app.switchRecording(short.id);app.updateButtons();
-  assert.equal(element('run-analysis').disabled,false);assert.equal(element('export-abf').disabled,false);
+  assert.equal(element('run-analysis').disabled,false);assert.equal(element('export-analysis-files').disabled,false);
   element('mini-start').value='0';element('mini-end').value='60';app.analyze();app.saveCurrentRecord();
   assert.equal(short.stage,'ready');assert.ok(!short.error);assert.equal(short.state.settings.mini.start,0);
   app.switchRecording(good.id);assert.equal(app.S.settings.mini.start,3);
@@ -183,8 +183,8 @@ test('batch CSV uses each reviewed result, includes failed rows, preserves order
   const expectedA=Analysis.summarize(app.S.ejp.events,app.S.mini.events,60);
   app.switchRecording(b.id);app.toggleEvent(app.S.mini.events[1].id,false);app.toggleEvent(app.S.mini.events[2].id,false);
   const expectedB=Analysis.summarize(app.S.ejp.events,app.S.mini.events,60);
-  app.exportBatchSummary();
-  const rows=parseCSV(h.downloads.at(-1).content),header=rows.shift();
+  await app.exportAnalysisBundle(true);
+  const rows=parseCSV(archiveEntries(h.downloads.at(-1)).get('전체 기록 요약.csv').toString('utf8')),header=rows.shift();
   assert.deepEqual(header.slice(0,5),['Recording','EJP (mV)','mEJP (mV)','mEJP freq (Hz)','EJP/mEJP (Quantal content)']);
   assert.deepEqual(rows.map(row=>row[0]),['a.txt','bad.txt','b.txt']);
   const status=header.indexOf('Status'),error=header.indexOf('Error');

@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const IO = require('../io.js');
 const Analysis = require('../analysis.js');
-const {harness,save,asFile,clone}=require('./app-harness.cjs');
+const {harness,syntheticRecording,save,asFile,clone,archiveEntries}=require('./app-harness.cjs');
 
 test('session save/restore preserves manual baseline, exclusion, full settings and raw fingerprint', async () => {
   const h = harness(), {app, element} = h;
@@ -84,35 +84,45 @@ test('manual additions enforce the 60-second window and positive amplitude', () 
   assert.equal(app.S.mini.events.length, before);
 });
 
-test('summary and event exports reflect reviewed state in the requested metric order', () => {
-  const h = harness(), {app} = h;
-  app.toggleEvent(app.S.mini.events[0].id, false);
+test('bundle summary reflects reviewed metrics and saved sessions retain excluded events', async () => {
+  const h = harness({recording:false,expose:['importFiles']}), {app} = h;
+  const recording=syntheticRecording();
+  await app.importFiles([{name:recording.name,text:async()=>Array.from(recording.voltage,(voltage,i)=>`${i*recording.dt}\t${voltage}`).join('\n')}]);
+  const excludedId=app.S.mini.events[0].id;
+  app.toggleEvent(excludedId, false);
   const expected = Analysis.summarize(app.S.ejp.events, app.S.mini.events, 60);
-  app.exportSummary();
-  const output = h.downloads.at(-1);
-  assert.match(output.name, /_summary\.csv$/);
-  const lines = output.content.replace(/^\uFEFF/, '').split('\r\n');
+  await app.exportAnalysisBundle(true);
+  const entries=archiveEntries(h.downloads.at(-1));
+  const lines = entries.get('전체 기록 요약.csv').toString('utf8').replace(/^\uFEFF/, '').split('\r\n');
   assert.ok(lines[0].startsWith('Recording,EJP (mV),mEJP (mV),mEJP freq (Hz),EJP/mEJP (Quantal content),'));
   const values = lines[1].split(',');
   assert.equal(Number(values[1]), expected.ejp); assert.equal(Number(values[2]), expected.mejp);
   assert.equal(Number(values[3]), expected.frequency); assert.equal(Number(values[4]), expected.quantalContent);
-  app.exportEvents();
-  const events = h.downloads.at(-1).content.replace(/^\uFEFF/, '').split('\r\n').slice(1).map(row=>row.split(','));
-  const excluded = events.find(row=>row[2]===String(app.S.mini.events[0].id));
-  assert.equal(excluded[7], 'false');
+  const miniCSV=[...entries].find(([name])=>name.endsWith('_mEJP.csv'))[1].toString('utf8').split('\r\n');
+  assert.equal(miniCSV.length-1,expected.miniCount);
+  assert.equal(app.S.unsaved,true,'Analysis export does not mark the review saved.');
+  const session=save(h);
+  assert.equal(session.events.mini.find(event=>event.id===excludedId).accepted,false);
 });
 
-test('ABF export click handler exports raw voltage independently of analysis readiness', () => {
+test('selected bundle click handler exports raw voltage independently of analysis readiness', async () => {
   const h = harness({analyze:false}), {app, element} = h;
   app.updateButtons();
-  assert.equal(element('export-abf').disabled, false);
+  assert.equal(element('export-analysis-files').disabled, false);
   assert.equal(element('run-analysis').disabled, false);
-  assert.equal(element('export-summary').disabled, true);
-  element('export-abf').handlers.click();
-  const output = h.downloads.at(-1), abf = IO.parseABF(output.content);
-  assert.match(output.name, /\.abf$/); assert.equal(abf.voltage.length, app.S.recording.voltage.length);
+  assert.equal(element('save-session').disabled, true);
+  await element('export-analysis-files').handlers.click();
+  const output = h.downloads.at(-1), entries=archiveEntries(output);
+  const raw=[...entries].find(([name])=>name.endsWith('.abf'));
+  assert.match(output.name, /_analysis\.zip$/);
+  assert.ok(raw);assert.equal([...entries].some(([name])=>name.endsWith('_EJP_Events.abf')),false);
+  const abf = IO.parseABF(raw[1]);
+  assert.equal(abf.voltage.length, app.S.recording.voltage.length);
   assert.equal(abf.sampleRate, app.S.recording.sampleRate);
   let error = 0;
   for (let i=0;i<abf.voltage.length;i++)error=Math.max(error,Math.abs(abf.voltage[i]-app.S.recording.voltage[i]));
   assert.ok(error <= abf.quantizationStep/2 + 1e-12);
+  const manifest=entries.get('manifest.csv').toString('utf8');
+  assert.match(manifest,/EJP events ABF,,unavailable/);
+  assert.match(manifest,/mEJP time\/amplitude,,unavailable/);
 });

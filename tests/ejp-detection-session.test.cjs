@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Analysis = require('../analysis.js');
-const {harness, syntheticRecording, save, asFile, clone} = require('./app-harness.cjs');
+const {harness, syntheticRecording, save, asFile, clone, archiveEntries} = require('./app-harness.cjs');
 
 test('EJP mode controls apply on reanalysis and adaptive mode disables the fixed baseline controls', () => {
   const h = harness({expose:['renderBaselineNote']});
@@ -113,17 +113,19 @@ test('fixed mode remains per file while new imports start in adaptive mode', asy
   assert.equal(element('ejp-detection-mode').value, '0');
 });
 
-test('summary retains its columns and leaves the scalar detection baseline blank in adaptive mode', () => {
-  const h = harness();
+test('bundle summary retains its columns and leaves the scalar detection baseline blank in adaptive mode', async () => {
+  const h = harness({recording:false,expose:['importFiles']});
   const {app, element} = h;
-  app.exportSummary();
-  const adaptive = h.downloads.at(-1).content.replace(/^\uFEFF/, '').split('\r\n');
+  const recording=syntheticRecording();
+  await app.importFiles([{name:recording.name,text:async()=>Array.from(recording.voltage,(voltage,i)=>`${i*recording.dt}\t${voltage}`).join('\n')}]);
+  await app.exportAnalysisBundle(true);
+  const adaptive = archiveEntries(h.downloads.at(-1)).get('전체 기록 요약.csv').toString('utf8').replace(/^\uFEFF/, '').split('\r\n');
   assert.equal(adaptive[0].split(',')[10], 'EJP detection baseline (mV)');
   assert.equal(adaptive[1].split(',')[10], '');
   element('ejp-detection-mode').value = '0';
   app.analyze();
-  app.exportSummary();
-  const fixed = h.downloads.at(-1).content.replace(/^\uFEFF/, '').split('\r\n');
+  await app.exportAnalysisBundle(true);
+  const fixed = archiveEntries(h.downloads.at(-1)).get('전체 기록 요약.csv').toString('utf8').replace(/^\uFEFF/, '').split('\r\n');
   assert.equal(fixed[0], adaptive[0]);
   assert.equal(Number(fixed[1].split(',')[10]), app.S.settings.ejp.baseline);
 });

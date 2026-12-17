@@ -70,7 +70,6 @@
     const current=activeEntry();$('recording-review-status').textContent=current?recordStatus(current):'';
     const failures=B.records.filter(r=>r.error);$('batch-errors').hidden=!failures.length;$('batch-error-count').textContent=`확인이 필요한 파일 ${failures.length}개`;$('batch-error-list').replaceChildren();
     for(const entry of failures){const item=document.createElement('li');item.textContent=`${entry.name}: ${entry.error}`;$('batch-error-list').append(item);}
-    $('batch-summary').disabled=!B.records.length||S.busy||B.importing;
   }
   function showRecordingIdentity(entry) {
     $('recording-title').textContent=S.recording?.name||entry?.name||'파형을 확인하고, 분석 결과를 완성하세요.';
@@ -229,19 +228,15 @@
   function updateButtons() {
     const blocked=S.busy||B.importing,entry=activeEntry();
     const ready=!!(S.recording&&S.ejp&&S.mini)&&!blocked&&(!entry||entry.stage==='ready');
-    for(const id of ['save-session','export-summary','export-events']) $(id).disabled=!ready;
+    $('save-session').disabled=!ready;
     $('export-analysis-files').disabled=!S.recording||blocked;
     $('batch-analysis-files').disabled=!B.records.length||blocked;
-    $('export-mini-csv').disabled=!ready;
-    $('export-ejp-abf').disabled=!ready||!accepted(S.ejp?.events||[]).length;
-    $('run-analysis').disabled=!S.recording||blocked; $('export-abf').disabled=!S.recording||blocked;
-    $('batch-abf').disabled=!B.records.length||blocked;
+    $('run-analysis').disabled=!S.recording||blocked;
     for(const id of [...DRAFT_IDS,'recording-file','session-file','tab-mini','tab-ejp','apply-baseline'])$(id).disabled=blocked;
     const adaptive=$('ejp-detection-mode').value==='1';
     $('ejp-baseline').disabled=blocked||adaptive;
     $('auto-ejp-baseline').disabled=!S.recording||blocked||adaptive;
     for (const button of $('recording-list').children) button.disabled = blocked;
-    $('batch-summary').disabled=!B.records.length||blocked;
     $('add-at-time').disabled=!ready||S.mode!=='mini';
     $('undo').disabled=!ready||!S.undo.length;
     $('toggle-selected').disabled=!ready||!selectedEvent();
@@ -361,11 +356,11 @@
     pushUndo('manual_add',e.id);e.source='manual';e.accepted=true;e.reviewed=true;e.id=`manual-${eventIndex(e)}-${Date.now()}`;S.mini.events.push(e);S.mini.events.sort((a,b)=>a.time-b.time);S.selectedId=e.id;S.selectedReference=null;S.audit[S.audit.length-1].eventId=e.id;S.audit[S.audit.length-1].time=e.time;
     S.viewStart=e.time-S.viewWidth*.35;clampView();renderAll();message(`${fmt(e.time,4)}초의 mEJP를 수동으로 추가했습니다.`);
   }
-  function applyBaseline() {
+  function applyBaseline(value) {
     if(S.busy||B.importing)return;
     const e=selectedEvent();if(!e)return;
-    const baseline=numeric('baseline-value'),peak=peakValue(e);
-    if(!Number.isFinite(peak)||baseline>=peak) throw new Error('Positive-going 이벤트의 baseline은 peak보다 작아야 합니다.');
+    const baseline=value ?? numeric('baseline-value'),peak=peakValue(e);
+    if(!Number.isFinite(baseline)||!Number.isFinite(peak)||baseline>=peak) throw new Error('Positive-going 이벤트의 baseline은 peak보다 작아야 합니다.');
     const measured=S.mode==='mini'?EphysAnalysis.measureMini(S.recording,e.time,{...S.settings.mini,snapMs:0,baselineOverride:baseline}):EphysAnalysis.measureEJP(S.recording,e,S.settings.ejp,{filtered:S.ejp.filtered,baselineOverride:baseline});
     if(!Number.isFinite(measured.amplitude)||measured.amplitude<=0)throw new Error('수정한 baseline으로 양의 진폭을 측정할 수 없습니다.');
     pushUndo('baseline_change',e.id);S.audit[S.audit.length-1].before=e.baseline;S.audit[S.audit.length-1].after=baseline;
@@ -378,6 +373,9 @@
     S.viewWidth=Math.min(S.viewWidth,S.recording.duration);S.viewStart=Math.max(begin,Math.min(end-S.viewWidth,S.viewStart));$('view-start').value=S.viewStart.toFixed(4);
   }
   const plotGeometry={};
+  // A drag previews one voltage. Only a valid release changes review data.
+  let baselineDrag = null;
+  let suppressWaveformClick = false;
   function canvasContext(id) {const canvas=$(id),rect=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1;const w=Math.max(100,rect.width),h=Math.max(50,rect.height);if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);}const ctx=canvas.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);return{canvas,ctx,w,h};}
   function rangeIndices(start,end) {return [Math.max(0,Math.floor((start-S.recording.startTime)*S.recording.sampleRate)),Math.min(S.recording.voltage.length-1,Math.ceil((end-S.recording.startTime)*S.recording.sampleRate))];}
   function trace(ctx,data,first,last,x,y,pixelWidth,color) {
@@ -397,7 +395,14 @@
     const lo = baseline - voltageSpan * .2 + S.voltageOffsets[S.mode];
     const hi = lo + voltageSpan;
     const pw=w-left-right,ph=h-top-bottom,x=t=>left+(t-start)/(end-start)*pw,y=v=>top+(hi-v)/(hi-lo)*ph;
-    plotGeometry.waveform={left,right,top,bottom,w,h,start,end,x,y};
+    plotGeometry.waveform={left,right,top,bottom,w,h,start,end,x,y,voltsPerPixel:voltageSpan/ph};
+    const preview = baselineDrag?.moved && baselineDrag.event === selected;
+    const lineValue = preview ? baselineDrag.value : selected?.baseline;
+    const lineY = y(lineValue);
+    const visibleSelection = selected && selected.time >= start && selected.time <= end;
+    const draggable = visibleSelection && S.mode === 'mini' && lineY >= top && lineY <= h-bottom;
+    const invalid = preview && lineValue >= peakValue(selected);
+    if (draggable) plotGeometry.waveform.baselineY = lineY;
     ctx.font='11px Segoe UI, Malgun Gothic, sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';
     for(let i=0;i<=4;i++){const value=lo+(hi-lo)*i/4,py=y(value);ctx.strokeStyle='#edf1f5';ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(w-right,py);ctx.stroke();ctx.fillStyle='#8796a5';ctx.fillText(value.toFixed(2),left-8,py);}
     ctx.textAlign='center';ctx.textBaseline='top';for(let i=0;i<=4;i++){const t=start+(end-start)*i/4,px=x(t);ctx.strokeStyle='#edf1f5';ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,h-bottom);ctx.stroke();ctx.fillStyle='#8796a5';ctx.fillText(t.toFixed(S.viewWidth<.5?4:3),px,h-bottom+8);}
@@ -427,10 +432,31 @@
         ctx.fillText(baselineTrace?'추적 검출선':'고정 검출선',w-right-5,y(detection)-3);
       }
     }
-    if(selected&&selected.time>=start&&selected.time<=end){ctx.setLineDash([4,3]);ctx.strokeStyle='#b1a369';ctx.beginPath();ctx.moveTo(left,y(selected.baseline));ctx.lineTo(w-right,y(selected.baseline));ctx.stroke();ctx.setLineDash([]);if(Number.isFinite(selected.baselineStartIndex)&&Number.isFinite(selected.baselineEndIndex)&&!selected.baselineOverridden){ctx.fillStyle='rgba(213,180,82,.17)';const bs=S.recording.startTime+selected.baselineStartIndex*S.recording.dt,be=S.recording.startTime+selected.baselineEndIndex*S.recording.dt;ctx.fillRect(x(bs),top,x(be)-x(bs),ph);}}
+    if (visibleSelection) {
+      ctx.setLineDash([4,3]);
+      ctx.strokeStyle=invalid?'#bd4855':preview?'#b07d00':'#b1a369';
+      ctx.lineWidth=preview?2:1;
+      ctx.beginPath();ctx.moveTo(left,lineY);ctx.lineTo(w-right,lineY);ctx.stroke();
+      ctx.setLineDash([]);ctx.lineWidth=1;
+      if (!preview && Number.isFinite(selected.baselineStartIndex) && Number.isFinite(selected.baselineEndIndex) && !selected.baselineOverridden) {
+        ctx.fillStyle='rgba(213,180,82,.17)';
+        const bs=S.recording.startTime+selected.baselineStartIndex*S.recording.dt,be=S.recording.startTime+selected.baselineEndIndex*S.recording.dt;
+        ctx.fillRect(x(bs),top,x(be)-x(bs),ph);
+      }
+    }
     if(S.mode==='ejp'&&Number.isFinite(selected?.onsetTime)&&selected.onsetTime>=start&&selected.onsetTime<=end){const px=x(selected.onsetTime);ctx.setLineDash([3,3]);ctx.strokeStyle='#458ac0';ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,h-bottom);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#3275a9';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('상승 시작',Math.min(px+4,w-right-55),top+4);}
     for(const e of currentEvents()) {if(e.time<start||e.time>end)continue;const px=x(e.time),py=y(S.mode==='ejp'?data[eventIndex(e)]:peakValue(e));ctx.fillStyle=e.accepted===false?'#bd4855':'#087f88';ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1.4;if(e.accepted===false){ctx.beginPath();ctx.moveTo(px-4,py-5);ctx.lineTo(px+4,py+3);ctx.moveTo(px-4,py+3);ctx.lineTo(px+4,py-5);ctx.stroke();}else{ctx.beginPath();ctx.arc(px,py-2,String(e.id)===String(S.selectedId)?5:3.1,0,Math.PI*2);ctx.fill();}if(String(e.id)===String(S.selectedId)){ctx.strokeStyle='#59b6ba';ctx.beginPath();ctx.arc(px,py-2,8,0,Math.PI*2);ctx.stroke();}}
     ctx.restore();
+    if (draggable) {
+      ctx.fillStyle=invalid?'#bd4855':'#906c07';
+      ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('↕',w-right/2,lineY);
+      if (preview) {
+        ctx.textAlign='right';ctx.font='12px sans-serif';
+        ctx.fillText(invalid?'Baseline을 peak 아래로 이동하세요':
+          `Baseline ${fmt(lineValue,4)} mV · 진폭 ${fmt(peakValue(selected)-lineValue,4)} mV`,w-right,top/2,w-left-right);
+      }
+    }
   }
   function drawOverview() {
     const {ctx,w,h}=canvasContext('overview');if(!S.recording)return;
@@ -443,19 +469,87 @@
     ctx.font='10px Segoe UI, Malgun Gothic, sans-serif';ctx.fillStyle='#8a9aa9';ctx.textBaseline='top';for(let i=0;i<=4;i++){const t=start+(end-start)*i/4;ctx.textAlign=i===0?'left':i===4?'right':'center';ctx.fillText(`${fmt(t,1)} s`,x(t),h-14);}
   }
   function drawPlots() {
+    // A new selection, view or recording invalidates the drag coordinates.
+    if (baselineDrag) cancelBaselineDrag(false);
     $('empty-plot').hidden = !!S.recording;
     $('view-range').textContent = S.recording
       ? `${fmt(S.viewStart,3)}–${fmt(S.viewStart+S.viewWidth,3)} s`
       : '표시 구간';
     drawOverview();
     drawWaveform();
+    $('baseline-hint').hidden = !S.recording || !Number.isFinite(plotGeometry.waveform?.baselineY);
     updateButtons();
   }
   function clickTime(event,id) {const g=plotGeometry[id];if(!g)return null;const rect=$(id).getBoundingClientRect(),px=event.clientX-rect.left;return g.start+Math.max(0,Math.min(1,(px-g.left)/(g.w-g.left-g.right)))*(g.end-g.start);}
-  function handleWaveformClick(event) {
-    if (!S.recording || !S.mini || !S.ejp || S.busy || B.importing) return;
+  function canReviewWaveform() {
     const entry = activeEntry();
-    if (entry && entry.stage !== 'ready') return;
+    return !!(S.recording && S.mini && S.ejp && !S.busy && !B.importing && (!entry || entry.stage === 'ready'));
+  }
+  function baselineHit(event) {
+    const g = plotGeometry.waveform;
+    if (!Number.isFinite(g?.baselineY) || S.mode !== 'mini' || !canReviewWaveform()) return false;
+    const rect = $('waveform').getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    return x >= g.left && x <= g.w && Math.abs(event.clientY - rect.top - g.baselineY) <= (event.pointerType === 'touch' ? 12 : 6);
+  }
+  function startBaselineDrag(event) {
+    if (event.button !== 0 || !event.isPrimary || baselineDrag) return;
+    suppressWaveformClick = false;
+    if (!baselineHit(event)) return;
+    const selected = selectedEvent();
+    if (!selected) return;
+    const canvas = $('waveform');
+    canvas.setPointerCapture(event.pointerId);
+    canvas.style.cursor = 'ns-resize';
+    baselineDrag = {id:event.pointerId, event:selected, startX:event.clientX, startY:event.clientY, geometry:plotGeometry.waveform,
+      value:selected.baseline, moved:false};
+  }
+  function moveBaselineDrag(event) {
+    const drag = baselineDrag;
+    if (!drag) {
+      $('waveform').style.cursor = baselineHit(event) ? 'ns-resize' : '';
+      return;
+    }
+    if (event.pointerId !== drag.id) return;
+    const dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(event.clientX-drag.startX, dy) < 3) return;
+    drag.moved = true;
+    const g = drag.geometry;
+    const y = Math.max(g.top, Math.min(g.h-g.bottom, g.baselineY + dy));
+    drag.value = drag.event.baseline - (y-g.baselineY)*g.voltsPerPixel;
+    drawWaveform();
+  }
+  function cancelBaselineDrag(redraw = true) {
+    if (!baselineDrag) return;
+    const canvas = $('waveform');
+    const {id} = baselineDrag;
+    baselineDrag = null;
+    suppressWaveformClick = true;
+    if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+    canvas.style.cursor = '';
+    if (redraw) drawWaveform();
+  }
+  function finishBaselineDrag(event) {
+    const drag = baselineDrag;
+    if (!drag || event.pointerId !== drag.id) return;
+    moveBaselineDrag(event);
+    cancelBaselineDrag(false);
+    // A tap still goes through the regular marker selection / click-to-add path.
+    if (!drag.moved) { suppressWaveformClick = false; return; }
+    if (S.mode !== 'mini' || selectedEvent() !== drag.event || !canReviewWaveform() || drag.value === drag.event.baseline) {
+      drawWaveform();
+      return;
+    }
+    try {
+      clearError();
+      applyBaseline(drag.value);
+    } catch (err) {
+      drawWaveform();
+      error(err);
+    }
+  }
+  function handleWaveformClick(event) {
+    if (suppressWaveformClick || baselineDrag || !canReviewWaveform()) return;
     const geometry = plotGeometry.waveform;
     if (!geometry) return;
     const rect = $('waveform').getBoundingClientRect();
@@ -500,38 +594,22 @@
   const stem=()=>outputStem(S.recording);
   function csvCell(value) {let s=value===null||value===undefined?'':String(value);if(/^[=+@]/.test(s)||(/^-/.test(s)&&!Number.isFinite(Number(s))))s="'"+s;return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
   function csv(rows) {return '\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');}
-  function exportSummary() {const m=EphysAnalysis.summarize(S.ejp.events,S.mini.events,S.settings.mini.end-S.settings.mini.start);const rows=[['Recording','EJP (mV)','mEJP (mV)','mEJP freq (Hz)','EJP/mEJP (Quantal content)','EJP count','mEJP count','mEJP start (s)','mEJP end (s)','mEJP duration (s)','EJP detection baseline (mV)','EJP trigger delta (mV)','EJP Gaussian cutoff (Hz)','mEJP minimum amplitude (mV)','Review changed','Source fingerprint','Settings JSON'],[S.recording.name,m.ejp,m.mejp,m.frequency,m.quantalContent,m.ejpCount,m.miniCount,S.settings.mini.start,S.settings.mini.end,S.settings.mini.end-S.settings.mini.start,S.settings.ejp.detectionMode===1?'':S.settings.ejp.baseline,S.settings.ejp.trigger,S.settings.ejp.cutoffHz,S.settings.mini.minAmplitude,S.dirty,S.fingerprint,JSON.stringify(S.settings)]];download(`${stem()}_summary.csv`,csv(rows),'text/csv;charset=utf-8');message('현재 채택 결과의 요약 CSV를 저장했습니다.');}
-  function exportBatchSummary() {
-    if(S.busy||B.importing||!B.records.length)return;
-    saveCurrentRecord();
+  function batchSummaryCSV(records) {
     const rows=[['Recording','EJP (mV)','mEJP (mV)','mEJP freq (Hz)','EJP/mEJP (Quantal content)','EJP count','mEJP count','mEJP start (s)','mEJP end (s)','mEJP duration (s)','EJP detection baseline (mV)','EJP trigger delta (mV)','EJP Gaussian cutoff (Hz)','mEJP minimum amplitude (mV)','Review changed','Source fingerprint','Settings JSON','Status','Error','Input time unit']];
-    for(const entry of B.records){
+    for(const entry of records){
       const state=entry.state,settings=state?.settings,valid=entry.stage==='ready'&&state?.ejp&&state?.mini&&settings;
       const metrics=valid?EphysAnalysis.summarize(state.ejp.events,state.mini.events,settings.mini.end-settings.mini.start):{};
       const sourceTimeUnit=state?.recording?.timeUnit||(/^ABF/i.test(state?.recording?.sourceFormat||'')?'ABF metadata':entry.importTimeUnit);
       rows.push([entry.name,metrics.ejp,metrics.mejp,metrics.frequency,metrics.quantalContent,metrics.ejpCount,metrics.miniCount,settings?.mini.start,settings?.mini.end,settings?settings.mini.end-settings.mini.start:null,settings?.ejp.detectionMode===1?'':settings?.ejp.baseline,settings?.ejp.trigger,settings?.ejp.cutoffHz,settings?.mini.minAmplitude,!!state?.dirty,state?.fingerprint,settings?JSON.stringify(settings):'',entry.stage,entry.error||'',sourceTimeUnit]);
     }
-    download('EPANA_all_recordings_summary.csv',csv(rows),'text/csv;charset=utf-8');
-    message(`전체 ${B.records.length}개 기록의 요약 CSV를 저장했습니다. 실패한 파일도 빈 결과와 오류 내용으로 포함했습니다.`);
+    return csv(rows);
   }
-  function exportEvents() {const rows=[['Recording','Type','ID','Time (s)','Amplitude (mV)','Baseline (mV)','Peak (mV)','Accepted','Source','Reviewed','Baseline overridden','Rise (ms)','Decay (ms)','Area (mV ms)','Flags','Detection baseline (mV)','Baseline method','Onset time (s)','Baseline window start (s)','Baseline window end (s)']];for(const [type,events] of [['EJP',S.ejp.events],['mEJP',S.mini.events]])for(const e of events.slice().sort((a,b)=>a.time-b.time))rows.push([S.recording.name,type,e.id,e.time,e.amplitude,e.baseline,peakValue(e),e.accepted!==false,e.source,!!e.reviewed,!!e.baselineOverridden,e.riseMs,e.decayMs,e.area,(e.flags||[]).join('; '),e.detectionBaseline,e.baselineMethod,e.onsetTime,e.baselineStartTime,e.baselineEndTime]);download(`${stem()}_events.csv`,csv(rows),'text/csv;charset=utf-8');message('채택·제외 상태와 개별 baseline 정보를 포함한 이벤트 CSV를 저장했습니다.');}
   function miniTimeAmplitudeCSV(events) {
     return csv([['Time (ms)','Amplitude (mV)'],...accepted(events).slice().sort((a,b)=>a.time-b.time).map(e=>[Number((e.time*1000).toFixed(9)),e.amplitude])]);
-  }
-  function exportMiniCSV() {
-    if(!S.mini||S.busy||B.importing)return;
-    download(`${stem()}_mEJP.csv`,miniTimeAmplitudeCSV(S.mini.events),'text/csv;charset=utf-8');
-    message(`채택한 mEJP ${accepted(S.mini.events).length}개의 원본 기준 peak 시간(ms)과 진폭(mV)을 저장했습니다.`);
   }
   function eventABFForState(state) {
     if(!state?.recording||!state.ejp?.filtered||!state.settings)throw new Error('EJP 분석 결과가 없습니다. 설정을 확인하고 다시 분석하세요.');
     return EphysIO.writeEventABF(state.recording,state.ejp.filtered,state.ejp.events,{cutoffHz:state.settings.ejp.cutoffHz});
-  }
-  function exportEJPABF() {
-    if(!S.recording||S.busy||B.importing)return;
-    const result=eventABFForState(S);
-    download(`${stem()}_EJP_Events.abf`,result.buffer);
-    message(`채택한 EJP ${result.sweeps.length}개를 각각의 파형으로 모아 ABF로 저장했습니다. 필터 후 파형이며 각 시작점을 0 mV로 정렬했습니다.`);
   }
   function safeOutputStem(name) {
     let base=String(name||'recording').replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/[ .]+$/,'')||'recording';
@@ -541,58 +619,36 @@
   async function exportAnalysisBundle(all=false) {
     if(S.busy||B.importing||!(all?B.records.length:S.recording))return;
     saveCurrentRecord();
-    const records=all?B.records.map(entry=>({name:entry.name,state:entry.state,stage:entry.stage,error:entry.error})):[{name:S.recording.name,state:S,stage:activeEntry()?.stage||(S.ejp&&S.mini?'ready':'analysis-failed'),error:activeEntry()?.error||''}];
+    const records=all?B.records.map(entry=>({name:entry.name,state:entry.state,stage:entry.stage,error:entry.error,importTimeUnit:entry.importTimeUnit})):[{name:S.recording.name,state:S,stage:activeEntry()?.stage||(S.ejp&&S.mini?'ready':'analysis-failed'),error:activeEntry()?.error||''}];
     const archiveName=all?'EPANA-analysis-all.zip':`${outputStem(S.recording)}_analysis.zip`;
     return busy('원본 ABF·EJP 이벤트·mEJP 결과를 묶고 있습니다…',async()=>{
       const entries=[],used=new Set(),rows=[['Recording','Output','File','Status','Count','Details']];
       let saved=0,missing=0;
       for(let i=0;i<records.length;i++){
-        const item=records[i],state=item.state,base=EphysZip.uniqueName(outputStem(state?.recording,item.name)+'.abf',used).slice(0,-4),folder=base+'/';
+        const item=records[i],state=item.state,base=EphysZip.uniqueName(outputStem(state?.recording,item.name)+'.abf',used).slice(0,-4);
+        const outputPath=(group,suffix)=>(all?group:base)+'/'+base+suffix;
         const ready=item.stage==='ready'&&state?.ejp&&state?.mini&&state?.settings;
         message(`분석 파일 ${i+1} / ${records.length} · ${item.name}`);await new Promise(resolve=>setTimeout(resolve,0));
-        const write=(kind,suffix,create,count)=>{
-          try{const name=folder+base+suffix,data=create();entries.push({name,data});rows.push([item.name,kind,name,'saved',count,continuityNote(state?.recording)]);saved++;}
+        const write=(kind,group,suffix,create,count)=>{
+          try{const name=outputPath(group,suffix),data=create();entries.push({name,data});rows.push([item.name,kind,name,'saved',count,continuityNote(state?.recording)]);saved++;}
           catch(err){rows.push([item.name,kind,'','unavailable',count,err?.message||String(err)]);missing++;}
         };
-        write('Raw ABF','.abf',()=>{if(!state?.recording)throw new Error(item.error||'원본 기록을 읽지 못했습니다.');return EphysIO.writeABF(state.recording);},state?.recording?.voltage.length);
+        write('Raw ABF','원본 ABF','.abf',()=>{if(!state?.recording)throw new Error(item.error||'원본 기록을 읽지 못했습니다.');return EphysIO.writeABF(state.recording);},state?.recording?.voltage.length);
         let eventOutput;
-        write('EJP events ABF','_EJP_Events.abf',()=>{
+        write('EJP events ABF','EJP Event ABF','_EJP_Events.abf',()=>{
           if(!ready)throw new Error(item.error||'유효한 분석 결과가 없습니다.');
           eventOutput=eventABFForState(state);return eventOutput.buffer;
         },ready?accepted(state.ejp.events).length:'');
-        write('mEJP time/amplitude','_mEJP.csv',()=>{if(!ready)throw new Error(item.error||'유효한 분석 결과가 없습니다.');return miniTimeAmplitudeCSV(state.mini.events);},ready?accepted(state.mini.events).length:'');
-        if(eventOutput)entries.push({name:folder+base+'_EJP_mapping.json',data:JSON.stringify({recording:item.name,settings:state.settings.ejp,...eventOutput.metadata,sweeps:eventOutput.sweeps},null,2)});
-        if(ready)entries.push({name:folder+base+'_analysis_info.json',data:JSON.stringify({recording:item.name,engineVersion:EphysAnalysis.VERSION,sourceContinuity:state.recording.continuity||null,settings:state.settings,summary:EphysAnalysis.summarize(state.ejp.events,state.mini.events,state.settings.mini.end-state.settings.mini.start),reviewChanged:state.dirty,sourceFingerprint:state.fingerprint,warnings:[...(state.recording.warnings||[]),...(state.ejp.warnings||[]),...(state.mini.warnings||[])]},null,2)});
+        write('mEJP time/amplitude','mEJP CSV','_mEJP.csv',()=>{if(!ready)throw new Error(item.error||'유효한 분석 결과가 없습니다.');return miniTimeAmplitudeCSV(state.mini.events);},ready?accepted(state.mini.events).length:'');
+        if(eventOutput)entries.push({name:outputPath('JSON','_EJP_mapping.json'),data:JSON.stringify({recording:item.name,settings:state.settings.ejp,...eventOutput.metadata,sweeps:eventOutput.sweeps},null,2)});
+        if(ready)entries.push({name:outputPath('JSON','_analysis_info.json'),data:JSON.stringify({recording:item.name,engineVersion:EphysAnalysis.VERSION,sourceContinuity:state.recording.continuity||null,settings:state.settings,summary:EphysAnalysis.summarize(state.ejp.events,state.mini.events,state.settings.mini.end-state.settings.mini.start),reviewChanged:state.dirty,sourceFingerprint:state.fingerprint,warnings:[...(state.recording.warnings||[]),...(state.ejp.warnings||[]),...(state.mini.warnings||[])]},null,2)});
       }
+      if(all)entries.push({name:'전체 기록 요약.csv',data:batchSummaryCSV(records)});
       entries.push({name:'manifest.csv',data:csv(rows)});
-      entries.push({name:'README.txt',data:'EPANA v1.1 분석 파일 묶음\r\n\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n샘플별 폴더\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\nEJP 검출선은 선택한 방식의 baseline+Trigger Δ입니다. 기본 추적 방식은 시간별 baseline을 사용합니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
+      const layout=all?'유형별 폴더: 원본 ABF / EJP Event ABF / mEJP CSV / JSON\r\n전체 기록 요약.csv: 각 기록의 현재 채택 결과, 적용 설정, 검토 여부와 실패 사유.\r\n':'샘플별 폴더\r\n';
+      entries.push({name:'README.txt',data:'EPANA v1.1 분석 파일 묶음\r\n\r\n'+layout+'동일한 이름은 번호를 붙여 구분하며 모든 출력에 같은 샘플 이름을 사용합니다.\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\nEJP 검출선은 선택한 방식의 baseline+Trigger Δ입니다. 기본 추적 방식은 시간별 baseline을 사용합니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
       download(archiveName,EphysZip.pack(entries),'application/zip');
-      message(`분석 파일 ZIP 저장 · 주요 출력 ${saved}개, 생성 불가 ${missing}개. 샘플별 폴더와 manifest.csv를 확인하세요.`);
-    });
-  }
-  async function exportBatchABF() {
-    if(S.busy||B.importing||!B.records.length)return;
-    saveCurrentRecord();
-    const records=B.records.map(entry=>({name:entry.name,recording:entry.state?.recording,error:entry.error}));
-    return busy('전체 기록을 ABF 묶음으로 저장하고 있습니다…',async()=>{
-      const entries=[],used=new Set(['manifest.csv','README.txt']);
-      const rows=[['Input recording','ABF file','Status','Samples','Sampling rate (Hz)','Error','Source interval note']];
-      let completed=0,failed=0;
-      for(let i=0;i<records.length;i++){
-        const item=records[i];message(`ABF 변환 ${i+1} / ${records.length} · ${item.name}`);
-        await new Promise(resolve=>setTimeout(resolve,0));
-        try{
-          if(!item.recording)throw new Error(item.error||'원본 파일을 읽지 못했습니다.');
-          let base=outputStem(item.recording,item.name);
-          if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(base))base='_'+base;
-          const name=EphysZip.uniqueName(base+'.abf',used),data=EphysIO.writeABF(item.recording);
-          entries.push({name,data});rows.push([item.name,name,'saved',item.recording.voltage.length,item.recording.sampleRate,'',continuityNote(item.recording)]);completed++;
-        }catch(err){rows.push([item.name,'','failed',item.recording?.voltage.length,item.recording?.sampleRate,err?.message||String(err),continuityNote(item.recording)]);failed++;}
-      }
-      entries.push({name:'manifest.csv',data:csv(rows)});
-      entries.push({name:'README.txt',data:`EPANA v1.1 - 전체 기록 ABF 출력\r\n\r\n저장 ${completed}개 / 변환 실패 ${failed}개\r\n필터 전 원본 전압을 ABF 1.8.4.0 int16으로 저장했습니다. 작은 정수화 오차가 생길 수 있습니다.\r\n시간 불연속이 있던 TXT는 첫 연속 구간만 출력하며 파일명에 _prefix가 붙습니다.\r\n동일한 이름에는 번호를 붙였습니다. 파일별 결과와 실패 사유는 manifest.csv를 확인하세요.\r\n분석 결과나 수동 이벤트 검토는 변경하지 않았습니다.\r\n`});
-      const archive=EphysZip.pack(entries);download('EPANA-ABF-all.zip',archive,'application/zip');
-      message(`전체 ABF ZIP 저장 · ${completed}개 변환, ${failed}개 실패. 파일별 결과는 ZIP 안의 manifest.csv에 있습니다.`);
+      message(`분석 파일 ZIP 저장 · 주요 출력 ${saved}개, 생성 불가 ${missing}개. ${all?'유형별 폴더·전체 기록 요약.csv':'샘플 폴더'}와 manifest.csv를 확인하세요.`);
     });
   }
   function saveSession() {const session={format:'epana-review-session',version:1,engineVersion:EphysAnalysis.VERSION,savedAt:new Date().toISOString(),recording:{name:S.recording.name,fingerprint:S.fingerprint,points:S.recording.voltage.length,sampleRate:S.recording.sampleRate,startTime:S.recording.startTime,continuity:S.recording.continuity||null},settings:S.settings,events:{ejp:S.ejp.events,mini:S.mini.events},automatic:{ejp:S.autoEJP,mini:S.autoMini},reference:{name:S.referenceName,events:S.reference},audit:S.audit,reviewChanged:S.dirty};download(`${stem()}_review.json`,JSON.stringify(session,null,2),'application/json;charset=utf-8');S.unsaved=false;saveCurrentRecord();renderRecordingList();message('선택한 기록의 EPANA 검토 세션 다운로드를 시작했습니다. 파일이 저장되었는지 확인하세요. 다시 열 때 같은 원본 기록과 함께 사용하세요.');}
@@ -686,19 +742,23 @@
     drawPlots();
   });
   $('add-at-time').addEventListener('click',()=>{try{clearError();addMini(numeric('manual-time'));}catch(err){error(err);}});
+  $('waveform').addEventListener('pointerdown', startBaselineDrag);
+  $('waveform').addEventListener('pointermove', moveBaselineDrag);
+  $('waveform').addEventListener('pointerup', finishBaselineDrag);
+  for (const type of ['pointercancel','lostpointercapture']) {
+    $('waveform').addEventListener(type, ev => { if (baselineDrag?.id === ev.pointerId) cancelBaselineDrag(); });
+  }
+  window.addEventListener('blur', () => cancelBaselineDrag());
   $('waveform').addEventListener('click', handleWaveformClick);
   $('overview').addEventListener('click',ev=>{if(!S.recording||S.busy||B.importing)return;const time=clickTime(ev,'overview');S.viewStart=time-S.viewWidth/2;clampView();drawPlots();});
   $('waveform').addEventListener('wheel',ev=>{if(!S.recording||S.busy||B.importing)return;ev.preventDefault();const center=clickTime(ev,'waveform');if(ev.ctrlKey||ev.metaKey){S.viewWidth=Math.max(.05,Math.min(30,S.viewWidth*(ev.deltaY>0?1.25:.8)));S.viewStart=center-S.viewWidth/2;let option=[...$('view-width').options].find(o=>o.value===String(S.viewWidth));if(!option){option=document.createElement('option');option.value=String(S.viewWidth);option.textContent=`${fmt(S.viewWidth*1000,0)} ms`;$('view-width').append(option);}$('view-width').value=String(S.viewWidth);}else S.viewStart+=Math.sign(ev.deltaY||ev.deltaX)*S.viewWidth*.2;clampView();drawPlots();},{passive:false});
-  $('waveform').tabIndex=0;$('waveform').title='mEJP peak 클릭으로 추가 · 기존 이벤트 표식 클릭으로 선택 · 휠로 시간 이동 · Ctrl+휠로 확대/축소';
-  $('save-session').addEventListener('click',saveSession);$('export-summary').addEventListener('click',exportSummary);$('batch-summary').addEventListener('click',exportBatchSummary);$('export-events').addEventListener('click',exportEvents);
-  $('export-abf').addEventListener('click',()=>{try{clearError();const data=EphysIO.writeABF(S.recording);download(`${stem()}.abf`,data);message('필터 전 원본을 ABF 1.8로 저장했습니다. 정수 형식 변환에 따른 미세한 양자화 차이가 있을 수 있습니다.');}catch(err){error(err);}});
-  $('batch-abf').addEventListener('click',exportBatchABF);
-  $('export-mini-csv').addEventListener('click',exportMiniCSV);
-  $('export-ejp-abf').addEventListener('click',()=>{try{clearError();exportEJPABF();}catch(err){error(err);}});
+  $('waveform').tabIndex=0;$('waveform').title='mEJP peak 클릭으로 추가 · 표식 클릭으로 선택 · 노란 점선을 위아래로 끌어 baseline 수정 · 휠로 시간 이동 · Ctrl+휠로 확대/축소';
+  $('save-session').addEventListener('click',saveSession);
   $('export-analysis-files').addEventListener('click',()=>exportAnalysisBundle(false));
   $('batch-analysis-files').addEventListener('click',()=>exportAnalysisBundle(true));
   window.addEventListener('resize',()=>requestAnimationFrame(drawPlots));
   document.addEventListener('keydown', ev => {
+    if (baselineDrag && ev.key === 'Escape') { cancelBaselineDrag(); return; }
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) || ev.target.isContentEditable
         || !S.recording || S.busy || B.importing) return;
     const direction = {ArrowLeft:-1, ArrowRight:1}[ev.key];

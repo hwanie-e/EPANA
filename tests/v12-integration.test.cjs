@@ -3,9 +3,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const IO = require('../io.js');
-const {harness, syntheticRecording} = require('./app-harness.cjs');
+const {harness, archiveEntries, syntheticRecording} = require('./app-harness.cjs');
 
-const apis = ['B', 'saveCurrentRecord', 'switchRecording', 'importFiles', 'exportBatchABF', 'estimateCurrentBaseline'];
+const apis = ['B', 'saveCurrentRecord', 'switchRecording', 'importFiles', 'exportAnalysisBundle', 'estimateCurrentBaseline'];
 const fixtures = new Map();
 function batchHarness() {
   const h = harness({recording:false, expose:apis});
@@ -42,32 +42,6 @@ function parseCSV(text) {
   const header = rows.shift();
   return rows.map(values => Object.fromEntries(header.map((key, i) => [key, values[i]])));
 }
-// Read actual ZIP central-directory offsets independently of the ZIP writer.
-function unpack(download) {
-  assert.equal(download.type, 'application/zip');
-  assert.match(download.name, /\.zip$/i);
-  const bytes = Buffer.from(download.content), eocd = bytes.length - 22;
-  assert.equal(bytes.readUInt32LE(eocd), 0x06054b50);
-  let position = bytes.readUInt32LE(eocd + 16);
-  const count = bytes.readUInt16LE(eocd + 10), entries = new Map();
-  for (let i = 0; i < count; i++) {
-    assert.equal(bytes.readUInt32LE(position), 0x02014b50);
-    assert.equal(bytes.readUInt16LE(position + 10), 0, 'ABF archive uses stored entries');
-    assert.ok(bytes.readUInt16LE(position + 8) & 0x800, 'Korean filenames require UTF-8');
-    const size = bytes.readUInt32LE(position + 24), nameLength = bytes.readUInt16LE(position + 28);
-    const extraLength = bytes.readUInt16LE(position + 30), commentLength = bytes.readUInt16LE(position + 32);
-    const name = bytes.toString('utf8', position + 46, position + 46 + nameLength);
-    const local = bytes.readUInt32LE(position + 42);
-    assert.equal(bytes.readUInt32LE(local), 0x04034b50);
-    const start = local + 30 + bytes.readUInt16LE(local + 26) + bytes.readUInt16LE(local + 28);
-    assert.ok(start + size <= bytes.length);
-    assert.equal(entries.has(name), false, `Duplicate ZIP entry: ${name}`);
-    entries.set(name, bytes.subarray(start, start + size));
-    position += 46 + nameLength + extraLength + commentLength;
-  }
-  assert.equal(position, eocd);
-  return entries;
-}
 function readABF(bytes, name) {
   // parseABF accepts ArrayBuffer; do not accidentally expose Buffer's pooled backing bytes.
   return IO.parseABF(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), {name});
@@ -97,43 +71,52 @@ function reviewedState(h) {
   });
 }
 
-test('all-recording ABF archive includes inactive and analysis-failed raw recordings, and reports parse failures', async () => {
+test('all-recording analysis bundle includes inactive and analysis-failed raw recordings, and reports parse failures', async () => {
   const h = batchHarness(), {app} = h;
   await app.importFiles([txtFile('첫 샘플.txt'), invalidFile(), txtFile('짧은 샘플.txt', {duration:62, ejpTimes:[]}), txtFile('다른 샘플.txt', {offset:20})]);
   const [first, bad, short, last] = app.B.records;
   assert.equal(short.stage, 'analysis-failed');
   assert.ok(short.state.recording);
   app.switchRecording(bad.id); app.updateButtons();
-  assert.equal(h.element('export-abf').disabled, true);
-  assert.equal(h.element('batch-abf').disabled, false, 'Batch export is usable even if selected file is unreadable');
+  assert.equal(h.element('export-analysis-files').disabled, true);
+  assert.equal(h.element('batch-analysis-files').disabled, false, 'Batch export is usable even if selected file is unreadable');
   const before = reviewedState(h);
-  await app.exportBatchABF();
+  await app.exportAnalysisBundle(true);
   assert.equal(h.downloads.length, 1);
-  const entries = unpack(h.downloads[0]), manifest = parseCSV(entries.get('manifest.csv').toString('utf8'));
-  assert.deepEqual(manifest.map(row => row['Input recording']), ['첫 샘플.txt', '읽기 실패.txt', '짧은 샘플.txt', '다른 샘플.txt']);
-  assert.deepEqual(manifest.map(row => row.Status), ['saved', 'failed', 'saved', 'saved']);
-  assert.ok(manifest[1].Error); assert.equal(manifest[1]['ABF file'], '');
-  for (const [entry, row] of [[first, manifest[0]], [short, manifest[2]], [last, manifest[3]]]) {
-    assert.ok(entries.has(row['ABF file']));
-    assertRawRoundTrip(entries.get(row['ABF file']), entry.state.recording, row['ABF file']);
+  const entries = archiveEntries(h.downloads[0]), manifest = parseCSV(entries.get('manifest.csv').toString('utf8'));
+  const raw = manifest.filter(row => row.Output === 'Raw ABF');
+  assert.deepEqual(raw.map(row => row.Recording), ['첫 샘플.txt', '읽기 실패.txt', '짧은 샘플.txt', '다른 샘플.txt']);
+  assert.deepEqual(raw.map(row => row.Status), ['saved', 'unavailable', 'saved', 'saved']);
+  assert.ok(raw[1].Details); assert.equal(raw[1].File, '');
+  for (const [entry, row] of [[first, raw[0]], [short, raw[2]], [last, raw[3]]]) {
+    assert.equal(row.File, `원본 ABF/${entry.name.replace(/\.txt$/, '')}.abf`);
+    assert.ok(entries.has(row.File));
+    assertRawRoundTrip(entries.get(row.File), entry.state.recording, row.File);
   }
-  assert.equal(entries.size, 5);
-  assert.match(entries.get('README.txt').toString('utf8'), /저장 3개 \/ 변환 실패 1개/);
+  const summary = parseCSV(entries.get('전체 기록 요약.csv').toString('utf8'));
+  assert.deepEqual(summary.map(row => row.Recording), raw.map(row => row.Recording));
+  assert.deepEqual(summary.map(row => row.Status), ['ready', 'parse-failed', 'analysis-failed', 'ready']);
+  for (const row of summary.slice(1, 3)) { assert.equal(row['EJP (mV)'], ''); assert.ok(row.Error); }
+  for (const row of manifest.filter(row => row.Recording === short.name && row.Output !== 'Raw ABF')) {
+    assert.equal(row.Status, 'unavailable'); assert.ok(row.Details);
+  }
+  assert.match(entries.get('README.txt').toString('utf8'), /원본 ABF/);
   assert.equal(reviewedState(h), before);
 });
 
 test('duplicate Korean filenames produce separate ABFs without overwriting either raw recording', async () => {
   const h = batchHarness(), {app} = h;
   await app.importFiles([txtFile('한글 샘플.txt'), txtFile('한글 샘플.txt', {offset:-25})]);
-  await app.exportBatchABF();
-  const entries = unpack(h.downloads.at(-1)), manifest = parseCSV(entries.get('manifest.csv').toString('utf8'));
-  assert.deepEqual(manifest.map(row => row['ABF file']), ['한글 샘플.abf', '한글 샘플 (2).abf']);
-  assert.equal(entries.size, 4);
-  for (let i = 0; i < 2; i++) assertRawRoundTrip(entries.get(manifest[i]['ABF file']), app.B.records[i].state.recording, manifest[i]['ABF file']);
-  assert.notDeepEqual(entries.get('한글 샘플.abf'), entries.get('한글 샘플 (2).abf'));
+  await app.exportAnalysisBundle(true);
+  const entries = archiveEntries(h.downloads.at(-1)), manifest = parseCSV(entries.get('manifest.csv').toString('utf8'));
+  const raw = manifest.filter(row => row.Output === 'Raw ABF');
+  assert.deepEqual(raw.map(row => row.File), ['원본 ABF/한글 샘플.abf', '원본 ABF/한글 샘플 (2).abf']);
+  for (let i = 0; i < 2; i++) assertRawRoundTrip(entries.get(raw[i].File), app.B.records[i].state.recording, raw[i].File);
+  assert.notDeepEqual(entries.get(raw[0].File), entries.get(raw[1].File));
+  assert.equal(parseCSV(entries.get('전체 기록 요약.csv').toString('utf8')).length, 2);
 });
 
-test('all failed ABF conversions still download a readable failure report and leave source and analysis untouched', async () => {
+test('all failed raw ABF conversions still export reports and available analysis without changing review state', async () => {
   const h = batchHarness(), {app} = h;
   await app.importFiles([invalidFile(), txtFile('1초부터 시작.txt', {timeOffset:1})]);
   const shifted = app.B.records[1];
@@ -141,18 +124,24 @@ test('all failed ABF conversions still download a readable failure report and le
   assert.equal(shifted.state.recording.startTime, 1);
   app.switchRecording(shifted.id);
   const before = reviewedState(h);
-  await app.exportBatchABF();
-  const entries = unpack(h.downloads.at(-1)), manifest = parseCSV(entries.get('manifest.csv').toString('utf8'));
-  assert.deepEqual([...entries.keys()], ['manifest.csv', 'README.txt']);
-  assert.equal(manifest.length, 2);
-  assert.ok(manifest.every(row => row.Status === 'failed' && row.Error));
-  assert.match(manifest[1].Error, /0초/);
-  assert.match(entries.get('README.txt').toString('utf8'), /저장 0개 \/ 변환 실패 2개/);
+  await app.exportAnalysisBundle(true);
+  const entries = archiveEntries(h.downloads.at(-1)), manifest = parseCSV(entries.get('manifest.csv').toString('utf8'));
+  const raw = manifest.filter(row => row.Output === 'Raw ABF');
+  assert.equal(raw.length, 2);
+  assert.ok(raw.every(row => row.Status === 'unavailable' && row.Details && row.File === ''));
+  assert.match(raw[1].Details, /0초/);
+  assert.equal([...entries.keys()].some(name => name.startsWith('원본 ABF/')), false);
+  assert.ok(entries.has('README.txt')); assert.ok(entries.has('전체 기록 요약.csv'));
+  assert.ok(entries.has('mEJP CSV/1초부터 시작_mEJP.csv'));
+  assert.ok(entries.has('JSON/1초부터 시작_analysis_info.json'));
+  assert.ok(manifest.some(row => row.Recording === shifted.name && row.Output === 'mEJP time/amplitude' && row.Status === 'saved'));
+  const summary = parseCSV(entries.get('전체 기록 요약.csv').toString('utf8'));
+  assert.deepEqual(summary.map(row => row.Status), ['parse-failed', 'ready']);
   assert.equal(app.S.busy, false);
   assert.equal(reviewedState(h), before);
 });
 
-test('ABF batch download preserves active and inactive manual reviews, undo, unsaved flags and draft inputs', async () => {
+test('analysis bundle download preserves active and inactive manual reviews, undo, unsaved flags and draft inputs', async () => {
   const h = batchHarness(), {app, element} = h;
   await app.importFiles([txtFile('검토 A.txt'), txtFile('검토 B.txt', {offset:8})]);
   const [a, b] = app.B.records;
@@ -166,8 +155,10 @@ test('ABF batch download preserves active and inactive manual reviews, undo, uns
   app.S.viewStart = 7; app.S.viewWidth = .7;
   element('mini-start').value = 'draft'; element('mini-end').value = '64';
   const before = reviewedState(h);
-  await app.exportBatchABF();
-  assert.equal(unpack(h.downloads.at(-1)).size, 4);
+  await app.exportAnalysisBundle(true);
+  const entries = archiveEntries(h.downloads.at(-1));
+  assert.equal([...entries.keys()].filter(name => name.startsWith('원본 ABF/')).length, 2);
+  assert.equal(parseCSV(entries.get('전체 기록 요약.csv').toString('utf8')).length, 2);
   assert.equal(reviewedState(h), before);
   assert.equal(app.B.currentId, b.id);
   app.switchRecording(a.id);

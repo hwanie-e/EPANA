@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const A=require('../analysis.js'),IO=require('../io.js');
-const {harness,syntheticRecording,save,asFile,clone}=require('./app-harness.cjs');
+const {harness,archiveEntries,syntheticRecording,save,asFile,clone}=require('./app-harness.cjs');
 const apis=['B','saveCurrentRecord','switchRecording','importFiles','exportAnalysisBundle','eventABFForState'];
 function batch(){const h=harness({recording:false,expose:apis});for(const name of apis)assert.ok(h.app[name],`Missing ${name}`);return h;}
 const fixtures=new Map();
@@ -24,14 +24,6 @@ function csv(text){
   for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}
     else if(c===','&&!quoted){row.push(cell);cell='';}else if(c==='\n'&&!quoted){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}else cell+=c;}
   if(cell||row.length){row.push(cell.replace(/\r$/,''));rows.push(row);}return rows;
-}
-function unzip(download){
-  const b=Buffer.from(download.content),end=b.length-22;assert.equal(b.readUInt32LE(end),0x06054b50);const entries=new Map();let p=b.readUInt32LE(end+16);
-  for(let i=0;i<b.readUInt16LE(end+10);i++){
-    assert.equal(b.readUInt32LE(p),0x02014b50);const n=b.readUInt16LE(p+28),name=b.toString('utf8',p+46,p+46+n);
-    const local=b.readUInt32LE(p+42),size=b.readUInt32LE(p+24),start=local+30+b.readUInt16LE(local+26)+b.readUInt16LE(local+28);
-    assert.equal(entries.has(name),false);entries.set(name,b.subarray(start,start+size));p+=46+n+b.readUInt16LE(p+30)+b.readUInt16LE(p+32);
-  }assert.equal(p,end);return entries;
 }
 function metric(app){return A.summarize(app.S.ejp.events,app.S.mini.events,60);}
 function currentEJP(app,id){return app.S.ejp.events.find(e=>e.id===id);}
@@ -90,10 +82,10 @@ test('summary, quantal content, event ABF mapping and bundle info use the manual
   const h=batch(),{app}=h;await app.importFiles([file('mapping.txt',{drift:true})]);
   const event=clone(app.S.ejp.events[0]),beforeABF=app.eventABFForState(app.S);
   setManualEJP(h,event.id,event.baseline+.6);const expected=metric(app);
-  app.exportSummary();const [header,values]=csv(h.downloads.at(-1).content);
+  await app.exportAnalysisBundle(true);const [header,values]=csv(archiveEntries(h.downloads.at(-1)).get('전체 기록 요약.csv').toString('utf8'));
   assert.equal(Number(values[header.indexOf('EJP (mV)')]),expected.ejp);
   assert.equal(Number(values[header.indexOf('EJP/mEJP (Quantal content)')]),expected.quantalContent);
-  await app.exportAnalysisBundle(false);const entries=unzip(h.downloads.at(-1));
+  await app.exportAnalysisBundle(false);const entries=archiveEntries(h.downloads.at(-1));
   const mapping=JSON.parse([...entries].find(([n])=>n.endsWith('_EJP_mapping.json'))[1].toString('utf8'));
   const info=JSON.parse([...entries].find(([n])=>n.endsWith('_analysis_info.json'))[1].toString('utf8'));
   const mapped=mapping.sweeps.find(e=>e.id===event.id);assert.equal(mapped.baseline_mV,event.baseline+.6);
@@ -132,7 +124,7 @@ test('first-discontinuity prefix is explicit in loaded data, saved session and a
   assert.equal(app.S.recording.continuity.keptSamples,138000);assert.equal(app.S.recording.continuity.droppedSamples,2000);
   assert.ok(app.S.recording.warnings.length);assert.equal(app.S.mini.events.length,3);
   const session=save(h);assert.equal(session.recording.continuity.truncated,true);assert.equal(session.recording.continuity.keptSamples,138000);
-  await app.exportAnalysisBundle(false);const entries=unzip(h.downloads.at(-1));
+  await app.exportAnalysisBundle(false);const entries=archiveEntries(h.downloads.at(-1));
   const rawEntry=[...entries].find(([name])=>name.endsWith('.abf')&&!name.endsWith('_EJP_Events.abf'));
   assert.ok(rawEntry);assert.equal(IO.parseABF(rawEntry[1]).voltage.length,138000);
   const mapping=JSON.parse([...entries].find(([n])=>n.endsWith('_EJP_mapping.json'))[1].toString('utf8'));

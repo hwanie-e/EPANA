@@ -53,12 +53,15 @@ function harness(options = {}) {
   const source=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
   const boundary=source.indexOf("  $('recording-file').addEventListener");
   assert.ok(boundary>0,'Update test harness: app listener initialization boundary changed.');
-  const abfBinding=source.match(/^\s*\$\('export-abf'\)\.addEventListener.*$/m)?.[0];
-  assert.ok(abfBinding,'Update test harness: ABF export handler binding changed.');
+  const exportBindings=['export-analysis-files','batch-analysis-files'].map(id=>{
+    const binding=source.split('\n').find(line=>line.trim().startsWith(`$('${id}').addEventListener`));
+    assert.ok(binding,`Update test harness: ${id} handler binding changed.`);
+    return binding;
+  }).join('\n');
   const unloadBinding=source.match(/^\s*window\.addEventListener\('beforeunload'.*$/m)?.[0];
   assert.ok(unloadBinding,'Update test harness: beforeunload handler binding changed.');
   const exposed=['S','installRecording','setInputs','analyze','saveSession','loadSession',
-    'applyBaseline','toggleEvent','undo','addMini','exportSummary','exportEvents','updateButtons',
+    'applyBaseline','toggleEvent','undo','addMini','exportAnalysisBundle','updateButtons',
     ...(options.expose || [])];
   const expose=exposed.map(name=>`${name}:typeof ${name}==='undefined'?undefined:${name}`).join(',');
   vm.runInContext(source.slice(0,boundary)+`
@@ -66,7 +69,7 @@ function harness(options = {}) {
     updateDuration=()=>{};
     message=globalThis.captureMessage; download=globalThis.captureDownload;
     setMode=mode=>{S.mode=mode;};
-    ${abfBinding}
+    ${exportBindings}
     ${unloadBinding}
     globalThis.api={${expose}};
   })();`,context,{filename:'app.js (state-test harness)'});
@@ -78,6 +81,32 @@ function harness(options = {}) {
   return {app,element,downloads,messages,confirms,windowEvents};
 }
 function save(h){h.app.saveSession();return JSON.parse(h.downloads.at(-1).content);}
+// Read actual ZIP central-directory offsets independently of the ZIP writer.
+function archiveEntries(download) {
+  assert.equal(download.type, 'application/zip');
+  assert.match(download.name, /\.zip$/i);
+  const bytes = Buffer.from(download.content), eocd = bytes.length - 22;
+  assert.equal(bytes.readUInt32LE(eocd), 0x06054b50);
+  let position = bytes.readUInt32LE(eocd + 16);
+  const count = bytes.readUInt16LE(eocd + 10), entries = new Map();
+  for (let i = 0; i < count; i++) {
+    assert.equal(bytes.readUInt32LE(position), 0x02014b50);
+    assert.equal(bytes.readUInt16LE(position + 10), 0, 'Analysis archive uses stored entries');
+    assert.ok(bytes.readUInt16LE(position + 8) & 0x800, 'Korean filenames require UTF-8');
+    const size = bytes.readUInt32LE(position + 24), nameLength = bytes.readUInt16LE(position + 28);
+    const extraLength = bytes.readUInt16LE(position + 30), commentLength = bytes.readUInt16LE(position + 32);
+    const name = bytes.toString('utf8', position + 46, position + 46 + nameLength);
+    const local = bytes.readUInt32LE(position + 42);
+    assert.equal(bytes.readUInt32LE(local), 0x04034b50);
+    const start = local + 30 + bytes.readUInt16LE(local + 26) + bytes.readUInt16LE(local + 28);
+    assert.ok(start + size <= bytes.length);
+    assert.equal(entries.has(name), false, `Duplicate ZIP entry: ${name}`);
+    entries.set(name, bytes.subarray(start, start + size));
+    position += 46 + nameLength + extraLength + commentLength;
+  }
+  assert.equal(position, eocd);
+  return entries;
+}
 const asFile=object=>({text:async()=>JSON.stringify(object)});
 const clone=object=>JSON.parse(JSON.stringify(object));
-module.exports={harness,syntheticRecording,save,asFile,clone};
+module.exports={harness,syntheticRecording,save,asFile,clone,archiveEntries};
