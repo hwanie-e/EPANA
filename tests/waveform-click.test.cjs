@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {harness, syntheticRecording, save, asFile, clone} = require('./app-harness.cjs');
 
 function review() {
-  const h = harness({expose:['handleWaveformClick', 'plotGeometry', 'B']});
+  const h = harness({expose:['handleWaveformClick', 'plotGeometry', 'selectEvent', 'B']});
   h.app.installRecording(syntheticRecording({miniTimes:[5, 5.08, 8]}));
   h.element('mini-amplitude').value = '1';
   h.app.analyze();
@@ -68,14 +68,31 @@ test('accepted and excluded marker clicks select without adding or changing acce
   }
 });
 
-test('a nearby missed peak remains addable and repeated clicks do not duplicate it', () => {
+test('adding nearby peaks and reselecting a duplicate keep the waveform window fixed', () => {
   const h = review();
+  const {S} = h.app;
+  for (const [time, count, index] of [[5, 1, 0], [5.08, 2, 1], [5, 2, 0]]) {
+    // Click below the marker so repeat clicks go through peak snapping.
+    click(h, time, 220);
+    assert.equal(S.mini.events.length, count);
+    assert.ok(Math.abs(S.mini.events[index].time - time) < .001);
+    assert.equal(S.selectedId, S.mini.events[index].id);
+    assert.equal(S.viewStart, 4.5);
+    assert.equal(S.viewWidth, 1);
+  }
+  assert.equal(S.undo.length, 2);
+});
+
+test('typed times and event list selections still navigate to their peaks', () => {
+  const h = review();
+  const {S} = h.app;
   click(h, 5);
-  click(h, 5.08);
-  assert.equal(h.app.S.mini.events.length, 2);
-  assert.ok(Math.abs(h.app.S.mini.events[1].time - 5.08) < .001);
-  click(h, 5.08);
-  assert.equal(h.app.S.mini.events.length, 2);
+  h.app.addMini(8);
+  assert.equal(S.viewStart, S.mini.events[1].time - .35);
+  h.app.selectEvent(S.mini.events[0].id);
+  assert.equal(S.viewStart, S.mini.events[0].time - .35);
+  h.app.addMini(8);
+  assert.equal(S.viewStart, S.mini.events[1].time - .35);
 });
 
 test('EJP waveform clicks select existing events without adding mEJPs', () => {

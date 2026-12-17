@@ -24,7 +24,7 @@
   if (root) root.EphysAnalysis = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 'epana-1.2.1';
+  const VERSION = 'epana-1.2.2';
   const MINI_DEFAULTS = Object.freeze({
     start: 3, end: 63, minAmplitude: 0.25,
     baselineLookbackMs: 25, baselineAverageMs: 4,

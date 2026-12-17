@@ -72,6 +72,19 @@ test('v1.2 reviews keep previous decisions until reanalysis, then flagged EJPs s
   assert.equal(app.S.ejp.events.at(-1).accepted,false);
 });
 
+test('v1.2.1 sessions retain manual review decisions and the detection baseline limit', async () => {
+  const h = harness();
+  h.app.toggleEvent(h.app.S.mini.events[0].id, false);
+  const previous = save(h);
+  previous.engineVersion = 'epana-1.2.1';
+  h.app.analyze();
+  await h.app.loadSession(asFile(previous));
+  const restored = save(h);
+  assert.equal(restored.engineVersion, Analysis.VERSION);
+  assert.equal(restored.settings.ejp.rejectHighDetectionBaseline, 1);
+  assert.deepEqual(restored.events, previous.events);
+});
+
 test('EJP mode controls apply on reanalysis and adaptive mode disables the fixed baseline controls', () => {
   const h = harness({expose:['renderBaselineNote']});
   const {app, element} = h;
@@ -136,7 +149,7 @@ test('adaptive sessions preserve tracked detection baselines and reject missing 
   const h = harness();
   const {app, element} = h;
   const session = save(h);
-  assert.equal(session.engineVersion, 'epana-1.2.1');
+  assert.equal(session.engineVersion, 'epana-1.2.2');
   assert.equal(session.settings.ejp.detectionMode, 1);
   for (const event of session.events.ejp) {
     assert.ok(Number.isFinite(event.detectionBaseline));

@@ -1,28 +1,28 @@
 {
   "product": "EPANA",
-  "version": "1.2.1",
-  "engineVersion": "epana-1.2.1",
+  "version": "1.2.2",
+  "engineVersion": "epana-1.2.2",
   "date": "2026-12-17",
   "files": {
-    "EPANA-v1.2.1-인수인계.txt": {
-      "bytes": 13016,
-      "sha256": "ca0fa3d4d97b0260fdca9869c85976ab5fd43648632cb3cfc909c5562f6d7935"
+    "EPANA-v1.2.2-인수인계.txt": {
+      "bytes": 13373,
+      "sha256": "9f61464275763ff0cdabd5a74e743ba300db522f2710a80d8d77d0da28a577d1"
     },
     "EPANA.html": {
-      "bytes": 1471370,
-      "sha256": "452c20fac09946fdde0b97f7402530c1ac2017db7ce42b5721775cc2b835ecc7"
+      "bytes": 1471642,
+      "sha256": "b1c3af4483e9c55aa1f920d77af0304231eb54f635d403d50bb04db11dfc9ec1"
     },
     "README.md": {
-      "bytes": 28227,
-      "sha256": "06bcbebec7735aae0565ef8e8e093ebd8ed96e98246891bf0495bc9f6fc5c4e3"
+      "bytes": 28654,
+      "sha256": "a34c6e9020a48e392080330654fd47e33a4ba834ff2a80328d69c03e6deb6f96"
     },
     "analysis.js": {
       "bytes": 43638,
-      "sha256": "39b264885b86b3b20b90d8a07de42480def866aa01fcc17a09fee8b4b7d35baa"
+      "sha256": "1d004797275091f0d3e08e8fe474ada43e11622fc7f28573758e2c9cf45e3111"
     },
     "app.js": {
-      "bytes": 75838,
-      "sha256": "d412792143e07550c6341c0645078376f419f169f12191b2b018d8fa001d17d3"
+      "bytes": 76110,
+      "sha256": "7b06a05280b62b83e0d794d4f3a9776a69b1b37b857905b0270117abd6ec5a9a"
     },
     "baseline.js": {
       "bytes": 9117,
@@ -34,7 +34,7 @@
     },
     "index.html": {
       "bytes": 14370,
-      "sha256": "3a96003b6044c41af2787c21c0f5de29c002f563460a2a4e5ae82d53356f5486"
+      "sha256": "0f7d635b806e3d5d282ca23271fa1acfd782d196c37ece6f9140765c836062cd"
     },
     "io.js": {
       "bytes": 29109,
@@ -69,8 +69,8 @@
       "sha256": "139bc91b429f3c5a9ee234d8055a6ec057dea83421f4ca767b39decb798f4d73"
     },
     "tests/ejp-detection-session.test.cjs": {
-      "bytes": 9315,
-      "sha256": "0f0f7a1211b5ec023da8b07e81b89115a089b326364ef96d88e33293497b4df1"
+      "bytes": 9844,
+      "sha256": "0caafbc9bd959443924f79e520ef6e8c6c79dd0b3c64529d22d1a5829692d50f"
     },
     "tests/ejp-local.test.cjs": {
       "bytes": 6962,
@@ -82,7 +82,7 @@
     },
     "tests/epana-integration.test.cjs": {
       "bytes": 11183,
-      "sha256": "4fc93117932cc1b0084d86a0911d3b5817fa475ef9a6465d42ca5adc5b8cce27"
+      "sha256": "8c23b126dc4dafffade2ff1cb72de2bf7e2d29d61ea1037ebc1c96501c8cd0f7"
     },
     "tests/events-abf.test.cjs": {
       "bytes": 11074,
@@ -121,8 +121,8 @@
       "sha256": "d2cca337cddac2817bbc2f23fe8fb10d2ba8a0f6c9dcd7436a2894f8146b75ab"
     },
     "tests/waveform-click.test.cjs": {
-      "bytes": 4356,
-      "sha256": "835a43a092d17f1cb6fa6361d4673933ac075b663d528eb3d5679353833bf165"
+      "bytes": 5039,
+      "sha256": "411f9a6f9aadb61f0489cc8eadb8810cd6f2d6664923f7cc744c4fceb49a7b25"
     },
     "tests/waveform-scale.test.cjs": {
       "bytes": 4814,

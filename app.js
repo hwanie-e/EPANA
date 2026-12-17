@@ -313,7 +313,22 @@
   function toggleEvent(id,value) {if(S.busy||B.importing)return;const e=currentEvents().find(e=>String(e.id)===String(id));if(!e)return;
     if(value&&rejectedByBaseline(e)){message('검출용 baseline이 −50 mV를 초과해 자동 기각한 EJP입니다.');return;}
     if(value&&(!Number.isFinite(e.amplitude)||e.amplitude<=0)){renderEventList();message('양의 진폭을 측정할 수 있도록 이 이벤트의 baseline을 먼저 수정하세요.');return;}pushUndo(value?'accept':'exclude',e.id);e.accepted=value;e.reviewed=true;S.selectedId=e.id;S.selectedReference=null;renderAll();}
-  function selectEvent(id) {if(S.busy||B.importing)return;S.selectedId=id;S.selectedReference=null;const e=selectedEvent();if(e){S.viewStart=e.time-S.viewWidth*.35;clampView();$('manual-time').value=e.time.toFixed(4);}renderEventList();renderSelected();drawPlots();}
+  function selectEvent(id, {recenter = true} = {}) {
+    if (S.busy || B.importing) return;
+    S.selectedId = id;
+    S.selectedReference = null;
+    const e = selectedEvent();
+    if (e) {
+      if (recenter) {
+        S.viewStart = e.time - S.viewWidth * .35;
+        clampView();
+      }
+      $('manual-time').value = e.time.toFixed(4);
+    }
+    renderEventList();
+    renderSelected();
+    drawPlots();
+  }
   function moveView(direction) {
     if (!S.recording || S.busy || B.importing) return;
     S.viewStart += direction * S.viewWidth;
@@ -351,7 +366,7 @@
       renderAll();
     }
   }
-  function addMini(time) {
+  function addMini(time, {recenter = true} = {}) {
     if(S.busy||B.importing)return;
     if(!S.mini || !Number.isFinite(time)) throw new Error('추가할 이벤트의 시간을 입력하세요.');
     if(time<S.settings.mini.start||time>=S.settings.mini.end) throw new Error('추가할 위치는 선택한 mEJP 분석 구간 안에 있어야 합니다.');
@@ -359,10 +374,14 @@
     if(!Number.isFinite(e.peak)||!Number.isFinite(e.baseline)||!Number.isFinite(e.amplitude)||e.amplitude<=0) throw new Error('이 위치에서는 양의 진폭을 가진 mEJP를 측정할 수 없습니다. 실제 peak 위치를 다시 선택하세요.');
     if(e.time<S.settings.mini.start||e.time>=S.settings.mini.end) throw new Error('가까운 peak가 mEJP 분석 구간 밖에 있습니다.');
     const duplicate=S.mini.events.find(x=>Math.abs(x.time-e.time)<Math.max(S.recording.dt*1.01,.001));
-    if(duplicate) {selectEvent(duplicate.id);message('이 위치에 이미 이벤트가 있습니다. 제외된 이벤트는 다시 채택할 수 있습니다.');return;}
+    if(duplicate) {selectEvent(duplicate.id, {recenter});message('이 위치에 이미 이벤트가 있습니다. 제외된 이벤트는 다시 채택할 수 있습니다.');return;}
     if(e.amplitude<S.settings.mini.minAmplitude&&!window.confirm(`이 이벤트의 진폭은 ${fmt(e.amplitude,4)} mV로 최소 기준보다 작습니다. 수동 판단으로 채택할까요?`)) return;
     pushUndo('manual_add',e.id);e.source='manual';e.accepted=true;e.reviewed=true;e.id=`manual-${eventIndex(e)}-${Date.now()}`;S.mini.events.push(e);S.mini.events.sort((a,b)=>a.time-b.time);S.selectedId=e.id;S.selectedReference=null;S.audit[S.audit.length-1].eventId=e.id;S.audit[S.audit.length-1].time=e.time;
-    S.viewStart=e.time-S.viewWidth*.35;clampView();renderAll();message(`${fmt(e.time,4)}초의 mEJP를 수동으로 추가했습니다.`);
+    if (recenter) {
+      S.viewStart = e.time - S.viewWidth * .35;
+      clampView();
+    }
+    renderAll();message(`${fmt(e.time,4)}초의 mEJP를 수동으로 추가했습니다.`);
   }
   function applyBaseline(value) {
     if(S.busy||B.importing)return;
@@ -603,7 +622,7 @@
         renderSelected();
         drawPlots();
       } else if (S.mode === 'mini') {
-        addMini(time);
+        addMini(time, {recenter:false});
       }
     } catch (err) {
       error(err);
@@ -668,7 +687,7 @@
       if(all)entries.push({name:'전체 기록 요약.csv',data:batchSummaryCSV(records)});
       entries.push({name:'manifest.csv',data:csv(rows)});
       const layout=all?'유형별 폴더: 원본 ABF / EJP Event ABF / mEJP CSV / JSON\r\n전체 기록 요약.csv: 각 기록의 현재 채택 결과, 적용 설정, 검토 여부와 실패 사유.\r\n':'샘플별 폴더\r\n';
-      entries.push({name:'README.txt',data:'EPANA v1.2.1 분석 파일 묶음\r\n\r\n'+layout+'동일한 이름은 번호를 붙여 구분하며 모든 출력에 같은 샘플 이름을 사용합니다.\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\n전극 제거가 감지되면 해당 시점부터 EJP 검출과 Event ABF에서 제외합니다. 원본 ABF와 mEJP는 유지됩니다. 추정 시점(초)은 analysis_info.json의 electrodeRemoval.time에 기록됩니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\n새 분석에서 검출용 baseline이 −50 mV를 초과한 EJP는 자동 기각합니다. EJP 검출선은 선택한 방식의 baseline+Trigger Δ입니다. 기본 추적 방식은 시간별 baseline을 사용합니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
+      entries.push({name:'README.txt',data:'EPANA v1.2.2 분석 파일 묶음\r\n\r\n'+layout+'동일한 이름은 번호를 붙여 구분하며 모든 출력에 같은 샘플 이름을 사용합니다.\r\n시간 불연속이 있으면 첫 연속 구간만 사용하며 파일명에 _prefix를 붙입니다. 제외된 구간은 manifest와 sourceContinuity에 남습니다.\r\n*.abf: 필터 전 원본 전압(보존된 연속 구간)\r\n*_EJP_Events.abf: 현재 채택한 EJP만, 시간순의 개별 파형(sweep). EJP 분석에 사용한 필터 후 신호. 각 파형의 시작 전압을 빼서 0 mV에 정렬합니다.\r\n*_mEJP.csv: 현재 채택한 mEJP만. Time (ms)는 원본 recording의 peak 시간이며 60초 구간 시작에서 0으로 다시 세지 않습니다. Amplitude (mV)는 현재 검토 결과의 peak-baseline입니다.\r\n*_EJP_mapping.json: 파형별 원본 위치, 0 정렬 offset과 분석 baseline 정보.\r\n*_analysis_info.json: 적용된 설정, 평균·빈도, 검토 여부와 경고.\r\n\r\nABF는 int16 변환에 따른 작은 양자화 오차가 있습니다. EJP 파형은 같은 길이로 저장되며 짧은 구간은 실제 원본 데이터로 연장합니다. 원본에 없는 값을 만들어 채우지 않습니다.\r\n전극 제거가 감지되면 해당 시점부터 EJP 검출과 Event ABF에서 제외합니다. 원본 ABF와 mEJP는 유지됩니다. 추정 시점(초)은 analysis_info.json의 electrodeRemoval.time에 기록됩니다.\r\nEJP 진폭은 각 이벤트의 상승 시작 전 baseline으로 계산합니다. 이전 세션은 저장된 측정 방식을 유지하므로 analysis_info의 amplitudeMode도 확인하세요. 0 정렬된 ABF의 최대값만으로 계산하면 분석 결과와 다를 수 있으므로 mapping의 baseline도 함께 사용하세요.\r\nEJP 0개 또는 분석 실패 시 해당 출력은 생략되고 manifest.csv에 사유를 남깁니다. mEJP 0개는 헤더만 있는 CSV입니다.\r\n새 분석에서 검출용 baseline이 −50 mV를 초과한 EJP는 자동 기각합니다. EJP 검출선은 선택한 방식의 baseline+Trigger Δ입니다. 기본 추적 방식은 시간별 baseline을 사용합니다. 추가 threshold 통과나 꼬리 부분 재통과가 후보로 포함될 수 있으므로 EJP 개수·파형을 검토하세요.\r\n'});
       download(archiveName,EphysZip.pack(entries),'application/zip');
       message(`분석 파일 ZIP 저장 · 주요 출력 ${saved}개, 생성 불가 ${missing}개. ${all?'유형별 폴더·전체 기록 요약.csv':'샘플 폴더'}와 manifest.csv를 확인하세요.`);
     });
@@ -704,7 +723,7 @@
     const fixedDetectionSession=priorEngine||session.engineVersion==='epana-1.0.0';
     const beforeRemovalDetection=fixedDetectionSession||session.engineVersion==='epana-1.1.0';
     const beforeBaselineLimit=beforeRemovalDetection||session.engineVersion==='epana-1.2.0';
-    if(!beforeBaselineLimit&&session.engineVersion!==EphysAnalysis.VERSION)throw new Error('지원하지 않는 세션 분석 버전입니다. 이 세션을 만든 프로그램 버전으로 여세요.');
+    if(!beforeBaselineLimit&&!['epana-1.2.1',EphysAnalysis.VERSION].includes(session.engineVersion))throw new Error('지원하지 않는 세션 분석 버전입니다. 이 세션을 만든 프로그램 버전으로 여세요.');
     if(session.recording?.fingerprint!==S.fingerprint||session.recording.points!==S.recording.voltage.length||session.recording.sampleRate!==S.recording.sampleRate)throw new Error('세션의 원본 기록과 현재 파일이 일치하지 않습니다. 세션을 저장할 때 사용한 같은 파일을 선택하세요.');
     if(!confirmDiscard())return;
     // Stage validation before replacing the current review so a corrupt session cannot discard it.
