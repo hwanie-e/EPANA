@@ -50,7 +50,7 @@ test('slow baseline drift and small spontaneous peaks alone do not become EJP ca
 test('tracking is stable across sampling rates, voltage offsets and source time origins',()=>{
   for(const fs of [500,2000,4000]){
     const rec=fixture({fs}),shifted=fixture({fs,offset:123.4,startTime:17.25});
-    const a=A.analyzeEJP(rec),b=A.analyzeEJP(shifted);
+    const a=A.analyzeEJP(rec),b=A.analyzeEJP(shifted,{rejectHighDetectionBaseline:0});
     matches(a,responseTimes,rec);matches(b,responseTimes,shifted);
     for(let i=0;i<a.events.length;i++){
       assert.equal(a.events[i].peakIndex,b.events[i].peakIndex);
@@ -89,16 +89,60 @@ test('manual event baseline edits preserve the tracked detection baseline and so
 });
 
 test('rapid sustained baseline changes are reported for review rather than silently treated as reliable tracking',()=>{
-  const fs=1000,voltage=Float64Array.from({length:5000},(_,i)=>(i<2023?-70:-50)+.01*i/fs);
+  const fs=1000,voltage=Float64Array.from({length:5000},(_,i)=>(i<2023?-70:-55)+.01*i/fs);
   const result=A.analyzeEJP({voltage,sampleRate:fs,startTime:0,isContinuous:true});
   assert.ok(result.baselineTracking.rapidChanges.length>0);
   assert.ok(result.warnings.some(w=>w.includes('급격히')));
   assert.ok(Math.abs(result.baselineTrace[1000]+69.99)<1e-8);
-  assert.ok(Math.abs(result.baselineTrace[4000]+49.96)<1e-8);
+  assert.ok(Math.abs(result.baselineTrace[4000]+54.96)<1e-8);
   assert.ok(result.events.length,'The abrupt transition remains a candidate for review');
   for(const event of result.events){
     assert.ok(event.startIndex<=event.peakIndex&&event.peakIndex<event.endIndex,
       'The return sample below a rising threshold must not become the event peak');
     assert.ok(event.peak-result.baselineTrace[event.peakIndex]>result.settings.trigger);
   }
+});
+
+test('adaptive baseline exclusion uses the peak baseline and removes candidates before counts and intervals',()=>{
+  const rec=fixture({offset:20}),copy=rec.voltage.slice();
+  const legacy=A.analyzeEJP(rec,{rejectHighDetectionBaseline:0});
+  const retained=legacy.events.filter(e=>e.detectionBaseline < -50-1e-10);
+  assert.ok(retained.length>1&&retained.length<legacy.events.length);
+  const result=A.analyzeEJP(rec,{expectedCount:retained.length});
+  assert.deepEqual(result.events.map(e=>e.peakIndex),retained.map(e=>e.peakIndex));
+  assert.equal(result.count,retained.length);
+  assert.ok(result.events.every(e=>!e.flags.includes('ejp-high-detection-baseline')));
+  assert.ok(result.intervalErrors.every(e=>result.events.some(v=>v.id===e.id)&&result.events.some(v=>v.id===e.previousId)));
+  assert.ok(!result.warnings.some(w=>w.includes('개 검출')||w.includes('자동 기각')||w.includes('−50')));
+  for(const event of result.events){
+    const previous=retained.find(e=>e.peakIndex===event.peakIndex);
+    assert.equal(event.baseline,previous.baseline);
+    assert.equal(event.amplitude,previous.amplitude);
+  }
+  assert.deepEqual(result.filtered,legacy.filtered);
+  assert.deepEqual(result.baselineTrace,legacy.baselineTrace);
+  assert.deepEqual(rec.voltage,copy);
+});
+
+test('rapid changes entirely in the excluded baseline region do not produce review warnings',()=>{
+  const fs=1000,voltage=Float64Array.from({length:5000},(_,i)=>(i<2023?-45:-30)+.01*i/fs);
+  const rec={voltage,sampleRate:fs,startTime:0,isContinuous:true};
+  const result=A.analyzeEJP(rec),legacy=A.analyzeEJP(rec,{rejectHighDetectionBaseline:0});
+  assert.ok(result.baselineTracking.rapidChanges.length>0);
+  assert.equal(result.count,0);
+  assert.deepEqual(result.events,[]);
+  assert.deepEqual(result.intervalErrors,[]);
+  assert.ok(!result.warnings.some(w=>/급격히|artifact|자동 기각|−50/.test(w)));
+  assert.ok(legacy.warnings.some(w=>w.includes('급격히')));
+  assert.ok(legacy.count>0);
+});
+
+test('end-of-recording changes after the last retained trace do not cause a baseline warning',()=>{
+  const fs=1000,voltage=Float64Array.from({length:7000},(_,i)=>
+    -70+20*Math.exp(-.5*((i-1500)/10)**2)-(i>4500&&i<5200?12:0)+(i>5700?40:0)+.01*i/fs);
+  const result=A.analyzeEJP({voltage,sampleRate:fs,startTime:0,isContinuous:true});
+  assert.ok(result.baselineTracking.rapidChanges.length>0);
+  assert.equal(result.events.length,1);
+  assert.equal(result.events[0].peakIndex,1500);
+  assert.ok(!result.warnings.some(w=>/급격히|전극|자동 기각|−50/.test(w)));
 });

@@ -24,7 +24,7 @@ test('embedded recording retains every pre-withdrawal EJP without changing any m
   globalThis.EphysIO = IO;
   require('../validation/example-data.js');
   const r = globalThis.EphysExample.recording;
-  const original = A.analyzeEJP(r, {excludeElectrodeRemoval:0});
+  const original = A.analyzeEJP(r, {excludeElectrodeRemoval:0,rejectHighDetectionBaseline:0});
   const result = A.analyzeEJP(r);
   assert.ok(result.electrodeRemoval.time>182.7 && result.electrodeRemoval.time<182.85);
   assert.equal(result.count, 30);
@@ -44,13 +44,13 @@ test('withdrawal is independent of interval, trigger, time origin, rate, detecti
       assert.equal(result.electrodeRemoval.time,13.25);
       assert.equal(result.events.length,1);
       assert.ok(result.events[0].amplitude>60);
-      assert.ok(result.warnings.some(w=>w.includes('13.2500초')));
+      assert.ok(!result.warnings.some(w=>w.includes('전극')));
       assert.deepEqual(result.filtered.subarray(0,2*fs), A.gaussianFilter(copy.slice(0,2*fs),fs,120));
       const earlier = A.analyzeEJP(r,{...options,rangeStart:11.75,rangeEnd:12.6});
       assert.equal(earlier.events[0].traceEndIndex,Math.round(1.35*fs));
       const later = A.analyzeEJP(r,{...options,rangeStart:13.5,rangeEnd:14});
       assert.equal(later.count,0);
-      assert.ok(later.warnings.some(w=>w.includes('전체가 전극')));
+      assert.ok(!later.warnings.some(w=>w.includes('전극')));
       assert.ok(!later.warnings.some(w=>w.includes('시작점이 없어')));
     }
     assert.deepEqual(r.voltage,copy);
@@ -133,7 +133,7 @@ test('v1.1 reviews retain their original events on load and resave, then opt in 
   app.installRecording(withdrawalFixture());
   app.analyze();
   const old = save(h);
-  const original = A.analyzeEJP(app.S.recording,{...old.settings.ejp,excludeElectrodeRemoval:0});
+  const original = A.analyzeEJP(app.S.recording,{...old.settings.ejp,excludeElectrodeRemoval:0,rejectHighDetectionBaseline:0});
   assert.ok(original.count>3);
   old.engineVersion='epana-1.1.0';
   delete old.electrodeRemoval;

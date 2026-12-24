@@ -223,8 +223,9 @@ test('a recording above the EJP baseline limit retains every mini and all raw sa
   const h = batchHarness(), {app} = h;
   await app.importFiles([txtFile('대조.txt'),txtFile('높은 전압.txt',{offset:18})]);
   const high = app.B.records[1].state;
-  assert.equal(high.ejp.events.length,3);
-  assert.ok(high.ejp.events.every(e=>e.detectionBaseline>-50 && !e.accepted));
+  assert.equal(high.ejp.events.length,0);
+  assert.equal(high.autoEJP.length,0);
+  assert.ok(!high.ejp.warnings.some(w=>/−50|자동 기각/.test(w)));
   assert.equal(high.mini.events.filter(e=>e.accepted).length,3);
   await app.exportAnalysisBundle(true);
   const entries = archiveEntries(h.downloads.at(-1));

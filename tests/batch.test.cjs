@@ -114,16 +114,16 @@ test('file-list buttons switch records while retaining per-file review changes',
   app.toggleEvent(firstId, false);
   const list = element('recording-list');
   assert.equal(list.children.length, 2);
-  assert.equal(list.children[0].children[0].textContent, 'list-a.txt');
-  list.children[1].handlers.click();
+  assert.equal(list.children[0].children[0].children[0].textContent, 'list-a.txt');
+  list.children[1].children[0].handlers.click();
   assert.equal(app.S.recording.name, 'list-b.txt');
   assert.equal(app.S.mini.events[0].accepted, true);
-  list.children[0].handlers.click();
+  list.children[0].children[0].handlers.click();
   assert.equal(app.S.recording.name, 'list-a.txt');
   assert.equal(app.S.mini.events.find(event => event.id === firstId).accepted, false);
   app.S.busy = true;
   app.updateButtons();
-  assert.ok(list.children.every(button => button.disabled));
+  assert.ok(list.children.every(row => row.children[0].disabled && row.children[1].children[0].disabled));
 });
 
 test('import accepts only TXT and reads its time column as seconds', async () => {

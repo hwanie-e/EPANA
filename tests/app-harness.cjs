@@ -46,7 +46,7 @@ function harness(options = {}) {
   const element = id => {if(!elements.has(id)){const el=makeElement();elements.set(id,el);}return elements.get(id);};
   const context = {console, document:{getElementById:element,createElement:makeElement},
     window:{confirm:text=>{confirms.push(text);return options.confirm===undefined?true:options.confirm;},addEventListener:(type,fn)=>{windowEvents[type]=fn;}},
-    EphysAnalysis:Analysis, EphysIO:IO, EphysBaseline:Baseline, EphysZip:Zip, Float64Array, Set, setTimeout,
+    EphysAnalysis:Analysis, EphysIO:IO, EphysBaseline:Baseline, EphysZip:Zip, Blob, Float64Array, Set, setTimeout,
     captureDownload:(name,content,type)=>downloads.push({name,content,type}),
     captureMessage:text=>messages.push(text)};
   vm.createContext(context);

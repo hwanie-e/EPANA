@@ -24,7 +24,7 @@
   if (root) root.EphysAnalysis = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 'epana-1.2.2';
+  const VERSION = 'epana-1.3.0';
   const MINI_DEFAULTS = Object.freeze({
     start: 3, end: 63, minAmplitude: 0.25,
     baselineLookbackMs: 25, baselineAverageMs: 4,
@@ -98,10 +98,10 @@
     return filtered;
   }
   function exceedsEJPBaselineLimit(detectionBaseline, settings) {
-    // Filtering a constant -50 mV can produce -49.99999999999999 mV.
+    // Filtering a constant -50 mV can round to either side of -50 mV.
     // Apply roundoff tolerance only to the computed, tracked baseline.
     const tolerance = settings.detectionMode === 1 ? 1e-10 : 0;
-    return settings.rejectHighDetectionBaseline === 1 && detectionBaseline > -50 + tolerance;
+    return settings.rejectHighDetectionBaseline === 1 && detectionBaseline >= -50 - tolerance;
   }
   function measureEJP(recording, event, options, extra) {
     const info = recordingInfo(recording), {y, fs, dt, t0, n} = info;
@@ -318,21 +318,22 @@
     const baselineTrace=tracking?.baselineTrace||null;
     const threshold = baselineTrace?null:settings.baseline + settings.trigger, warnings = [], events = [];
     const thresholdAt=i=>baselineTrace?baselineTrace[i]+settings.trigger:threshold;
-    if(electrodeRemoval)warnings.push('전극 제거로 추정되어 '+electrodeRemoval.time.toFixed(4)+'초부터 기록 끝까지 EJP 검출에서 제외했습니다. 원본 파형에서 시점을 확인하세요.');
-    if(first>=last)warnings.push('지정한 EJP 검색 구간 전체가 전극 제거 추정 시점 이후입니다.');
-    if(tracking?.diagnostics.rapidChanges.some(change=>change.endIndex>=first&&change.startIndex<last))
-      warnings.push('Baseline이 급격히 변하는 구간이 있습니다. 추적 검출선 주변의 큰 전압 변화·artifact를 확인하고 필요하면 EJP 검색 구간을 지정하세요.');
+    const baselineAt=i=>baselineTrace?baselineTrace[i]:settings.baseline;
+    const eligibleAt=i=>!exceedsEJPBaselineLimit(baselineAt(i),settings);
     if(baselineTrace&&validEnd<fs)warnings.push('기록이 baseline 추적 창(1초)보다 짧습니다. 검출선과 이벤트를 직접 확인하세요.');
     let begun = null, peakIndex = null;
     // A crossing already underway at the search boundary has no observed start.
     let armed = first >= last || filtered[first] <= thresholdAt(first);
-    if (!armed) warnings.push('검색 구간 시작에 이미 threshold를 넘은 파형은 시작점이 없어 제외했습니다.');
+    if (!armed && eligibleAt(first)) warnings.push('검색 구간 시작에 이미 threshold를 넘은 파형은 시작점이 없어 제외했습니다.');
     for (let i = first; i < last; i++) {
       const above = filtered[i] > thresholdAt(i);
       if (!armed) { if (!above) armed = true; continue; }
       if (begun == null && above) { begun = i; peakIndex = i; }
       if (begun != null && above && filtered[i] > filtered[peakIndex]) peakIndex = i;
       if (begun != null && !above) {
+        // Discard ineligible candidates before measurement, count, interval,
+        // or artifact diagnostics. The filtered trace remains unchanged.
+        if (!eligibleAt(peakIndex)) { begun = null; peakIndex = null; continue; }
         const flags = [], durationMs = (i - begun) * dt * 1000;
         if (durationMs < 2) flags.push('brief-transient-check-artifact');
         const traceStartIndex = Math.max(first, begun - Math.round(settings.pretriggerMs * fs / 1000));
@@ -342,7 +343,7 @@
           time: t0 + peakIndex * dt, peak: filtered[peakIndex], baseline: settings.baseline,
           amplitude: filtered[peakIndex] - settings.baseline, amplitudeSource: 'filtered',
           filteredPeak: filtered[peakIndex], filteredPeakIndex: peakIndex,
-          detectionBaseline: baselineTrace?baselineTrace[peakIndex]:settings.baseline,
+          detectionBaseline: baselineAt(peakIndex),
           detectionTime: t0 + begun * dt, detectionPeakTime: t0 + peakIndex * dt,
           startTime: t0 + begun * dt, endTime: t0 + i * dt,
           startIndex: begun, endIndex: i, triggerTime: t0 + begun * dt,
@@ -352,25 +353,26 @@
         begun = null; peakIndex = null;
       }
     }
-    if (begun != null) warnings.push('검색 구간 끝까지 threshold 아래로 돌아오지 않은 미완료 파형을 제외했습니다. 끝부분 artifact 여부를 확인하세요.');
+    if (begun != null && eligibleAt(peakIndex)) warnings.push('검색 구간 끝까지 threshold 아래로 돌아오지 않은 미완료 파형을 제외했습니다. 끝부분 artifact 여부를 확인하세요.');
+    // Ignore transitions before/after the retained series (e.g. withdrawal).
+    // Keep warnings for unstable baselines within or between actual EJP sweeps.
+    if (events.length && tracking?.diagnostics.rapidChanges.some(change =>
+        change.endIndex >= events[0].traceStartIndex && change.startIndex < events[events.length-1].traceEndIndex &&
+        eligibleAt(change.startIndex) && eligibleAt(change.endIndex)))
+      warnings.push('Baseline이 급격히 변하는 구간이 있습니다. 추적 검출선 주변의 큰 전압 변화·artifact를 확인하고 필요하면 EJP 검색 구간을 지정하세요.');
     for(let i=0;i<events.length;i++)events[i]=measureEJP(recording,events[i],settings,{filtered});
-    // Keep rejected candidates visible for review. They do not participate
-    // in stimulus interval checks or count warnings for the retained set.
-    const eligible = events.filter(e => !e.flags.includes('ejp-high-detection-baseline'));
-    const rejected = events.length - eligible.length;
-    if (rejected) warnings.push('검출용 baseline이 −50 mV를 초과한 EJP 후보 ' + rejected + '개를 자동 기각했습니다. 제외 목록에서 확인할 수 있습니다.');
-    if (eligible.length !== settings.expectedCount) warnings.push('EJP가 ' + eligible.length + '개 검출되었습니다. 예상 ' + settings.expectedCount + '개와 다르며, 개수를 강제로 맞추지 않았습니다.');
+    if (events.length !== settings.expectedCount) warnings.push('EJP가 ' + events.length + '개 검출되었습니다. 예상 ' + settings.expectedCount + '개와 다르며, 개수를 강제로 맞추지 않았습니다.');
     const intervalErrors = [];
-    for (let i = 1; i < eligible.length; i++) {
-      const interval = eligible[i].time - eligible[i - 1].time;
+    for (let i = 1; i < events.length; i++) {
+      const interval = events[i].time - events[i - 1].time;
       if (Math.abs(interval - settings.stimulusInterval) > Math.max(0.02, settings.stimulusInterval * 0.05)) {
-        intervalErrors.push({ previousId: eligible[i - 1].id, id: eligible[i].id, interval });
-        eligible[i].flags.push('stimulus-interval-mismatch');
+        intervalErrors.push({ previousId: events[i - 1].id, id: events[i].id, interval });
+        events[i].flags.push('stimulus-interval-mismatch');
       }
     }
     if (intervalErrors.length) warnings.push('일부 EJP 간격이 예상 자극 간격(' + settings.stimulusInterval + '초)과 다릅니다. 중복·누락·artifact를 확인하세요.');
-    if (eligible.some(e => e.flags.includes('brief-transient-check-artifact'))) warnings.push('매우 짧은 threshold 통과가 있습니다. artifact인지 확인하세요.');
-    if(eligible.some(e=>e.flags.some(f=>['ejp-onset-ambiguous','ejp-onset-search-clipped','ejp-baseline-context-clipped','ejp-baseline-not-flat','ejp-nonpositive-local-amplitude'].includes(f))))warnings.push('일부 EJP의 시작점 또는 개별 baseline이 불확실합니다. 표시된 구간을 확인하고 필요하면 baseline을 직접 수정하세요.');
+    if (events.some(e => e.flags.includes('brief-transient-check-artifact'))) warnings.push('매우 짧은 threshold 통과가 있습니다. artifact인지 확인하세요.');
+    if(events.some(e=>e.flags.some(f=>['ejp-onset-ambiguous','ejp-onset-search-clipped','ejp-baseline-context-clipped','ejp-baseline-not-flat','ejp-nonpositive-local-amplitude'].includes(f))))warnings.push('일부 EJP의 시작점 또는 개별 baseline이 불확실합니다. 표시된 구간을 확인하고 필요하면 baseline을 직접 수정하세요.');
     return { events, filtered, mean: mean(events.filter(e=>e.accepted!==false).map(e => e.amplitude)), count: events.length,
       warnings, settings, kernel: gaussianKernel(fs, settings.cutoffHz), threshold, baselineTrace,
       baselineTracking:tracking?.diagnostics||null, intervalErrors, electrodeRemoval,

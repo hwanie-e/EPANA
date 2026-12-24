@@ -81,6 +81,7 @@ test('adding nearby peaks and reselecting a duplicate keep the waveform window f
     assert.equal(S.viewWidth, 1);
   }
   assert.equal(S.undo.length, 2);
+  assert.equal(h.confirms.length, 0, 'manual peaks below the automatic minimum are accepted directly');
 });
 
 test('typed times and event list selections still navigate to their peaks', () => {

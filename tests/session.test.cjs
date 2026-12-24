@@ -114,7 +114,7 @@ test('selected bundle click handler exports raw voltage independently of analysi
   await element('export-analysis-files').handlers.click();
   const output = h.downloads.at(-1), entries=archiveEntries(output);
   const raw=[...entries].find(([name])=>name.endsWith('.abf'));
-  assert.match(output.name, /_analysis\.zip$/);
+  assert.match(output.name, /_analysis_\d{4}-\d{2}-\d{2}\.zip$/);
   assert.ok(raw);assert.equal([...entries].some(([name])=>name.endsWith('_EJP_Events.abf')),false);
   const abf = IO.parseABF(raw[1]);
   assert.equal(abf.voltage.length, app.S.recording.voltage.length);

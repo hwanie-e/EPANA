@@ -169,12 +169,12 @@ test('analysis bundle download preserves active and inactive manual reviews, und
 
 test('each imported recording gets its own automatic baseline, and manual overrides survive switching and append', async () => {
   const h = batchHarness(), {app, element} = h;
-  await app.importFiles([txtFile('탈분극.txt', {offset:22}), txtFile('과분극.txt', {offset:-30})]);
+  await app.importFiles([txtFile('탈분극.txt', {offset:12}), txtFile('과분극.txt', {offset:-30})]);
   const [a, b] = app.B.records;
-  assert.ok(Math.abs(app.S.settings.ejp.baseline - (-45.06)) <= .02);
+  assert.ok(Math.abs(app.S.settings.ejp.baseline - (-55.06)) <= .02);
   assert.equal(app.S.ejp.events.length, 3);
   element('ejp-detection-mode').value = '0';
-  element('ejp-baseline').value = '-44.5'; app.analyze();
+  element('ejp-baseline').value = '-54.5'; app.analyze();
   const manualAmplitude = app.S.ejp.events[0].amplitude;
   app.switchRecording(b.id);
   const baselineB = app.S.settings.ejp.baseline;
@@ -182,13 +182,13 @@ test('each imported recording gets its own automatic baseline, and manual overri
   assert.equal(Number(element('ejp-baseline').value), baselineB);
   assert.equal(app.S.ejp.events.length, 3);
   app.switchRecording(a.id);
-  assert.equal(Number(element('ejp-baseline').value), -44.5);
+  assert.equal(Number(element('ejp-baseline').value), -54.5);
   app.analyze();
-  assert.equal(app.S.settings.ejp.baseline, -44.5);
+  assert.equal(app.S.settings.ejp.baseline, -54.5);
   assert.equal(app.S.ejp.events[0].amplitude, manualAmplitude);
   await app.importFiles([txtFile('새 샘플.txt', {offset:6})]);
   assert.equal(app.B.currentId, a.id);
-  assert.equal(app.S.settings.ejp.baseline, -44.5);
+  assert.equal(app.S.settings.ejp.baseline, -54.5);
   app.switchRecording(app.B.records[2].id);
   assert.ok(Math.abs(app.S.settings.ejp.baseline - (-61.06)) <= .02);
   assert.equal(app.S.ejp.events.length, 3);

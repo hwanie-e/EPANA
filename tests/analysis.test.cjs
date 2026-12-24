@@ -88,6 +88,69 @@ test('EJP reported peaks remain filtered even when the raw peak is sharper', () 
   assert.equal(filtered.events[0].amplitudeSource, 'filtered');
 });
 
+test('new EJP analyses discard baseline values at or above -50 mV in both detection modes', () => {
+  for (const detectionMode of [0,1]) for (const baseline of [-50.000000001,-50,-49.9]) {
+    const rec=recording(3,baseline);
+    for(let i=0;i<rec.voltage.length;i++)rec.voltage[i]+=8*Math.exp(-.5*((i/rec.sampleRate-1.5)/.012)**2);
+    const options={baseline,detectionMode,expectedCount:1};
+    const legacy=A.analyzeEJP(rec,{...options,rejectHighDetectionBaseline:0});
+    assert.equal(legacy.count,1);
+    const result=A.analyzeEJP(rec,options);
+    assert.deepEqual(result.filtered,legacy.filtered);
+    if(baseline < -50) {
+      assert.equal(result.count,1);
+      assert.equal(result.events[0].amplitude,legacy.events[0].amplitude);
+      assert.ok(result.events[0].peak > -50,'Peak voltage is not the exclusion criterion');
+    } else {
+      assert.equal(result.count,0);
+      assert.deepEqual(result.events,[]);
+      assert.deepEqual(result.intervalErrors,[]);
+      assert.equal(result.mean,null);
+      assert.ok(!result.warnings.some(w=>/기각|baseline|artifact|자극 간격/.test(w)));
+    }
+  }
+});
+
+test('fixed detection baseline, rather than local amplitude baseline, determines eligibility', () => {
+  const rec=recording(3,-60);
+  for(let i=0;i<rec.voltage.length;i++)rec.voltage[i]+=20*Math.exp(-.5*((i/rec.sampleRate-1.5)/.012)**2);
+  const options={baseline:-50,detectionMode:0,expectedCount:1};
+  const legacy=A.analyzeEJP(rec,{...options,rejectHighDetectionBaseline:0});
+  assert.equal(legacy.count,1);
+  assert.ok(legacy.events[0].baseline < -59);
+  assert.equal(A.analyzeEJP(rec,options).count,0);
+});
+
+test('excluded baseline regions produce no incomplete-crossing or boundary warnings', () => {
+  const rec=recording(3,-45);
+  rec.voltage.fill(-35,0,100);
+  rec.voltage.fill(-35,rec.voltage.length-100);
+  for(const detectionMode of [0,1]) {
+    const options={baseline:-45,detectionMode};
+    const result=A.analyzeEJP(rec,options);
+    assert.equal(result.count,0);
+    assert.ok(!result.warnings.some(w=>/시작점|미완료|artifact|기각/.test(w)));
+    const legacy=A.analyzeEJP(rec,{...options,rejectHighDetectionBaseline:0});
+    assert.ok(legacy.warnings.some(w=>w.includes('시작점')));
+    assert.ok(legacy.warnings.some(w=>w.includes('미완료')));
+  }
+});
+
+test('manual EJP measurement retains the inclusive baseline defense for restored events', () => {
+  const rec=recording(3,-50);
+  for(let i=0;i<rec.voltage.length;i++)rec.voltage[i]+=8*Math.exp(-.5*((i/rec.sampleRate-1.5)/.012)**2);
+  for(const detectionMode of [0,1]) {
+    const options={baseline:-50,detectionMode,rejectHighDetectionBaseline:0};
+    const legacy=A.analyzeEJP(rec,options),event=legacy.events[0];
+    const guarded=A.measureEJP(rec,event,{...options,rejectHighDetectionBaseline:1},{filtered:legacy.filtered,baselineOverride:-70});
+    assert.equal(guarded.accepted,false);
+    assert.ok(guarded.flags.includes('ejp-high-detection-baseline'));
+    assert.equal(guarded.peakIndex,event.peakIndex);
+    assert.equal(guarded.baseline,-70);
+    assert.equal(A.exceedsEJPBaselineLimit(event.detectionBaseline,options),false);
+  }
+});
+
 test('manual mini measurement uses the raw peak and exact fixed baseline window', () => {
   const rec = recording(1, -68);
   const i = 1000;

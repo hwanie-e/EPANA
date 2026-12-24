@@ -44,7 +44,7 @@ test('Changing only detection baseline leaves local amplitude and onset unchange
 });
 test('Large voltage offsets and nonzero source time preserve local amplitudes and relative windows',()=>{
  const a=fixture({riseMs:40,artifact:true}),b=fixture({riseMs:40,artifact:true,offset:123.4,startTime:9.25});
- const ea=main(a).event,eb=main(b,{baseline:a.baseline+123.4}).event;
+ const ea=main(a).event,eb=main(b,{baseline:a.baseline+123.4,rejectHighDetectionBaseline:0}).event;
  assert.ok(Math.abs(ea.amplitude-eb.amplitude)<1e-10);
  assert.ok(Math.abs(eb.baseline-ea.baseline-123.4)<1e-10);
  assert.equal(ea.onsetIndex,eb.onsetIndex);assert.equal(ea.baselineStartIndex,eb.baselineStartIndex);

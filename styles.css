@@ -137,6 +137,29 @@ h2 { font-size: 16px; font-weight: 700; }
   scrollbar-width: thin;
   padding: 3px;
 }
+.review-progress {
+  display: flex;
+  justify-content: space-between;
+  color: var(--teal);
+  font-size: 12px;
+  margin: 0 0 6px;
+}
+.recording-row { position: relative; }
+.review-check {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  padding: 8px;
+  display: flex;
+  cursor: pointer;
+}
+.review-check input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
 .recording-item {
   display: flex;
   flex-direction: column;
@@ -154,7 +177,7 @@ h2 { font-size: 16px; font-weight: 700; }
 }
 .recording-item:hover:not(:disabled) { background: #eef5f8; }
 .recording-item.active { border-color: var(--teal); background: var(--teal-light); }
-.recording-name { display: block; font-size: 13px; font-weight: 600; line-height: 1.5; }
+.recording-name { display: block; padding-right: 21px; font-size: 13px; font-weight: 600; line-height: 1.5; }
 .recording-status { display: block; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .recording-item.active .recording-status { color: var(--teal); }
 .layout-identity {
@@ -171,8 +194,13 @@ h2 { font-size: 16px; font-weight: 700; }
 .files-sidebar .side-section { border-bottom: 0; padding-top: 16px; }
 .pc-notice { color: var(--muted); font-size: 12px; padding: 12px 0 0; border-top: 1px solid var(--border); }
 .session-section .file-button { min-height: 33px; padding: 5px; }
+.session-section > .button { min-height: 36px; padding: 6px; font-size: 13px; }
+.session-section > .file-button { margin-top: 6px; }
+.session-section > .hint { font-size: 12px; }
+.single-session summary { font-size: 13px; color: #3a5970; cursor: pointer; }
+.single-session[open] summary { margin-bottom: 8px; }
 .recording-status, .batch-progress, .small-note { word-break: keep-all; overflow-wrap: anywhere; }
-.batch-records:has(.recording-item:only-child) #recording-review-status { display: none; }
+.batch-records:has(.recording-row:only-child) #recording-review-status { display: none; }
 
 .settings-sidebar .hint {
   font-size: 12.5px;
@@ -571,18 +599,17 @@ h1 {
   .files-sidebar .side-section { display: contents; }
   .files-sidebar .file-button { min-height: 34px; padding: 6px 11px; font-size: 13px; }
   .file-info, .pc-notice { display: none; }
-  .batch-records:has(.recording-item:only-child) {
+  .batch-records:has(.recording-row:only-child) {
     border: 0;
     margin-top: 6px;
     padding: 0;
   }
-  .batch-records:has(.recording-item:only-child) .recording-list-heading,
-  .batch-records:has(.recording-item:only-child) .recording-list { display: none; }
-  .batch-records:has(.recording-item:only-child) #recording-review-status { display: block; margin: 0; }
+  .batch-records:has(.recording-row:only-child) .recording-list-heading { display: none; }
   .batch-records, .batch-progress, .batch-errors { grid-column: 1 / -1; }
   .batch-records { margin-top: 9px; padding-top: 7px; }
   .recording-list-heading { margin: 0 3px 4px; }
   .recording-list { max-height: 115px; }
+  .review-check { padding: 6px; }
   .recording-item { padding: 6px 9px; gap: 1px; }
   .workspace { padding: 8px; }
   h1 { font-size: 17px; }

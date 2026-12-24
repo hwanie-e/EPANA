@@ -19,8 +19,8 @@ function estimate(rec, options = {}) {
 }
 function close(a, b, tol = 0.01) { assert.ok(Math.abs(a - b) <= tol, `${a} differs from ${b} by more than ${tol}`); }
 
-test('record-specific automatic baseline restores EJP detection at different resting voltages', () => {
-  for (const value of [-90, -45]) {
+test('automatic baseline estimation remains independent of the EJP voltage limit', () => {
+  for (const value of [-90, -55, -45]) {
     const rec = makeRecording({ baseline: value });
     const before = rec.voltage.slice();
     const result = estimate(rec);
@@ -28,7 +28,7 @@ test('record-specific automatic baseline restores EJP detection at different res
     assert.equal(result.method, 'median-of-pre-stimulus-means');
     assert.equal(result.confidence, 'high');
     close(result.baseline, value);
-    assert.equal(Analysis.analyzeEJP(rec, { baseline: result.baseline, trigger: 13.91 }).count, 30);
+    assert.equal(Analysis.analyzeEJP(rec, { baseline: result.baseline, trigger: 13.91 }).count, value < -50 ? 30 : 0);
     assert.deepEqual(rec.voltage, before);
     if (value === -90) assert.equal(Analysis.analyzeEJP(rec, { baseline: -67.06, trigger: 13.91, detectionMode:0 }).count, 0);
   }
